@@ -7,34 +7,34 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val DarkOnPrimary = Color(0xFF211033)
-private val DarkSurfaceVariant = Color(0xFF302140)
-private val LightOnSurfaceVariant = Color(0xFF655373)
-private val DarkPrimary = Color(0xFFC399F7)
-private val DarkBackground = Color(0xFF100B1A)
-private val DarkForeground = Color(0xFFF5EFFB)
-private val DarkSurface = Color(0xFF21182F)
-private val DarkOnSurfaceVariant = Color(0xFFC3B1D7)
-private val DarkOutline = Color(0xFF876D9D)
-private val LightPrimary = Color(0xFF6A389B)
-private val LightBackground = Color(0xFFF8F3FA)
-private val LightForeground = Color(0xFF24152F)
-private val LightSurfaceVariant = Color(0xFFF0E7F5)
-private val LightOutline = Color(0xFF806A91)
+private const val DARK_ON_PRIMARY = 0xFF211033L
+private const val DARK_SURFACE_VARIANT = 0xFF302140L
+private const val LIGHT_ON_SURFACE_VARIANT = 0xFF655373L
+private const val DARK_PRIMARY = 0xFFC399F7L
+private const val DARK_BACKGROUND = 0xFF100B1AL
+private const val DARK_FOREGROUND = 0xFFF5EFFBL
+private const val DARK_SURFACE = 0xFF21182FL
+private const val DARK_ON_SURFACE_VARIANT = 0xFFC3B1D7L
+private const val DARK_OUTLINE = 0xFF876D9DL
+private const val LIGHT_PRIMARY = 0xFF6A389BL
+private const val LIGHT_BACKGROUND = 0xFFF8F3FAL
+private const val LIGHT_FOREGROUND = 0xFF24152FL
+private const val LIGHT_SURFACE_VARIANT = 0xFFF0E7F5L
+private const val LIGHT_OUTLINE = 0xFF806A91L
 
 private val Dark = darkColorScheme(
-    primary = DarkPrimary, onPrimary = DarkOnPrimary,
-    background = DarkBackground, onBackground = DarkForeground,
-    surface = DarkSurface, onSurface = DarkForeground,
-    surfaceVariant = DarkSurfaceVariant, onSurfaceVariant = DarkOnSurfaceVariant,
-    outline = DarkOutline
+    primary = Color(DARK_PRIMARY), onPrimary = Color(DARK_ON_PRIMARY),
+    background = Color(DARK_BACKGROUND), onBackground = Color(DARK_FOREGROUND),
+    surface = Color(DARK_SURFACE), onSurface = Color(DARK_FOREGROUND),
+    surfaceVariant = Color(DARK_SURFACE_VARIANT), onSurfaceVariant = Color(DARK_ON_SURFACE_VARIANT),
+    outline = Color(DARK_OUTLINE)
 )
 private val Light = lightColorScheme(
-    primary = LightPrimary, onPrimary = Color.White,
-    background = LightBackground, onBackground = LightForeground,
-    surface = Color.White, onSurface = LightForeground,
-    surfaceVariant = LightSurfaceVariant, onSurfaceVariant = LightOnSurfaceVariant,
-    outline = LightOutline
+    primary = Color(LIGHT_PRIMARY), onPrimary = Color.White,
+    background = Color(LIGHT_BACKGROUND), onBackground = Color(LIGHT_FOREGROUND),
+    surface = Color.White, onSurface = Color(LIGHT_FOREGROUND),
+    surfaceVariant = Color(LIGHT_SURFACE_VARIANT), onSurfaceVariant = Color(LIGHT_ON_SURFACE_VARIANT),
+    outline = Color(LIGHT_OUTLINE)
 )
 
 @Composable
