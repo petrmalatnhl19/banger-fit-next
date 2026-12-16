@@ -2,8 +2,8 @@
 
 | ID | Severity | State / resolution |
 |---|---|---|
-| FND-01 | blocker | Remote not visible, connector cannot create; owner creates private repository and grants access. |
-| FND-02 | blocker | Gradle/SDK/JDK17 environment absent; verify real Android build and official wrapper. |
+| FND-01 | blocker | RESOLVED — private repo exists, admin/push access verified, original 61 files committed and tree verified on engineering/foundation-06b. |
+| FND-02 | blocker | Official Gradle 8.13 wrapper staged and JAR SHA-256 verified. Gradle download failed (DNS exit 6); SDK/JDK17 absent locally. Android build and runtime tests remain blocked. |
 | FND-03 | blocker | GitHub quota/spending stop unknown; CI remains disabled by variable. |
 | FND-04 | high | Dependency compatibility/security, Detekt/Lint not runtime-validated. |
 | FND-05 | high | Real movement assets and qualified review not available. |
