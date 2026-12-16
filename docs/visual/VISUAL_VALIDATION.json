@@ -1,0 +1,10 @@
+{
+  "screens": 19,
+  "combinations": 76,
+  "pass": 76,
+  "failed": [],
+  "interaction_checks": "PASS",
+  "js_errors": [],
+  "external_http_requests": [],
+  "scope": "Chromium local HTML, 360 and 480 CSS px; not Android"
+}

@@ -1,0 +1,129 @@
+{
+  "version": "1.0-draft",
+  "colors": {
+    "dark": {
+      "background": "#100B1A",
+      "surface": "#21182F",
+      "raised": "#302140",
+      "text": "#F5EFFB",
+      "muted": "#C3B1D7",
+      "primary": "#C399F7",
+      "onPrimary": "#211033",
+      "outline": "#876D9D",
+      "success": "#A8D9BE",
+      "warning": "#F4CF91",
+      "error": "#FFB3C0",
+      "info": "#A9C9FF",
+      "onSuccess": "#15261E",
+      "onWarning": "#2F2111",
+      "onError": "#361520",
+      "onInfo": "#12213A"
+    },
+    "light": {
+      "background": "#F8F3FA",
+      "surface": "#FFFFFF",
+      "raised": "#F0E7F5",
+      "text": "#24152F",
+      "muted": "#655373",
+      "primary": "#6A389B",
+      "onPrimary": "#FFFFFF",
+      "outline": "#806A91",
+      "success": "#276547",
+      "warning": "#795019",
+      "error": "#9B294A",
+      "info": "#315B93",
+      "onSuccess": "#FFFFFF",
+      "onWarning": "#FFFFFF",
+      "onError": "#FFFFFF",
+      "onInfo": "#FFFFFF"
+    }
+  },
+  "decorative": {
+    "orchid": "#9655D5",
+    "blush": "#F0D8D1",
+    "sage": "#B7CBBE",
+    "plum": "#4D216C"
+  },
+  "typography": {
+    "display": {
+      "sizeSp": 32,
+      "lineHeightSp": 40,
+      "weight": 700
+    },
+    "headline": {
+      "sizeSp": 26,
+      "lineHeightSp": 34,
+      "weight": 600
+    },
+    "title": {
+      "sizeSp": 20,
+      "lineHeightSp": 28,
+      "weight": 600
+    },
+    "cardTitle": {
+      "sizeSp": 18,
+      "lineHeightSp": 24,
+      "weight": 600
+    },
+    "body": {
+      "sizeSp": 16,
+      "lineHeightSp": 24,
+      "weight": 400
+    },
+    "bodySmall": {
+      "sizeSp": 14,
+      "lineHeightSp": 20,
+      "weight": 400
+    },
+    "label": {
+      "sizeSp": 14,
+      "lineHeightSp": 20,
+      "weight": 500
+    },
+    "caption": {
+      "sizeSp": 12,
+      "lineHeightSp": 18,
+      "weight": 400
+    },
+    "timer": {
+      "sizeSp": 48,
+      "lineHeightSp": 56,
+      "weight": 600
+    }
+  },
+  "spacingDp": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64
+  ],
+  "radiusDp": {
+    "small": 8,
+    "control": 12,
+    "card": 20,
+    "hero": 28,
+    "pill": 999
+  },
+  "touchTargetMinDp": 48,
+  "iconDp": {
+    "small": 20,
+    "standard": 24,
+    "feature": 32
+  },
+  "motionMs": {
+    "quick": 120,
+    "standard": 200,
+    "screen": 280,
+    "maxDecorative": 400
+  },
+  "breakpointWidthDp": {
+    "medium": 600,
+    "expanded": 840
+  }
+}

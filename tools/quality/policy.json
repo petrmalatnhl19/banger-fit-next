@@ -1,0 +1,22 @@
+{
+  "modules": {
+    ":app": [
+      ":feature:home",
+      ":core:designsystem"
+    ],
+    ":core:domain": [],
+    ":core:designsystem": [],
+    ":feature:home": [
+      ":core:domain"
+    ]
+  },
+  "limits": {
+    ".kt": 500,
+    ".kts": 500,
+    ".html": 300,
+    ".css": 400,
+    ".js": 400,
+    ".ts": 400
+  },
+  "kotlin_chars": 40000
+}

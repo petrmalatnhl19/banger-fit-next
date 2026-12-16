@@ -1,0 +1,3 @@
+# TECHNICAL_DEBT
+
+Intentional limits of pre-alpha; no feature work until foundation closure. TD-01 official wrapper absent, bootstrap checksum script temporary; 06B. TD-02 partial static policy and tests, configure/verify AST checks, ktlint, secrets/dependency audit and resolved graph; 06B. TD-03 no full Compose design system, variant icons or navigation; 07. TD-04 no persisted schema/crypto; SPIKE-04 before real data. TD-05 no baseline Android startup/size/performance or UI test results; SPIKE-01/07. TD-06 docs retain original proposal metadata to preserve provenance; approval record in PROJECT_STATE. At milestones record LOC, chars, complexity, dependencies, duplicates, dead code, size, coverage, known exceptions. No permanent exceptions approved.
