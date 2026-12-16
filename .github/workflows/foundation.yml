@@ -23,5 +23,18 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
           test -d "$ANDROID_HOME/platforms/android-36"
+      - name: Verify pinned Gradle wrapper
+        run: |
+          echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          test -x gradlew
       - name: Build and verify
-        run: bash tools/bootstrap-gradle.sh :app:assembleDebug :app:assembleQa :app:lintDebug :core:domain:test :app:detekt :core:domain:detekt :core:designsystem:detekt :feature:home:detekt --stacktrace
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleQa :app:lintDebug :core:domain:test :app:detekt :core:domain:detekt :core:designsystem:detekt :feature:home:detekt --stacktrace
+      - name: Upload validated APKs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: banger-fit-foundation-apks
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/qa/*.apk
+          if-no-files-found: error
+          retention-days: 3
