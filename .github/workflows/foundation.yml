@@ -29,6 +29,20 @@ jobs:
           test -x gradlew
       - name: Build and verify
         run: ./gradlew --no-daemon :app:assembleDebug :app:assembleQa :app:lintDebug :core:domain:test :app:detekt :core:domain:detekt :core:designsystem:detekt :feature:home:detekt --stacktrace
+      - name: Verify APK application identifiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
+          test -x "$aapt"
+          for variant in debug qa; do
+            mapfile -t apks < <(find "app/build/outputs/apk/$variant" -maxdepth 1 -name '*.apk')
+            test "${#apks[@]}" -eq 1
+            id=$("$aapt" dump badging "${apks[0]}" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+            case "$variant" in debug) expected=cz.banger.fit.next.dev ;; qa) expected=cz.banger.fit.next.qa ;; esac
+            test "$id" = "$expected"
+            echo "$variant package: $id"
+          done
       - name: Upload validated APKs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -37,4 +51,33 @@ jobs:
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/qa/*.apk
           if-no-files-found: error
+          retention-days: 3
+      - name: Prepare Android emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chown "$USER" /dev/kvm
+          sdkmanager --install "emulator" "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd --force --name foundation-api35 --package "system-images;android-35;google_apis;x86_64"
+      - name: Boot emulator and run instrumented UI tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          emulator -avd foundation-api35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/banger-emulator.log 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          timeout 300 bash -c 'adb wait-for-device; until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 5; done'
+          adb shell input keyevent 82
+          ./gradlew --no-daemon :app:connectedDebugAndroidTest --stacktrace
+      - name: Retain UI test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-ui-test-evidence
+          path: |
+            app/build/outputs/androidTest-results/connected/
+            app/build/reports/androidTests/connected/
+            /tmp/banger-emulator.log
+          if-no-files-found: warn
           retention-days: 3
