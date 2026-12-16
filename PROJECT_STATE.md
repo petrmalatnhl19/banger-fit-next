@@ -12,3 +12,9 @@ Approved by owner in chat: stages 00 (A–K), 01 PRODUCT_SPEC 1.0 + MVP, 02 Kotl
 
 ## Next step
 Verify account spending safeguards and available included compute before any hosted CI. Generate and verify official Gradle wrapper, build DEV/QA and run quality gates, then device smoke test. Do not start 06D or product features until foundation exit gates pass.
+
+## 06C.1 update (candidate branch)
+- Owner screenshot confirms Actions account budget $0, stop usage checked, no payment method; owner confirmed repository CI approval variable set. Included minutes remaining unknown.
+- Run 49891080752 on 9f580b4: static gates and toolchain passed; Debug and QA assembled, domain tests executed; Detekt failed with 17 weighted findings in BangerTheme.kt. Lint final result not independently confirmed.
+- Candidate restores four wrapper files from earlier draft PR #1, uses named ARGB constants and Compose-specific naming allowance; CI verifies wrapper JAR checksum and uploads APKs only after successful gates. No technology version or architecture change.
+- Candidate validation pending; do not merge until required checks pass. Device smoke test pending. Original repo untouched.
