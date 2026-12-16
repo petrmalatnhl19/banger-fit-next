@@ -1,0 +1,2 @@
+# Content catalog (planned)
+No production instructional assets or exercises yet. Design concepts under docs/design-assets and docs/visual are NOT validated exercise instruction. Future catalog per DATA_MODEL with stable IDs, revision, sources, license, checksum and qualified review status. Keep reviewed content separate from unreviewed test assets. No body-shape targets or misleading health scores.
