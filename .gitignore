@@ -1,0 +1,17 @@
+.gradle/
+**/build/
+.idea/
+local.properties
+*.iml
+*.jks
+*.keystore
+*.p12
+*.apk
+*.aab
+*.db
+*.sqlite
+*.sqlite3
+*.env
+.env*
+**/__pycache__/
+.DS_Store

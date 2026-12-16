@@ -1,0 +1,47 @@
+{
+  "stage": "06B-06C",
+  "date": "2026-12-16",
+  "status": "IMPORT_VERIFIED_BUILD_BLOCKED",
+  "repository": "petrmalatnhl19/banger-fit-next",
+  "repository_id": "1499563892",
+  "privacy": "private",
+  "branch": "engineering/foundation-06b",
+  "import_commit": "38ff3b066f54202e8cca905605fbc3364a521157",
+  "original_file_count": 61,
+  "remote_tree": "70a39de06577b504b163d7cc2f440fc3c76d8449",
+  "local_tree": "70a39de06577b504b163d7cc2f440fc3c76d8449",
+  "original_blob_matches": 61,
+  "local_static_gates": "PASS",
+  "local_gate_tests": {
+    "pass": 8,
+    "total": 8
+  },
+  "isolated_domain_smoke": {
+    "pass": 2,
+    "total": 2,
+    "kotlin": "1.9.0",
+    "jdk": "21",
+    "target_build": false,
+    "junit": false
+  },
+  "wrapper": {
+    "version": "8.13",
+    "source": "https://github.com/gradle/gradle/tree/v8.13.0",
+    "jar_git_blob": "9bbc975c742b298b441bfb90dbc124400a3751b9",
+    "jar_sha256": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
+    "checksum_source": "https://gradle.org/release-checksums/",
+    "distribution_sha256": "20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78",
+    "execution_verified": false
+  },
+  "build_attempt": {
+    "command": "bash tools/bootstrap-gradle.sh :app:assembleDebug",
+    "exit": 6,
+    "error": "curl: (6) Could not resolve host: services.gradle.org",
+    "apk_created": false
+  },
+  "ci": {
+    "dispatch": false,
+    "budget_verified": false
+  },
+  "original_repo_mutated": false
+}

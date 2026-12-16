@@ -1,0 +1,55 @@
+{
+  "stage": "06-local-foundation",
+  "status": "PARTIAL_BLOCKED",
+  "verified": {
+    "static_gates": "PASS",
+    "python_gate_tests": {
+      "passed": 8,
+      "total": 8
+    },
+    "bootstrap_shell_syntax": "PASS",
+    "xml_svg_json_toml_yaml_parse": "PASS",
+    "manual_ci_budget_gate_structure": "PASS",
+    "approved_documents_byte_identical": 6
+  },
+  "not_run": [
+    "Gradle dependency resolution",
+    "Android build",
+    "detekt",
+    "Android Lint",
+    "JUnit",
+    "Compose instrumented tests",
+    "device installation",
+    "GitHub Actions",
+    "security audit"
+  ],
+  "largest_kotlin_files": [
+    {
+      "file": "feature/home/src/main/java/cz/banger/fit/home/FoundationScreen.kt",
+      "lines": 35
+    },
+    {
+      "file": "core/designsystem/src/main/java/cz/banger/fit/designsystem/BangerTheme.kt",
+      "lines": 28
+    },
+    {
+      "file": "app/src/main/java/cz/banger/fit/next/MainActivity.kt",
+      "lines": 18
+    },
+    {
+      "file": "app/src/androidTest/java/cz/banger/fit/next/FoundationSmokeTest.kt",
+      "lines": 15
+    },
+    {
+      "file": "core/domain/src/test/kotlin/cz/banger/fit/domain/BuildStageTest.kt",
+      "lines": 14
+    },
+    {
+      "file": "core/domain/src/main/kotlin/cz/banger/fit/domain/BuildStage.kt",
+      "lines": 7
+    }
+  ],
+  "gradle_modules": 4,
+  "remote": "404; connector lacks create-repository",
+  "files_including_report": 61
+}
