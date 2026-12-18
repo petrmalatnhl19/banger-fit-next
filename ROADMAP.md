@@ -1,12 +1,12 @@
 # ROADMAP — BANGER FIT
 
-Stage 00–05: owner approved (see PROJECT_STATE). Stage 06: private remote and exact foundation import verified (61/61); first real build BLOCKED by toolchain and unverified CI budget. Stage 06 exit: verified private remote, reviewed bootstrap commit, budget-safe CI, reproducible Android build, tests/logs, separation of IDs, no secrets. No release.
+Stage 00–05: owner approved (see PROJECT_STATE). Stage 06: private remote and exact foundation import verified (61/61); prior real build and emulator tests passed; new Gradle security update candidate pending validation. Stage 06 exit: verified private remote, reviewed bootstrap commit, budget-safe CI, reproducible Android build, tests/logs, separation of IDs, no secrets. No release.
 
 | Stage | Deliverable | Gate |
 |---|---|---|
 | 06A | Private repository and local package import — PASS | verified owner, privacy, no original changes |
 | 06B | Exact remote import — PASS | 61/61 manifest blob IDs match |
-| 06C | Gradle wrapper, CI, real build and SPIKE-01 — BLOCKED | trusted toolchain, verified budget, build/tests, install DEV and smoke UI test |
+| 06C | Gradle wrapper, CI, real build and SPIKE-01 — SECURITY UPDATE PENDING CI | trusted toolchain, verified budget, build/tests, install DEV and smoke UI test |
 | 06D | Technical spikes 02–07 in isolated branches | motion assets, session restore, encrypted storage/backup, Health Connect, notification/update, performance/accessibility evidence |
 | 07 | App shell, navigation, shared UI | design tokens, offline and theme tests |
 | 08 | Profile and personalization | synthetic test fixtures, approved privacy gate |

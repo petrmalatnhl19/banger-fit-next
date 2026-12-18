@@ -10,3 +10,8 @@
 - Re-ran local static checks (0 errors) and policy tests (8/8 PASS).
 - Verified published Gradle distribution checksum and AGP baseline compatibility; actual build remains blocked by missing local toolchain/network and unverified hosted CI budget.
 - Updated status documents only; approved snapshots unchanged. No APK, workflow dispatch, release or paid service activation.
+
+## 0.0.1-foundation — 06C security update candidate, 2026-12-18
+- Prior CI run #6 passed all configured build/quality checks and API35 UI smoke test on ae87bf7.
+- Found published critical/high Gradle 8.13 advisories. Pin 8.14.8 distribution, official wrapper JAR and launch scripts; verify SHA-256; disable persisted checkout credentials. No feature or architecture change.
+- Prior green run is historical, not acceptance of new candidate. Rebuild and full dependency audit pending; no merge or release.
