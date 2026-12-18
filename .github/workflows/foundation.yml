@@ -49,21 +49,32 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Build and verify
-        run: ./gradlew --no-daemon --no-build-cache :app:assembleDebug :app:assembleQa :app:lintDebug :core:domain:test :app:detekt :core:domain:detekt :core:designsystem:detekt :feature:home:detekt --stacktrace
-      - name: Verify APK application identifiers
+        run: ./gradlew --no-daemon --no-build-cache :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :app:detekt :core:domain:detekt :core:designsystem:detekt :feature:home:detekt --stacktrace
+      - name: Verify merged APK manifests
         shell: bash
         run: |
           set -euo pipefail
-          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
-          test -x "$aapt"
-          for variant in debug qa; do
+          analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          if [[ ! -x "$analyzer" ]]; then
+            analyzer=$(find "$ANDROID_HOME/cmdline-tools" -type f -name apkanalyzer | sort -V | tail -1)
+          fi
+          test -x "$analyzer"
+          mkdir -p build/reports/apk-manifests
+          for variant in debug qa release; do
             mapfile -t apks < <(find "app/build/outputs/apk/$variant" -maxdepth 1 -name '*.apk')
             test "${#apks[@]}" -eq 1
-            id=$("$aapt" dump badging "${apks[0]}" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
-            case "$variant" in debug) expected=cz.banger.fit.next.dev ;; qa) expected=cz.banger.fit.next.qa ;; esac
-            test "$id" = "$expected"
-            echo "$variant package: $id"
+            report="build/reports/apk-manifests/$variant.xml"
+            "$analyzer" manifest print "${apks[0]}" > "$report"
+            python3 tools/quality/apk_manifest_check.py "$variant" "$report"
           done
+      - name: Retain merged manifest evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-apk-manifests
+          path: build/reports/apk-manifests/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Prepare Android emulator
         shell: bash
         run: |

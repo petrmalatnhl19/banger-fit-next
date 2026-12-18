@@ -17,3 +17,7 @@ Verified exact candidate `9471cf25aee62fa99f7171c97db5c3d551b30792`, run [503838
 
 ## CI run #8 — 2026-12-18
 Exact prior candidate `8e89197ab124bfef88713396ebb0b55c518bae6b` passed build, tests and smoke, failed OSV as designed: 315 resolved versions, 57 configurations, 13 affected versions (all root buildscript), 49 distinct advisories. Verified downloaded audit hash. New preflight candidate disables build cache, records root build dependency tree and blocks APK upload until security and emulator gates pass. See DEPENDENCY_TRIAGE_06C.md. No fixes to affected library versions claimed; new CI pending.
+
+## Merged APK manifest checkpoint
+Prior run #8 APK archive independently hash-verified; DEV and QA actual binary manifests decoded and both passed privacy flag/permission checks. DEV had an unnecessary test-only exported activity; removed its dependency and now reject it in every variant (prior QA passes new policy, prior DEV predictably fails). New candidate adds 13 tests and a CI gate for DEV/QA/unsigned release; release remains verification-only, no publication. Actual new workflow and release manifest pending; buildscript dependency remediation still blocks merge. See SECURITY_AUDIT_06C.md.
+Local extracted candidate checks: 30/30 policy/unit tests and static architecture 0 errors; workflow YAML and bash syntax checks pass. No fresh Android build or CI dispatch performed.

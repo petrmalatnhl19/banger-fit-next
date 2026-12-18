@@ -42,3 +42,7 @@
 - https://developer.android.com/build/releases/agp-9-0-0-release-notes
 - https://github.com/google/guava/security/advisories/GHSA-xxph-c9ww-hj94
 - https://docs.gradle.org/current/userguide/viewing_debugging_dependencies.html
+
+## Toolchain compatibility follow-up (candidate only)
+Kotlin 2.4.21 is an upstream stable patch; vendor support matrix includes AGP through 9.3.1 and Gradle through 9.7.0. AGP 9.3 requires Gradle >=9.5.0 and JDK17. Kotlin 2.5.0 is also stable; compatibility extends through AGP 9.4.1/Gradle 9.8.1. Neither path is selected or security-cleared: check Gradle security advisories, wrapper digests, actual AGP transitive graph and R8 requirement; Detekt stable 1.23.8 was tested against older toolchain and Detekt 2.0 matching versions are alpha. Prefer isolated candidate with built-in Kotlin on Android modules (app, designsystem, home), retain Kotlin JVM on domain, align Compose plugin, and do not silently disable static analysis. Prove compatible Detekt invocation or evaluate stable standalone analyzer before adopting new toolchain. Do not copy unverified versions to production catalog.
+Sources: https://kotlinlang.org/docs/gradle-configure-project.html ; https://kotlinlang.org/releases.html ; https://developer.android.com/build/releases/agp-9-3-0-release-notes ; https://developer.android.com/build/migrate-to-built-in-kotlin ; https://detekt.dev/docs/introduction/compatibility/
