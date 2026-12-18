@@ -29,3 +29,6 @@ Verified exact candidate `9471cf25aee62fa99f7171c97db5c3d551b30792`, run [503838
 
 ## Resolved-dependency gate (candidate)
 The manual workflow now exports exact versions for app DEV/QA/release and instrumented test, module compile/runtime and buildscript classpaths, and selected compiler/Detekt configurations. Queries public Maven coordinates only in batches against https://api.osv.dev/v1/querybatch; incomplete resolution, malformed response, or advisories fail the job. Report retained as an artifact. This is coverage of selected resolved configurations, not a complete license, integrity or Git history audit. OSV database coverage limits remain. Python fixture tests exercise success, findings, incomplete inventory, missing scope and pagination. Actual Gradle resolution and network check pending next CI.
+
+## CI run #8 — triage completed
+Run #8 on exact prior candidate `8e89197ab124bfef88713396ebb0b55c518bae6b` completed with build/test gates passing but OSV failed on 13 affected versions, all in root buildscript. No matching advisory in the 88 resolved release runtime versions. See [DEPENDENCY_TRIAGE_06C.md](DEPENDENCY_TRIAGE_06C.md) for verified scope, advisory IDs, next steps and containment. No APK security clearance; do not merge. New preflight candidate not yet run.
