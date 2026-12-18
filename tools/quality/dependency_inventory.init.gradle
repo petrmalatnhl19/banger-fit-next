@@ -1,0 +1,72 @@
+import groovy.json.JsonOutput
+import org.gradle.api.GradleException
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+
+// Isolated audit task: inventory selected public Maven modules, not source or secrets.
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    root.tasks.register('bangerDependencyInventory') {
+        group = 'verification'
+        description = 'Export resolved Maven coordinates for security review.'
+        doLast {
+            def output = root.file('build/reports/dependency-audit/inventory.json')
+            output.parentFile.mkdirs()
+            def packages = [:]
+            def configurations = []
+            def unresolved = []
+            def collect = { project, label, configuration ->
+                def scope = "${project.path}:${label}".toString()
+                def result = configuration.incoming.resolutionResult
+                int count = 0
+                result.allComponents.each { component ->
+                    def id = component.id
+                    if (id instanceof ModuleComponentIdentifier) {
+                        def coordinate = "${id.group}:${id.module}".toString()
+                        def key = "${coordinate}@${id.version}".toString()
+                        if (!packages.containsKey(key)) {
+                            packages[key] = [name: coordinate, version: id.version, scopes: []]
+                        }
+                        packages[key].scopes.add(scope)
+                        count++
+                    }
+                }
+                result.allDependencies.each { dep ->
+                    if (dep instanceof UnresolvedDependencyResult) {
+                        unresolved.add([scope: scope, requested: dep.attempted.displayName])
+                    }
+                }
+                configurations.add([scope: scope, modules: count])
+            }
+            root.allprojects.sort { it.path }.each { project ->
+                def classpath = project.buildscript.configurations.findByName('classpath')
+                if (classpath != null && classpath.canBeResolved) {
+                    collect(project, 'buildscript:classpath', classpath)
+                }
+                project.configurations.findAll { cfg ->
+                    def name = cfg.name.toLowerCase(Locale.ROOT)
+                    cfg.canBeResolved && (name.endsWith('runtimeclasspath') ||
+                        name.endsWith('compileclasspath') || name == 'detekt' ||
+                        name == 'detektplugins' || name == 'kotlincompilerclasspath')
+                }.sort { it.name }.each { cfg ->
+                    collect(project, cfg.name, cfg)
+                }
+            }
+            def rows = packages.values().sort { a, b -> (a.name <=> b.name) ?: (a.version <=> b.version) }
+            rows.each { row -> row.scopes = row.scopes.unique().sort() }
+            output.text = JsonOutput.prettyPrint(JsonOutput.toJson([
+                schema: 1, configurations: configurations, packages: rows, unresolved: unresolved
+            ])) + '\n'
+            def required = [':app:debugRuntimeClasspath', ':app:qaRuntimeClasspath',
+                ':app:releaseRuntimeClasspath', ':app:debugAndroidTestRuntimeClasspath',
+                ':core:domain:testRuntimeClasspath', '::buildscript:classpath']
+            def missing = required.findAll { scope ->
+                !configurations.any { it.scope == scope && it.modules > 0 }
+            }
+            if (!unresolved.isEmpty() || !missing.isEmpty() || rows.isEmpty()) {
+                throw new GradleException("Incomplete dependency inventory: unresolved=${unresolved.size()}, missing=${missing}")
+            }
+            logger.lifecycle("Dependency inventory: ${rows.size()} Maven versions in ${configurations.size()} configurations")
+        }
+    }
+}

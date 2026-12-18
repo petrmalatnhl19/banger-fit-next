@@ -15,3 +15,8 @@
 - Prior CI run #6 passed all configured build/quality checks and API35 UI smoke test on ae87bf7.
 - Found published critical/high Gradle 8.13 advisories. Pin 8.14.8 distribution, official wrapper JAR and launch scripts; verify SHA-256; disable persisted checkout credentials. No feature or architecture change.
 - Prior green run is historical, not acceptance of new candidate. Rebuild and full dependency audit pending; no merge or release.
+
+## CI run #7 — 2026-12-18
+Verified exact candidate `9471cf25aee62fa99f7171c97db5c3d551b30792`, run [50383825286](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50383825286). Gradle 8.14.8 confirmed in log, 8/8 policy tests, real DEV/QA assembly, Kotlin tests, Lint, Detekt, verified application IDs, and API35 UI smoke test 1/1 completed. All configured checks passed. APK archive artifact 17265846299; UI evidence artifact 17264819113; both expire 2026-12-21. Prior Gradle advisories remediated at tool version level; complete transitive dependency audit not yet executed.
+
+- Added resolved dependency inventory and fail-closed OSV scan with synthetic unit tests, manual CI only. No product code changes. Candidate pending CI.
