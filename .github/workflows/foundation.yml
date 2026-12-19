@@ -257,6 +257,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Test strict historical disposition rules
+        run: python3 -m unittest discover -s tools/quality -p test_history_disposition.py
       - name: Native history scan (no secret values retained)
         run: bash tools/quality/history_security.sh
       - name: Retain sanitized scan evidence

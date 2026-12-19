@@ -61,8 +61,9 @@ run_scan() {
 }
 run_scan git /repo --log-opts='--all --full-history -m'
 run_scan dir /scan/blobs
-python3 - "$tmp" "$root/build/reports/history-security/summary.json" <<'PY'
+PYTHONPATH="$root/tools/quality" python3 - "$tmp" "$root/build/reports/history-security/summary.json" <<'PY'
 import collections, hashlib, json, pathlib, re, subprocess, sys
+from history_disposition import gate, reviewed_location
 tmp, destination = map(pathlib.Path, sys.argv[1:])
 report = {"schema": 1, "scope": json.loads((tmp/"scope.json").read_text()),
           "scanner": "gitleaks v8.30.1 pinned OCI digest", "scans": {}}
@@ -120,7 +121,12 @@ for mode in ("git", "dir"):
         item["finding_count"] = len(findings)
         item["rule_counts"] = dict(collections.Counter(
             row["RuleID"] for row in findings))
-        item["locations"] = [locate(row, mode) for row in findings]
+        item["locations"] = []
+        for row in findings:
+            location = locate(row, mode)
+            location["disposition"] = ("reviewed_false_positive_run23" if
+                reviewed_location(mode, row) else "needs_review")
+            item["locations"].append(location)
         if code == 0 and not findings:
             item["status"] = "pass"
         elif code == 42 and findings:
@@ -128,8 +134,8 @@ for mode in ("git", "dir"):
     except (OSError, ValueError, KeyError, TypeError):
         pass
     report["scans"][mode] = item
-report["status"] = "pass" if all(x["status"] == "pass" for x in report["scans"].values()) else "blocked"
+report["status"] = gate(report["scans"])
 destination.write_text(json.dumps(report, indent=2) + "\n")
 print("Native credential scan:", report["status"], {k:v["status"] for k,v in report["scans"].items()})
-raise SystemExit(0 if report["status"] == "pass" else 1)
+raise SystemExit(0 if report["status"] in {"pass", "pass_reviewed_false_positives"} else 1)
 PY

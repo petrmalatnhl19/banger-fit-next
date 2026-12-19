@@ -1,0 +1,7 @@
+# Strict reviewed history disposition — 2026-12-19
+
+Run 23 identified five distinct branch commit IDs, each matched by both native scan modes. See RUN23_REVIEW.md for independent evidence. The scanner image, default rules, inputs, raw result counts and raw exit codes are unchanged; no scanner ignore or allowlist is configured, and no secret values are retained. The downstream verdict distinguishes a genuinely clean scan from pass_reviewed_false_positives.
+
+The latter verdict requires exactly five findings from each of both modes, raw exit code 42, unique historical lines 5–9, exact documented rule, path, introducing commit or blob, immutable original blob verified against Git, exact original branch-line grammar and the bare identifier's object type commit. Any additional, missing, duplicate, different-location, changed-rule, prefixed/ambiguous source or incomplete scan blocks. A truly clean result still requires both scanners to return zero and zero findings. No general Git hash exemption or history rewrite. Manual review remains the basis of these ten specific detections; new evidence must never be treated as pre-reviewed. Raw scanner statuses remain visible as findings when downstream disposition succeeds.
+
+Local 67/67 Python tests (six new), Bash and embedded Python syntax and workflow YAML PASS. Native re-execution pending; no claim that the new downstream verdict works on hosted data until a completed run confirms it. No changes to Android dependencies, main, original app, budget or production.
