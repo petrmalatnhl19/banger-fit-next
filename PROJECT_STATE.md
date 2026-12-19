@@ -34,3 +34,6 @@ Run 50465139962 on exact 07a46b9 failed during dependency graph configuration be
 ## Run #11 checkpoint
 AGP9.5.3 resolved; failure moved to app configuration for disabled generated resValues. Replaced static launcher labels with normal main/debug/qa Android resources, added label tests and actual APK badging check. Static 30/30 on #11; post-change local verification and hosted CI status tracked separately. OSV still not run on the modernized graph, no APK produced. Hold draft.
 Post-change extracted source: 32/32 tests and static architecture 0 errors; workflow syntax and gate ordering PASS. Actual Gradle configuration/build pending.
+
+## Run #13 checkpoint
+Exact 0f20ff0, run 50467093524, static/wrapper/inventory PASS; OSV FAIL (6 affected versions / 7 advisories solely root buildscript; previously 13 affected). All subsequent checks skipped. Verified retained audit. Root-script-only remediation candidate, seven pins including aligned BC utility; no app dependency changes. See TOOLCHAIN_EXPERIMENT_06C.md. Recheck exact selected versions, runtime graph, OSV and full build/emulator. No merge or 06D; manual budget gate remains.

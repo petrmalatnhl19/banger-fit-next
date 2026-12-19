@@ -1,6 +1,6 @@
 # ROADMAP — BANGER FIT
 
-Stage 00–05: owner approved (see PROJECT_STATE). Stage 06: private remote and exact foundation import verified (61/61); prior real build and emulator tests passed; Gradle security update validated in run #7; dependency audit completed; 13 affected buildscript versions block acceptance. Stage 06 exit: verified private remote, reviewed bootstrap commit, budget-safe CI, reproducible Android build, tests/logs, separation of IDs, no secrets. No release.
+Stage 00–05: owner approved (see PROJECT_STATE). Stage 06: private remote and exact foundation import verified (61/61); prior real build and emulator tests passed; Gradle security update validated in run #7; dependency audit completed; 6 affected buildscript versions from experiment run #13 block acceptance (down from 13); scoped remediation candidate not yet validated. Stage 06 exit: verified private remote, reviewed bootstrap commit, budget-safe CI, reproducible Android build, tests/logs, separation of IDs, no secrets. No release.
 
 | Stage | Deliverable | Gate |
 |---|---|---|

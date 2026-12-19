@@ -20,3 +20,7 @@
 Verified exact candidate `9471cf25aee62fa99f7171c97db5c3d551b30792`, run [50383825286](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50383825286). Gradle 8.14.8 confirmed in log, 8/8 policy tests, real DEV/QA assembly, Kotlin tests, Lint, Detekt, verified application IDs, and API35 UI smoke test 1/1 completed. All configured checks passed. APK archive artifact 17265846299; UI evidence artifact 17264819113; both expire 2026-12-21. Prior Gradle advisories remediated at tool version level; complete transitive dependency audit not yet executed.
 
 - Added resolved dependency inventory and fail-closed OSV scan with synthetic unit tests, manual CI only. No product code changes. Candidate pending CI.
+
+## 06C modernization candidate — 2026-12-19
+- Run #13 completed dependency inventory, OSV reported 6 affected root classpath versions (prior 13).
+- Add temporary root buildscript-only version pins for six flagged packages and Bouncy Castle utility alignment. No product dependency or workflow changes, no release. Hosted validation pending.

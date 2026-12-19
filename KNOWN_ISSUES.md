@@ -15,3 +15,5 @@
 | FND-10 | high | Actual DEV/QA privacy flags checked from #8 archive; unnecessary DEV test-only activity removed at source, strict gate rejects old DEV; new unsigned release manifest and integrated CI gate not yet tested. |
 
 | FND-11 | high | Gradle 8.14.8 vendor advisory identified; 8.14.9 distribution pin updated, fresh runtime pending. |
+
+| FND-12 | blocker | Modernization run #13 (Gradle 9.9.4/AGP 9.5.3/Kotlin 2.5.0) resolves graph; six root buildscript findings remain; scoped pins candidate pending resolved graph, OSV, complete build and emulator. |

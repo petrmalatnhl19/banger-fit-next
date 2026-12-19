@@ -9,3 +9,5 @@ SPIKE-01 build & install; 02 3–5 reviewed motion assets, performance/size; 03 
 Resolved inventory/OSV gate executed in #8; findings block acceptance; Python fixture tests run in standard tools/quality discovery. Any advisory or incomplete scan blocks acceptance. Full Git history secret scanning and dependency integrity/license review still pending.
 
 Merged manifest policy: fixture tests passed; prior exact #8 QA APK-derived XML passes and old DEV intentionally fails for test-only activity now removed at source. Prior DEV privacy flags passed. CI must decode each newly assembled DEV/QA/unsigned release using apkanalyzer, retain XML and pass strict manifest gate before APK artifact upload. No release artifact distribution. New CI not yet run.
+
+Run #13: static 32/32, toolchain/wrapper and inventory PASS, OSV FAIL, remaining steps SKIPPED. Next exact candidate must resolve all seven root script pins, preserve release graph and pass OSV before full build, manifest/label, Detekt, Lint, domain and emulator steps. See TOOLCHAIN_EXPERIMENT_06C.md.
