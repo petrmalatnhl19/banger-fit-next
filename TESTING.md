@@ -1,5 +1,9 @@
 # TESTING
 
+## R8 and final foundation candidate — 2026-12-19
+
+Run #31: R8 minification PASS, overall workflow FAIL at report parsing. Original artifact verified and reprocessed offline with corrected duplicate-header handling: 10,928 unique class headers, 1,431 repeated observations, 13 project-namespace classes; no safe source deletion established. 76/76 local policy tests, static architecture PASS. See [R8 evidence](docs/audits/06c/UNUSED_CODE_BASELINE.md). Next: normal full build on updated branch, exact shaded inventory, remaining physical and stacked review. No APK distribution or merge. Earlier evidence applies to its exact recorded input only.
+
 ## Latest style checkpoint — run #30
 
 Ktlint PASS on 8a5c89b, 12 files, zero violations; 72 local policy tests passed on formatted candidate. Domain coverage run #27: 3/3 lines, 32/32 instructions, 2/2 tests, no executable branches; not Android UI. R8 reachability candidate prepared; full rebuild and remaining 06C gates pending. [Run 30](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50516954991).

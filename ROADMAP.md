@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## R8 and final foundation candidate — 2026-12-19
+
+Run #31: R8 minification PASS, overall workflow FAIL at report parsing. Original artifact verified and reprocessed offline with corrected duplicate-header handling: 10,928 unique class headers, 1,431 repeated observations, 13 project-namespace classes; no safe source deletion established. 76/76 local policy tests, static architecture PASS. See [R8 evidence](docs/audits/06c/UNUSED_CODE_BASELINE.md). Next: normal full build on updated branch, exact shaded inventory, remaining physical and stacked review. No APK distribution or merge. Earlier evidence applies to its exact recorded input only.
+
 ## Remaining 06C review — 2026-12-19
 
 Run #30 ktlint PASS, 12 files, zero violations. R8 run #31 dispatched on 88ed66f. Exact #24 runtime license reconciliation 88/88 matched; 57 binary archives, 19 lack outer notice paths; targeted Emoji2 nested JAR collector prepared for next full build. See [NOTICE_AND_DECLARATION_REVIEW](docs/audits/06c/NOTICE_AND_DECLARATION_REVIEW.md). No source dependency deletions, merge or APK distribution. Remaining: review R8, final normal build, notices and physical evidence/stacked review.
