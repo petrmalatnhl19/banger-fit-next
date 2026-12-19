@@ -11,3 +11,5 @@ TD-08: reproducible non-production signing and upgrade path needed to avoid test
 TD-02 update: reviewed available history with adapted credential-pattern rules (all reachable branch text blobs); native scanner not available locally, binary and unreachable/log scope limitations documented. Dedicated native scan remains open.
 
 TD-02 update: published dependency license and main-artifact checksum review complete for run #14; strict Gradle actual dependency verification not configured. Generate and independently validate candidate metadata before enforcement; complete license notices review before distribution.
+
+TD-02: temporary draft capture workflow must be restored to ordinary strict enforcement before merge, after independent review of generated candidate. No trust exemptions or blindly accepted bootstrap hashes.

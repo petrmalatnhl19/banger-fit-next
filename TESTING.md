@@ -20,3 +20,5 @@ Owner manually downloaded #14 APK archive and attempted DEV/QA install. Both ini
 Reachable-history credential review: 222 adapted rules compiled, 3/3 synthetic pattern fixtures PASS; 175 unique verified historical text blobs, 0 confirmed credentials. Not a native Gitleaks scan. See HISTORY_SECURITY_AUDIT_06C.md.
 
 License/provenance audit (run #14 inventory): 297/297 declared POM licenses, 88/88 publisher main-artifact checksums match, AAR/JAR ZIP integrity PASS. Not a new Android build or exact CI artifact verification. Evidence under docs/audits/06c/.
+
+Verification capture candidate: 40/40 local policy/unit tests (8 new), architecture 0 errors, 379 prior exact-reference keys loaded, YAML/bash and gate order verified. No hosted execution yet. Candidate comparison PASS is not security approval, only evidence capture. See docs/audits/06c/VERIFICATION_CAPTURE_06C.md.

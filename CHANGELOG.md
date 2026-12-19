@@ -30,3 +30,6 @@ Verified exact candidate `9471cf25aee62fa99f7171c97db5c3d551b30792`, run [503838
 
 ## DEV physical smoke — 2026-12-19
 - Owner removed conflicting old DEV, installed new run #14 DEV, launched Czech foundation screen and confirmed offline reopen. Stable test signing tracked, final security/quality gates remain; no release.
+
+## 06C dependency-verification capture candidate
+- Temporary draft workflow captures SHA-256 candidate through existing Android validation with OSV gate retained; no APK upload during capture. Review candidate against exact prior 379 reference hashes and classify remaining items. No strict metadata activated yet.

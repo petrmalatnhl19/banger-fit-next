@@ -38,6 +38,12 @@ jobs:
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
           test -x gradlew
+      - name: Guard temporary verification capture
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Bootstrap only, never regenerate approved metadata.
+          test ! -e gradle/verification-metadata.xml
       - name: Inventory resolved Maven dependencies
         timeout-minutes: 10
         shell: bash
@@ -57,8 +63,8 @@ jobs:
           path: build/reports/dependency-audit/
           if-no-files-found: warn
           retention-days: 7
-      - name: Build and verify
-        run: ./gradlew --no-daemon --no-build-cache :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :detektFoundation --stacktrace
+      - name: Build and verify (capture unreviewed checksums)
+        run: ./gradlew --no-daemon --no-build-cache --write-verification-metadata sha256 :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :detektFoundation --stacktrace
       - name: Verify merged APK manifests
         shell: bash
         run: |
@@ -149,7 +155,7 @@ jobs:
             sleep 5
           done
           adb shell input keyevent 82
-          ./gradlew --no-daemon --no-build-cache :app:connectedDebugAndroidTest --stacktrace
+          ./gradlew --no-daemon --no-build-cache --write-verification-metadata sha256 :app:connectedDebugAndroidTest --stacktrace
       - name: Retain UI test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -161,12 +167,22 @@ jobs:
             /tmp/banger-emulator.log
           if-no-files-found: warn
           retention-days: 3
-      - name: Upload validated APKs
+      - name: Isolate and compare unreviewed verification candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s gradle/verification-metadata.xml
+          mkdir -p build/reports/verification-candidate
+          mv gradle/verification-metadata.xml build/reports/verification-candidate/verification-metadata.candidate.xml
+          python3 tools/quality/verification_candidate.py \
+            build/reports/verification-candidate/verification-metadata.candidate.xml \
+            docs/audits/06c build/reports/verification-candidate/comparison.json
+          test ! -e gradle/verification-metadata.xml
+      - name: Retain unreviewed verification candidate (not approved)
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: banger-fit-foundation-apks
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/qa/*.apk
-          if-no-files-found: error
-          retention-days: 3
+          name: foundation-verification-candidate-unreviewed
+          path: build/reports/verification-candidate/
+          if-no-files-found: warn
+          retention-days: 7
