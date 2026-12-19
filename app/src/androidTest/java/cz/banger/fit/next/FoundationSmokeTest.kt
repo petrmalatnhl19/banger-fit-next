@@ -1,8 +1,10 @@
 package cz.banger.fit.next
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import org.junit.Rule
 import org.junit.Test
 
@@ -11,5 +13,25 @@ class FoundationSmokeTest {
 
     @Test fun foundationScreenIsVisible() {
         compose.onNodeWithTag("foundation_title").assertIsDisplayed()
+        compose.onNodeWithTag("page_HOME").assertIsDisplayed()
+    }
+
+    @Test fun navigationChangesDestination() {
+        listOf("PLAN", "COACH", "ACTIVITIES", "INSIGHTS", "HOME").forEach { destination ->
+            compose.onNodeWithTag("nav_$destination").performClick().assertIsSelected()
+            compose.onNodeWithTag("page_$destination").assertIsDisplayed()
+        }
+        compose.onNodeWithTag("open_activities").performClick()
+        compose.onNodeWithTag("page_ACTIVITIES").assertIsDisplayed()
+    }
+
+    @Test fun appearanceAndPageSurviveRecreation() {
+        compose.onNodeWithTag("nav_SETTINGS").performClick()
+        compose.onNodeWithTag("appearance_DARK").performClick().assertIsSelected()
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("page_SETTINGS").assertIsDisplayed()
+        compose.onNodeWithTag("appearance_DARK").assertIsSelected()
+        compose.onNodeWithTag("appearance_LIGHT").performClick().assertIsSelected()
+        compose.onNodeWithTag("appearance_SYSTEM").performClick().assertIsSelected()
     }
 }
