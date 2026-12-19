@@ -25,9 +25,18 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
           test -d "$ANDROID_HOME/platforms/android-36"
+          if [[ ! -d "$ANDROID_HOME/build-tools/37.0.0" ]]; then
+            sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            if [[ ! -x "$sdkmanager" ]]; then
+              sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+            fi
+            test -x "$sdkmanager"
+            "$sdkmanager" --install 'build-tools;37.0.0'
+          fi
+          test -d "$ANDROID_HOME/build-tools/37.0.0"
       - name: Verify pinned Gradle wrapper
         run: |
-          echo 'ad16bca46cb71bb5887c546860d93992aeee35c1fdaf4a242b0a612375d937e0  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
           test -x gradlew
       - name: Inventory resolved Maven dependencies
         timeout-minutes: 10
@@ -49,7 +58,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Build and verify
-        run: ./gradlew --no-daemon --no-build-cache :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :app:detekt :core:domain:detekt :core:designsystem:detekt :feature:home:detekt --stacktrace
+        run: ./gradlew --no-daemon --no-build-cache :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :detektFoundation --stacktrace
       - name: Verify merged APK manifests
         shell: bash
         run: |

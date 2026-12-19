@@ -24,3 +24,6 @@ Local extracted candidate checks: 30/30 policy/unit tests and static architectur
 
 ## Run #9 — 2026-12-19
 Exact 336f12d8d031c43853007df5b34b1ab1fb5a6f04 run 50395743264: static/graph PASS; OSV 13 buildscript findings FAIL; later build, manifests/emulator/APK upload intentionally skipped. Verified retained root graph and audit archive. Identified AGP path for 12 affected versions and Kotlin KGP for one. Gradle wrapper/bootstrap distribution moved to official 8.14.9 due to newly verified upstream advisories; wrapper JAR unchanged and hash verified. New candidate runtime pending. Proceed with isolated major-toolchain experiment, do not repeat same old failing dependency scan. See DEPENDENCY_TRIAGE_06C.md.
+
+## Isolated modernization experiment
+Candidate Gradle 9.9.4 + AGP 9.6.0 + Kotlin 2.5.0 with stable Detekt CLI. No CI or security clearance yet. See TOOLCHAIN_EXPERIMENT_06C.md. Remain 06C; no merge.

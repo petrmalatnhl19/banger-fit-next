@@ -1,0 +1,16 @@
+# 06C isolated toolchain modernization — experiment, not release (2026-12-19)
+Base `3725d097e6fbca117d131cd19f5fd81198e11d59` (PR #2 remains on Gradle 8.14.9). CI #9 demonstrated 13 affected resolved versions solely in root buildscript. See DEPENDENCY_TRIAGE_06C.md.
+
+## Candidate
+- Gradle 9.9.4: upstream patched distribution SHA256 `b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b`; official tagged wrapper JAR independently hash-verified `621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8`; upstream launch scripts from v9.9.4. No paid security backports.
+- AGP 9.6.0: vendor default Kotlin 2.5.0, minimum Gradle 9.9.3, JDK17 and Build Tools 37.0.0. Pin Kotlin JVM and Compose compiler 2.5.0, retain existing compile/target SDK36 and min SDK28; no product behavior changes. Google migration: remove explicit Kotlin Android plugin from Android modules, built-in Kotlin retains JVM target from Java source/target17. JVM domain keeps Kotlin JVM plugin and toolchain17.
+- JetBrains' independent fully supported range currently stops at AGP9.4.1 / Gradle9.8.1; this candidate is an explicit compatibility trial rather than fully certified pairing. 9.8.1 cannot be treated as secure given December Gradle advisory.
+- Detekt 1.23.8 stable CLI isolated from the AGP plugin graph using documented JavaExec integration. Same default + project rules, scans all four modules' source directories, fails on findings, no suppression. This avoids adopting an alpha Gradle plugin. Its parser is older and must be validated against existing sources; no claim of support for Kotlin 2.5-specific syntax. Named `detekt` configuration must be included in OSV inventory.
+- Manual budget-gated workflow remains unchanged in triggering and access. SDK17/36 preserved; install exact Build Tools 37.0.0 if absent via official SDK manager; no license acceptance automation. OSV gate before APK and emulator. No release artifact, no real data, no production deployment.
+
+## Acceptance
+Static checks, exact dependency inventory with all prior required scopes plus root Detekt CLI, OSV zero unresolved findings, complete build (DEV/QA/unsigned release), strict APK manifests, domain tests, Lint, actual Detekt invocation and emulator smoke. Inspect remaining transitive findings (AGP upgrade not guaranteed to fix every library), confirm no regressions. Use one budget-approved run on experiment branch; do not merge until verified. Restore by retaining existing quality branch. If configuration fails, correct isolated candidate without weakening gates. Full secret-history scans, device test and other 06C gates still pending.
+
+Sources: https://docs.gradle.org/9.9.4/release-notes.html ; https://gradle.org/release-checksums/ ; https://developer.android.com/build/releases/agp-9-6-0-release-notes ; https://developer.android.com/build/migrate-to-built-in-kotlin ; https://kotlinlang.org/docs/gradle-configure-project.html ; https://detekt.dev/docs/1.23.8/gettingstarted/gradletask/
+
+Local extracted candidate source: 30/30 policy unit tests, architecture 0 errors; TOML/YAML/shell and fail-closed gate order verified. Kotlin/Gradle compilation, actual graph, Detekt CLI and Android emulator NOT RUN.

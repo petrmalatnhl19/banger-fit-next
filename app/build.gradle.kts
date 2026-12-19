@@ -1,8 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.detekt)
 }
 android {
     namespace = "cz.banger.fit.next"
@@ -37,7 +35,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
-kotlin { jvmToolchain(17) }
 dependencies {
     implementation(project(":feature:home"))
     implementation(project(":core:designsystem"))
@@ -50,7 +47,3 @@ dependencies {
     androidTestImplementation(libs.androidx.runner)
 }
 
-detekt {
-    buildUponDefaultConfig = true
-    config.setFrom(rootProject.files("tools/quality/detekt.yml"))
-}
