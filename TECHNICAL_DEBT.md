@@ -5,3 +5,5 @@ Intentional limits of pre-alpha; no feature work until foundation closure. TD-01
 TD-07: temporary root buildscript security version overrides (seven coordinates) in modernization trial. Review on every AGP update; remove when native graph selects fixed versions and complete OSV/build tests pass. No runtime override or security exception. See TOOLCHAIN_EXPERIMENT_06C.md.
 
 TD-07 update: run #14 validates all seven pins, zero known OSV findings and full hosted build; remove only on verified upstream-fixed graph. Remaining dependency integrity/license and full history secret checks still pending. Phone evidence pending.
+
+TD-08: reproducible non-production signing and upgrade path needed to avoid test-install conflicts across CI runners; observed package conflict resolved by removing old DEV. Confirm certificate behavior before choosing signing strategy; no key generation, storage or secret changes in this checkpoint. DEV physical smoke confirmed; QA physical reinstall not verified.

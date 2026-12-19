@@ -27,3 +27,6 @@ Verified exact candidate `9471cf25aee62fa99f7171c97db5c3d551b30792`, run [503838
 
 ## 06C hosted validation checkpoint — 2026-12-19
 - Run #14 passed all configured checks and OSV returned 0 known findings; exact candidate APKs DEV/QA uploaded. Runtime graph unchanged versus #13. Physical device and other review gates outstanding; no merge or release.
+
+## DEV physical smoke — 2026-12-19
+- Owner removed conflicting old DEV, installed new run #14 DEV, launched Czech foundation screen and confirmed offline reopen. Stable test signing tracked, final security/quality gates remain; no release.
