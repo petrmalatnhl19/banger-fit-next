@@ -40,3 +40,5 @@ Sources: https://developer.android.com/tools/apkanalyzer ; https://developer.and
 
 ## Run #9 and Gradle vendor patch — 2026-12-19
 #9 security preflight behaved correctly: static/graph pass, OSV 13 affected buildscript versions fail, no APK or emulator. Exact graph, report checksum and provenance in DEPENDENCY_TRIAGE_06C.md. Vendor 8.14.9 addresses new critical/high advisories listed in December 10 release notes. Patched distribution pinned SHA-256 `a74b0d619ee5e00f660528209c00d653b176ff2bdd98f449573c5817c74cb8ff`; existing JAR independently hashed matches official 8.14.9 checksum `ad16bca46cb71bb5887c546860d93992aeee35c1fdaf4a242b0a612375d937e0`. No new run; no actual remediation of the 13 Maven versions yet. No distribution or merge.
+
+2026-12-19: reachable branch history reviewed using adapted Gitleaks patterns; 25 commits, 175 text blobs, 0 confirmed credential findings after reviewing 144 raw matches. Limitations and evidence in HISTORY_SECURITY_AUDIT_06C.md. Native scanner/full-history gate remains pending under strict acceptance criteria.

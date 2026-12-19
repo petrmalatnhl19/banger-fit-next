@@ -21,3 +21,5 @@
 Run #14 supersedes FND-04, FND-10 and FND-12 for the isolated modernization candidate: complete configured validation PASS, no known OSV findings; actual manifests and all labels passed. FND-11 is historical for older quality branch; do not merge that branch independently. FND-02 local toolchain still unavailable, hosted validation works. FND-03 budget recheck required before new compute. Remaining physical-device and full history/security/quality gates open.
 
 | FND-13 | medium | DEV physical installation initially failed due to package conflict; owner removed previous DEV, new install and offline reopen confirmed. Future stable non-production signing/upgrade verification pending, no keys committed. QA phone install not revalidated. |
+
+FND-09 update: initial reachable-history credential-pattern review completed with zero confirmed findings; native dedicated scanner and dependency integrity/license review still pending. See HISTORY_SECURITY_AUDIT_06C.md.

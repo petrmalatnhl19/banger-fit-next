@@ -7,3 +7,5 @@ TD-07: temporary root buildscript security version overrides (seven coordinates)
 TD-07 update: run #14 validates all seven pins, zero known OSV findings and full hosted build; remove only on verified upstream-fixed graph. Remaining dependency integrity/license and full history secret checks still pending. Phone evidence pending.
 
 TD-08: reproducible non-production signing and upgrade path needed to avoid test-install conflicts across CI runners; observed package conflict resolved by removing old DEV. Confirm certificate behavior before choosing signing strategy; no key generation, storage or secret changes in this checkpoint. DEV physical smoke confirmed; QA physical reinstall not verified.
+
+TD-02 update: reviewed available history with adapted credential-pattern rules (all reachable branch text blobs); native scanner not available locally, binary and unreachable/log scope limitations documented. Dedicated native scan remains open.
