@@ -46,12 +46,13 @@ jobs:
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
           test -x gradlew
-      - name: Guard normal diagnostic and create fresh Gradle cache
+      - name: Verify approved metadata and create fresh Gradle cache
         shell: bash
         run: |
           set -euo pipefail
-          # Observe only the normal build, not bootstrap or prior runner caches.
-          test ! -e gradle/verification-metadata.xml
+          # Enforce approved metadata from a fresh cache; never regenerate during CI.
+          test -s gradle/verification-metadata.xml
+          echo 'b89f46a48df0fe770b067b899179bdc486a9ba1ce1bb68fcba7bab42d14ec4af  gradle/verification-metadata.xml' | sha256sum --check
           fresh="$RUNNER_TEMP/banger-gradle-normal"
           test ! -e "$fresh"
           mkdir -p "$fresh"
@@ -64,8 +65,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/reports/dependency-audit
-          BANGER_TRACE_PHASE=build-environment ./gradlew --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle buildEnvironment --console=plain | tee build/reports/dependency-audit/build-environment.txt
-          BANGER_TRACE_PHASE=inventory ./gradlew --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
+          BANGER_TRACE_PHASE=build-environment ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle buildEnvironment --console=plain | tee build/reports/dependency-audit/build-environment.txt
+          BANGER_TRACE_PHASE=inventory ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
       - name: Scan resolved public Maven versions (OSV)
         timeout-minutes: 5
         run: python3 tools/quality/dependency_audit.py
@@ -77,8 +78,8 @@ jobs:
           path: build/reports/dependency-audit/
           if-no-files-found: warn
           retention-days: 7
-      - name: Build and verify (normal diagnostic)
-        run: BANGER_TRACE_PHASE=assemble-lint-domain-detekt ./gradlew --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :detektFoundation --stacktrace
+      - name: Build and verify (strict dependency verification)
+        run: BANGER_TRACE_PHASE=assemble-lint-domain-detekt ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :detektFoundation --stacktrace
       - name: Verify merged APK manifests
         shell: bash
         run: |
@@ -169,7 +170,7 @@ jobs:
             sleep 5
           done
           adb shell input keyevent 82
-          BANGER_TRACE_PHASE=connected-test ./gradlew --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle :app:connectedDebugAndroidTest --stacktrace
+          BANGER_TRACE_PHASE=connected-test ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle :app:connectedDebugAndroidTest --stacktrace
       - name: Retain UI test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -185,7 +186,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test ! -e gradle/verification-metadata.xml
+          test -s gradle/verification-metadata.xml
+          echo 'b89f46a48df0fe770b067b899179bdc486a9ba1ce1bb68fcba7bab42d14ec4af  gradle/verification-metadata.xml' | sha256sum --check
           python3 tools/quality/cache_binary_audit.py \
             "$GRADLE_USER_HOME/caches/modules-2/files-2.1" \
             build/reports/dependency-audit/inventory.json \
