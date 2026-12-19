@@ -15,4 +15,12 @@ until real evidence exists. Domain coverage is NOT Android UI coverage or
 coverage of the total application. JaCoCo and its bundled dependencies are
 a separate test tool outside the existing Maven runtime inventory; the
 publisher digest is an integrity check, not a vulnerability assessment.
-Hosted execution and report review are pending.
+## Hosted result — run #27 (2026-12-19)
+Exact input: cd545add34e734dfec8b88f12e85c117d31cec4d.
+[Run 50504378717](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50504378717)
+completed successfully; only domain_coverage executed. Wrapper, strict metadata
+and JaCoCo ZIP checksums passed, Gradle BUILD SUCCESSFUL, two JVM tests passed.
+Actual JaCoCo log: LINE 3/3 (100%), INSTRUCTION 32/32 (100%), BRANCH 0/0 (N/A).
+Artifact 17316147170 exists, digest published by GitHub; its archive was not
+independently downloaded in this checkpoint. The denominator is small, so this
+is not a whole-application quality score. No Android APK or UI coverage run.

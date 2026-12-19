@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Domain coverage checkpoint — 2026-12-19
+
+[Run #27](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50504378717) PASS on cd545ad, two JVM tests, 3/3 executable domain lines, 32/32 instructions, no executable branches. This does not measure Android UI. Source-style baseline prepared, native ktlint execution pending. Remaining: lint/unused-code scope, final notice/shaded review, latest phone and stacked review. No new APK or merge. See [domain coverage](docs/audits/06c/DOMAIN_COVERAGE_BASELINE.md).
+
 ## Security and policy coverage checkpoint — 2026-12-19
 
 [Run 26](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50497755070) passed native history review on exact input f729e4d: 51 commits / 298 blobs / ten exact independently reviewed false positives in both raw scans, zero unreviewed detections. Raw exit codes 42 retained; downstream verdict distinguishes reviewed findings from clean scan. Other jobs skipped. Local Python policy line-event baseline 563/773 (72.83%), 69/69 tests. This is not Kotlin coverage. See [RUN26_HANDOFF](docs/audits/06c/RUN26_HANDOFF.md). Next: Kotlin coverage, formatter, compiler-backed unused analysis, final license notice/shaded review, phone/stacked review. No new Android build or merge.

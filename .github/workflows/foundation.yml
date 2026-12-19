@@ -10,6 +10,7 @@ on:
           - publisher-integrity
           - history-security
           - domain-coverage
+          - source-style
         default: foundation
 permissions:
   contents: read
@@ -302,5 +303,24 @@ jobs:
           path: |
             build/reports/domain-coverage/
             core/domain/build/test-results/test/TEST-*.xml
+          if-no-files-found: error
+          retention-days: 7
+
+  source_style:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'source-style' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check Kotlin source style (read only)
+        run: bash tools/quality/source_style.sh
+      - name: Retain style evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-source-style
+          path: build/reports/source-style/
           if-no-files-found: error
           retention-days: 7
