@@ -10,3 +10,6 @@ Owner approved an isolated interactive UI preview while 06C distribution gates r
 
 ## Acceptance
 Run existing foundation pipeline without gate changes. Do not retain or distribute APKs until license provenance/attribution, security and device artifact policy are settled. The prior 06C acceptance remains explicitly open; no automatic promotion. No exercise or health logic included in this preview.
+
+## First hosted build #34
+[Run #34](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50529897897) on b106b1d: Kotlin compilation and DEV/QA/unsigned release assembly completed; 76 policy tests and preflight OSV 297/0 passed. Detekt failed on one MagicNumber finding in navigation glyph inset; following manifest, emulator and final cache steps skipped. Targeted trace check also failed after incomplete execution. Replaced the literal division by an exactly equivalent named 0.25f inset fraction. No gate suppression, dependency changes or UI behavior change. Local architecture and 76 Python tests pass after correction; fresh hosted execution required.

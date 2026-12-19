@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
+private const val GLYPH_INSET_FRACTION = 0.25f
+
 @Composable
 internal fun ShellNavigation(
     current: ShellDestination,
@@ -83,7 +85,7 @@ private fun NavigationGlyph(
     Canvas(Modifier.size(24.dp)) {
         val stroke = 2.dp.toPx()
         val center = size.width / 2
-        val edge = size.width / 4
+        val edge = size.width * GLYPH_INSET_FRACTION
         val right = size.width - edge
         val bottom = size.height - edge
         when (destination) {
