@@ -11,6 +11,7 @@ on:
           - history-security
           - domain-coverage
           - source-style
+          - unused-code
         default: foundation
 permissions:
   contents: read
@@ -323,4 +324,48 @@ jobs:
           name: foundation-source-style
           path: build/reports/source-style/
           if-no-files-found: error
+          retention-days: 7
+
+  unused_code:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'unused-code' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify pinned Gradle wrapper and metadata
+        run: |
+          echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          test -x gradlew
+          test -d "$JAVA_HOME_17_X64"
+          test -d "$ANDROID_HOME/platforms/android-36"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          fresh="$RUNNER_TEMP/banger-gradle-unused"
+          test ! -e "$fresh"
+          mkdir "$fresh"
+          echo "GRADLE_USER_HOME=$fresh" >> "$GITHUB_ENV"
+      - name: Measure release reachability in isolated unsigned build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/reports/unused-code
+          ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache \
+            -I tools/quality/unused_code.init.gradle :app:assembleRelease --console=plain --stacktrace | tee build/reports/unused-code/build.txt
+          grep -E '^> Task :app:minifyReleaseWithR8$' build/reports/unused-code/build.txt
+          test -s app/build/outputs/mapping/release/usage.txt
+          python3 tools/quality/unused_code_report.py app/build/outputs/mapping/release/usage.txt > build/reports/unused-code/summary.json
+          cat build/reports/unused-code/summary.json
+          git diff --exit-code
+      - name: Retain reachability evidence (no APK)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-unused-code
+          path: |
+            build/reports/unused-code/
+            app/build/outputs/mapping/release/usage.txt
+          if-no-files-found: warn
           retention-days: 7

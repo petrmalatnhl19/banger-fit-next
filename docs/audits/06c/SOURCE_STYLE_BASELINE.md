@@ -12,3 +12,6 @@ digest verification is not a vulnerability assessment. Run #28 on 0ac2965 verifi
 
 ## Run #29 — JVM baseline
 [Run 50505207643](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50505207643), exact input 1205ef7: SHA-256 verified, ktlint 2.0.0 started successfully, 12 tracked Kotlin files inspected, 35 violations (33 auto-correctable, two function-naming on @Composable UI functions). The artifact 17316408881 was retained; results verified from native job logs. Formatting-only candidate addresses line breaks, trailing commas, semicolons and blank lines. Scoped .editorconfig preserves the Compose naming convention using the documented ktlint annotation setting; no blanket rule disabled. See https://ktlint.github.io/ktlint/latest/rules/standard/#function-naming. Rerun and full build pending.
+
+## Run #30 — PASS
+Exact input 8a5c89b; native hosted job confirmed ktlint JAR digest, version 2.0.0, 12 tracked files and zero violations, successful report upload. No full Android build in this mode. https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50516954991

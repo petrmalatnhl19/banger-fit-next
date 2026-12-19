@@ -1,5 +1,9 @@
 # TESTING
 
+## Latest style checkpoint — run #30
+
+Ktlint PASS on 8a5c89b, 12 files, zero violations; 72 local policy tests passed on formatted candidate. Domain coverage run #27: 3/3 lines, 32/32 instructions, 2/2 tests, no executable branches; not Android UI. R8 reachability candidate prepared; full rebuild and remaining 06C gates pending. [Run 30](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50516954991).
+
 ## Security and policy coverage checkpoint — 2026-12-19
 
 [Run 26](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50497755070) passed native history review on exact input f729e4d: 51 commits / 298 blobs / ten exact independently reviewed false positives in both raw scans, zero unreviewed detections. Raw exit codes 42 retained; downstream verdict distinguishes reviewed findings from clean scan. Other jobs skipped. Local Python policy line-event baseline 563/773 (72.83%), 69/69 tests. This is not Kotlin coverage. See [RUN26_HANDOFF](docs/audits/06c/RUN26_HANDOFF.md). Next: Kotlin coverage, formatter, compiler-backed unused analysis, final license notice/shaded review, phone/stacked review. No new Android build or merge.
