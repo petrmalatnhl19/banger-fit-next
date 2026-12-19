@@ -1,6 +1,14 @@
 name: Foundation validation (budget gated)
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Validation mode
+        type: choice
+        options:
+          - foundation
+          - publisher-integrity
+        default: foundation
 permissions:
   contents: read
 concurrency:
@@ -8,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    if: ${{ vars.BANGER_CI_APPROVED == 'true' }}
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'foundation' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -193,4 +201,26 @@ jobs:
           name: foundation-normal-cache-audit
           path: build/reports/normal-cache-audit/
           if-no-files-found: warn
+          retention-days: 7
+  publisher_integrity:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'publisher-integrity' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Offline regression tests
+        run: python3 -m unittest discover -s tools/quality -p test_publisher_integrity_check.py
+      - name: Compare pending hashes with Maven Central
+        run: |
+          mkdir -p audit-output
+          python3 tools/quality/publisher_integrity_check.py docs/audits/06c/run15-checksums-pending-1.tsv audit-output/publisher-report.json
+      - name: Retain audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: publisher-integrity-evidence
+          path: audit-output/publisher-report.json
+          if-no-files-found: error
           retention-days: 7
