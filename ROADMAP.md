@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Remaining 06C review — 2026-12-19
+
+Run #30 ktlint PASS, 12 files, zero violations. R8 run #31 dispatched on 88ed66f. Exact #24 runtime license reconciliation 88/88 matched; 57 binary archives, 19 lack outer notice paths; targeted Emoji2 nested JAR collector prepared for next full build. See [NOTICE_AND_DECLARATION_REVIEW](docs/audits/06c/NOTICE_AND_DECLARATION_REVIEW.md). No source dependency deletions, merge or APK distribution. Remaining: review R8, final normal build, notices and physical evidence/stacked review.
+
 ## Domain coverage checkpoint — 2026-12-19
 
 [Run #27](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50504378717) PASS on cd545ad, two JVM tests, 3/3 executable domain lines, 32/32 instructions, no executable branches. This does not measure Android UI. Source-style baseline prepared, native ktlint execution pending. Remaining: lint/unused-code scope, final notice/shaded review, latest phone and stacked review. No new APK or merge. See [domain coverage](docs/audits/06c/DOMAIN_COVERAGE_BASELINE.md).
