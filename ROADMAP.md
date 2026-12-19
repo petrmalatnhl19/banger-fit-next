@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Final normal build — 2026-12-19
+
+[Run #32](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50527420094) PASS on 8201144: 76/76 Python tests, 0 architecture errors, 273/273 actual binary matches, 324 versions / 0 known findings, DEV/QA/unsigned release build, Lint/Detekt/domain/emulator 1/1. All four artifact ZIPs independently verified. Exact shaded Emoji2 inventory obtained (49 relocated classes, no recognized nested notices; upstream version and attribution unresolved). Stacked PRs clean mergeable but still draft. Latest physical test, current-head history review and release attribution remain open. No distribution or merge. See [RUN32_HANDOFF](docs/audits/06c/RUN32_HANDOFF.md).
+
 ## R8 and final foundation candidate — 2026-12-19
 
 Run #31: R8 minification PASS, overall workflow FAIL at report parsing. Original artifact verified and reprocessed offline with corrected duplicate-header handling: 10,928 unique class headers, 1,431 repeated observations, 13 project-namespace classes; no safe source deletion established. 76/76 local policy tests, static architecture PASS. See [R8 evidence](docs/audits/06c/UNUSED_CODE_BASELINE.md). Next: normal full build on updated branch, exact shaded inventory, remaining physical and stacked review. No APK distribution or merge. Earlier evidence applies to its exact recorded input only.

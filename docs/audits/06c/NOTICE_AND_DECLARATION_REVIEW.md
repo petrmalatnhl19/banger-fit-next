@@ -43,3 +43,6 @@ This is source-level usage review, not compiler-backed Gradle dependency
 analysis. Retain all declarations until a controlled differential build
 verifies removals; no new dependencies or source edits in this checkpoint.
 A separate R8 test (run #31) was dispatched and is not yet a final verdict.
+
+## Run #32 exact nested payload — 2026-12-19
+Verified artifact 17325419007 contains the collector output: 49 classes in androidx.emoji2.text.flatbuffer, no recognized nested notices. Outer AAR hash matched the exact previously reviewed artifact. The package identification is now verified on the selected binary, but the upstream version and complete attribution are not. No distribution clearance. See [RUN32_HANDOFF](RUN32_HANDOFF.md).
