@@ -52,7 +52,7 @@ jobs:
           set -euo pipefail
           # Enforce approved metadata from a fresh cache; never regenerate during CI.
           test -s gradle/verification-metadata.xml
-          echo 'b89f46a48df0fe770b067b899179bdc486a9ba1ce1bb68fcba7bab42d14ec4af  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
           fresh="$RUNNER_TEMP/banger-gradle-normal"
           test ! -e "$fresh"
           mkdir -p "$fresh"
@@ -187,7 +187,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s gradle/verification-metadata.xml
-          echo 'b89f46a48df0fe770b067b899179bdc486a9ba1ce1bb68fcba7bab42d14ec4af  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
           python3 tools/quality/cache_binary_audit.py \
             "$GRADLE_USER_HOME/caches/modules-2/files-2.1" \
             build/reports/dependency-audit/inventory.json \
@@ -196,6 +196,14 @@ jobs:
       - name: Check targeted resolution trace coverage
         if: always()
         run: python3 tools/quality/resolution_trace_check.py build/reports/normal-cache-audit/report.json build/reports/normal-cache-audit/resolution-trace.jsonl
+      - name: Retain Gradle dependency verification failure report
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-strict-verification-report
+          path: build/reports/dependency-verification/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Retain normal-build cache audit (not release)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -1,0 +1,57 @@
+[
+  {
+    "group": "org.bouncycastle",
+    "module": "bc-jdk18on-bom",
+    "version": "1.80.2",
+    "artifact": "bc-jdk18on-bom-1.80.2.module",
+    "url": "https://repo.maven.apache.org/maven2/org/bouncycastle/bc-jdk18on-bom/1.80.2/bc-jdk18on-bom-1.80.2.module",
+    "sha256": "dd652f7a3141dd8ad81406ae5efc9ebeb47c99c0ab136931d1cd087bccd80474",
+    "sidecar_algorithm": "sha256",
+    "sidecar": "dd652f7a3141dd8ad81406ae5efc9ebeb47c99c0ab136931d1cd087bccd80474",
+    "content_bytes": 3341
+  },
+  {
+    "group": "com.google.guava",
+    "module": "guava-parent",
+    "version": "33.7.2-jre",
+    "artifact": "guava-parent-33.7.2-jre.pom",
+    "url": "https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/33.7.2-jre/guava-parent-33.7.2-jre.pom",
+    "sha256": "a81570d53c8710355e0216a4405afa93834b17c4cdd0ed9aa8beede3a132bbbe",
+    "sidecar_algorithm": "sha256",
+    "sidecar": "a81570d53c8710355e0216a4405afa93834b17c4cdd0ed9aa8beede3a132bbbe",
+    "content_bytes": 30059
+  },
+  {
+    "group": "org.junit",
+    "module": "junit-bom",
+    "version": "5.10.2",
+    "artifact": "junit-bom-5.10.2.module",
+    "url": "https://repo.maven.apache.org/maven2/org/junit/junit-bom/5.10.2/junit-bom-5.10.2.module",
+    "sha256": "de23b114b3e4119a8fe6eb17bed5a3852816698bace67071579d6d927ebb080a",
+    "sidecar_algorithm": "sha256",
+    "sidecar": "de23b114b3e4119a8fe6eb17bed5a3852816698bace67071579d6d927ebb080a",
+    "content_bytes": 6995
+  },
+  {
+    "group": "org.junit",
+    "module": "junit-bom",
+    "version": "5.13.1",
+    "artifact": "junit-bom-5.13.1.module",
+    "url": "https://repo.maven.apache.org/maven2/org/junit/junit-bom/5.13.1/junit-bom-5.13.1.module",
+    "sha256": "33c07ab9724790a6e5859ba07d69117ac530439724545a81c4179e3272c75de8",
+    "sidecar_algorithm": "sha256",
+    "sidecar": "33c07ab9724790a6e5859ba07d69117ac530439724545a81c4179e3272c75de8",
+    "content_bytes": 6994
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "module": "kotlinx-coroutines-bom",
+    "version": "1.8.0",
+    "artifact": "kotlinx-coroutines-bom-1.8.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.8.0/kotlinx-coroutines-bom-1.8.0.pom",
+    "sha256": "1239e9dbe1397cd5971342956b2511bc3ace7b641842e4372a088dcfa8b9ad55",
+    "sidecar_algorithm": "sha256",
+    "sidecar": "1239e9dbe1397cd5971342956b2511bc3ace7b641842e4372a088dcfa8b9ad55",
+    "content_bytes": 4291
+  }
+]
