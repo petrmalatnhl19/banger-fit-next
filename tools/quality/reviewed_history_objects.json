@@ -1,0 +1,92 @@
+[
+  {
+    "path": "HISTORY_SECURITY_AUDIT_06C.md",
+    "commit": "e1c90ad773d5cd59a200cd4dcbf9d539e560a751",
+    "blob": "62161bb202bb868e9f43c47f18bfd9aa752fd74b",
+    "line": 5,
+    "source": "- `engineering/foundation-06b`: `72bfa3e4f13fc51ad55ca164e7d726b88b953a5e`",
+    "object": "72bfa3e4f13fc51ad55ca164e7d726b88b953a5e",
+    "type": "commit"
+  },
+  {
+    "path": "HISTORY_SECURITY_AUDIT_06C.md",
+    "commit": "e1c90ad773d5cd59a200cd4dcbf9d539e560a751",
+    "blob": "62161bb202bb868e9f43c47f18bfd9aa752fd74b",
+    "line": 6,
+    "source": "- `engineering/foundation-06c-quality`: `3725d097e6fbca117d131cd19f5fd81198e11d59`",
+    "object": "3725d097e6fbca117d131cd19f5fd81198e11d59",
+    "type": "commit"
+  },
+  {
+    "path": "HISTORY_SECURITY_AUDIT_06C.md",
+    "commit": "e1c90ad773d5cd59a200cd4dcbf9d539e560a751",
+    "blob": "62161bb202bb868e9f43c47f18bfd9aa752fd74b",
+    "line": 7,
+    "source": "- `engineering/foundation-06c-toolchain-modernization`: `fc47ef0bc1a6c50800631b4e32e066efb42c9970`",
+    "object": "fc47ef0bc1a6c50800631b4e32e066efb42c9970",
+    "type": "commit"
+  },
+  {
+    "path": "HISTORY_SECURITY_AUDIT_06C.md",
+    "commit": "e1c90ad773d5cd59a200cd4dcbf9d539e560a751",
+    "blob": "62161bb202bb868e9f43c47f18bfd9aa752fd74b",
+    "line": 8,
+    "source": "- `engineering/06-foundation-import`: `58cff83597aa1b2ccae1ebc73b7c688051d061b9`",
+    "object": "58cff83597aa1b2ccae1ebc73b7c688051d061b9",
+    "type": "commit"
+  },
+  {
+    "path": "HISTORY_SECURITY_AUDIT_06C.md",
+    "commit": "e1c90ad773d5cd59a200cd4dcbf9d539e560a751",
+    "blob": "62161bb202bb868e9f43c47f18bfd9aa752fd74b",
+    "line": 9,
+    "source": "- `main`: `9f580b4479da39d75321e95270a48c85e6ad2ccd`",
+    "object": "9f580b4479da39d75321e95270a48c85e6ad2ccd",
+    "type": "commit"
+  },
+  {
+    "path": "tools/quality/history_disposition.py",
+    "commit": "98e824ea6667d8feeed0d4cd864923477e06c75e",
+    "blob": "9634928e3398e4f539016d369655193392faacb5",
+    "line": 6,
+    "source": "COMMIT = \"e1c90ad773d5cd59a200cd4dcbf9d539e560a751\"",
+    "object": "e1c90ad773d5cd59a200cd4dcbf9d539e560a751",
+    "type": "commit"
+  },
+  {
+    "path": "tools/quality/history_disposition.py",
+    "commit": "98e824ea6667d8feeed0d4cd864923477e06c75e",
+    "blob": "9634928e3398e4f539016d369655193392faacb5",
+    "line": 7,
+    "source": "BLOB = \"62161bb202bb868e9f43c47f18bfd9aa752fd74b\"",
+    "object": "62161bb202bb868e9f43c47f18bfd9aa752fd74b",
+    "type": "blob"
+  },
+  {
+    "path": "docs/audits/06c/RUN23_REVIEW.md",
+    "commit": "2f25bc68dbd6a4fd638e8f4ee65e95a71e766247",
+    "blob": "627341f244c63d17d4868ed3a0c165f1d2384e8c",
+    "line": 4,
+    "source": "- Exact scanned input: 06a4cd6c84c3ab99162789d90bdf203a1a7ce949",
+    "object": "06a4cd6c84c3ab99162789d90bdf203a1a7ce949",
+    "type": "commit"
+  },
+  {
+    "path": "docs/audits/06c/RUN23_REVIEW.md",
+    "commit": "2f25bc68dbd6a4fd638e8f4ee65e95a71e766247",
+    "blob": "627341f244c63d17d4868ed3a0c165f1d2384e8c",
+    "line": 13,
+    "source": "Historical introducing commit: e1c90ad773d5cd59a200cd4dcbf9d539e560a751",
+    "object": "e1c90ad773d5cd59a200cd4dcbf9d539e560a751",
+    "type": "commit"
+  },
+  {
+    "path": "docs/audits/06c/RUN23_REVIEW.md",
+    "commit": "2f25bc68dbd6a4fd638e8f4ee65e95a71e766247",
+    "blob": "627341f244c63d17d4868ed3a0c165f1d2384e8c",
+    "line": 14,
+    "source": "Exact file blob: 62161bb202bb868e9f43c47f18bfd9aa752fd74b",
+    "object": "62161bb202bb868e9f43c47f18bfd9aa752fd74b",
+    "type": "blob"
+  }
+]

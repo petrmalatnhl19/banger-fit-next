@@ -124,8 +124,10 @@ for mode in ("git", "dir"):
         item["locations"] = []
         for row in findings:
             location = locate(row, mode)
-            location["disposition"] = ("reviewed_false_positive_run23" if
-                reviewed_location(mode, row) else "needs_review")
+            review_key = reviewed_location(mode, row)
+            location["disposition"] = "reviewed_false_positive" if review_key else "needs_review"
+            if review_key:
+                location["review_key"] = review_key
             item["locations"].append(location)
         if code == 0 and not findings:
             item["status"] = "pass"
