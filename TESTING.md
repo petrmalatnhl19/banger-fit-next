@@ -1,5 +1,9 @@
 # TESTING
 
+## Source quality measurement — 2026-12-19
+
+Local exact-source architecture check PASS; 58/58 Python tests (four new). 103 production Kotlin lines across four files, 29 test lines, largest Kotlin file 43 lines; zero cross-file exact six-significant-line candidate windows. Run `python tools/quality/source_baseline.py` for JSON. This heuristic does not establish semantic duplication, full coverage, compiler-backed unused code or actual APK size. See [SOURCE_QUALITY_BASELINE](docs/audits/06c/SOURCE_QUALITY_BASELINE.md). No new Android build.
+
 ## Native history scan — reviewed checkpoint, run #23 (2026-12-19)
 
 [Run 50488975406](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50488975406): raw scanner FAIL (exit 42 in both modes), sanitized artifact independently SHA-256 verified. 45 commits, 265 unique reachable blobs, 5,757,753 bytes across the checked refs. All five distinct candidates (ten detections across the two modes) independently verified as existing Git commit IDs in an audit document. Manual disposition: no confirmed credential in the scanned scope. Automated gate remains fail-closed; no ignore rules, scanner changes or exception applied. New findings require review. See [RUN23_REVIEW](docs/audits/06c/RUN23_REVIEW.md). Remaining: quality baselines, license notices/shaded content, latest device evidence, stacked PR review, and explicit resolution of recurring automated false positives before treating the gate as green.
