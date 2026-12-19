@@ -30,3 +30,7 @@ Candidate Gradle 9.9.4 + AGP 9.6.0 + Kotlin 2.5.0 with stable Detekt CLI. No CI 
 
 ## Run #10 checkpoint
 Run 50465139962 on exact 07a46b9 failed during dependency graph configuration because AGP 9.6.0 plugin marker could not be resolved. Static tests, toolchain checks and wrapper verification passed; OSV/build/emulator not executed. Corrected isolated experiment to indexed stable AGP 9.5.3 and Build Tools 36.0.0, retain Gradle 9.9.4/Kotlin 2.5.0. New CI pending; no merge.
+
+## Run #11 checkpoint
+AGP9.5.3 resolved; failure moved to app configuration for disabled generated resValues. Replaced static launcher labels with normal main/debug/qa Android resources, added label tests and actual APK badging check. Static 30/30 on #11; post-change local verification and hosted CI status tracked separately. OSV still not run on the modernized graph, no APK produced. Hold draft.
+Post-change extracted source: 32/32 tests and static architecture 0 errors; workflow syntax and gate ordering PASS. Actual Gradle configuration/build pending.

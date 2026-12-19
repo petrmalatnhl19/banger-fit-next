@@ -68,6 +68,8 @@ jobs:
             analyzer=$(find "$ANDROID_HOME/cmdline-tools" -type f -name apkanalyzer | sort -V | tail -1)
           fi
           test -x "$analyzer"
+          aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          test -x "$aapt"
           mkdir -p build/reports/apk-manifests
           for variant in debug qa release; do
             mapfile -t apks < <(find "app/build/outputs/apk/$variant" -maxdepth 1 -name '*.apk')
@@ -75,6 +77,13 @@ jobs:
             report="build/reports/apk-manifests/$variant.xml"
             "$analyzer" manifest print "${apks[0]}" > "$report"
             python3 tools/quality/apk_manifest_check.py "$variant" "$report"
+            case "$variant" in
+              debug) expected_label="BANGER FIT DEV" ;;
+              qa) expected_label="BANGER FIT QA" ;;
+              release) expected_label="BANGER FIT" ;;
+            esac
+            LC_ALL=C "$aapt" dump badging "${apks[0]}" > "build/reports/apk-manifests/$variant-badging.txt"
+            grep -Fx "application-label:'${expected_label}'" "build/reports/apk-manifests/$variant-badging.txt"
           done
       - name: Retain merged manifest evidence
         if: always()

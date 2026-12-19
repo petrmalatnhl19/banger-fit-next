@@ -16,17 +16,14 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "BANGER FIT DEV")
         }
         create("qa") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".qa"
             matchingFallbacks += listOf("debug")
-            resValue("string", "app_name", "BANGER FIT QA")
         }
         release {
             isMinifyEnabled = false
-            resValue("string", "app_name", "BANGER FIT")
         }
     }
     buildFeatures { compose = true }
