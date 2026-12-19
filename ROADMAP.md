@@ -1,12 +1,19 @@
 # ROADMAP — BANGER FIT
 
+## Latest verified checkpoint — 2026-12-19, run #21
+Exact build input commit: `486513e1e80bfcf49f1f803cabc31d9a2632b17d`. [Hosted run 50487213311](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50487213311) passed every required foundation job step. 54/54 Python policy tests, zero architecture errors, 42 resolution scopes, 297 preflight Maven versions / 0 unresolved / 0 findings; complete fresh-cache OSV union 324 versions / 0 known findings; 273/273 actual binary artifacts match active strict XML (767 checksums), no unknown or mismatched binary. DEV/QA/unsigned release build, labels/IDs and privacy manifest gates, Lint, Detekt, domain tests, API35 emulator test 1/1 passed. All four artifact archives independently SHA-256 verified. Publisher-only job and failure-report upload correctly skipped, not counted as passed. No APK uploaded or production release.
+
+Current remaining 06C acceptance gates: dedicated native reachable-history credential scan (adapted-rule review already done), ktlint/coverage/duplication/unused-code and build-size baseline per TESTING.md, complete license notice/shaded-content review, latest physical DEV/QA evidence or explicit documented acceptance of remaining limitations, stacked PR review. Run #16 findings superseded by Lint-scope remediation verified in runs #18 and #21. Strict checksum activation verified, not a proof of signature verification or absence of unknown vulnerabilities. No merge or 06D yet. See [RUN21_HANDOFF](docs/audits/06c/RUN21_HANDOFF.md).
+
+## Historical record (superseded where noted)
+
 Stage 00–05: owner approved (see PROJECT_STATE). Stage 06: private remote and exact foundation import verified (61/61); prior real build and emulator tests passed; Gradle security update validated in run #7; dependency audit completed; run #14 on isolated modernization passed all hosted gates and reported zero known OSV findings; DEV device smoke user-confirmed; remaining security/quality gates pending. Stage 06 exit: verified private remote, reviewed bootstrap commit, budget-safe CI, reproducible Android build, tests/logs, separation of IDs, no secrets. No release.
 
 | Stage | Deliverable | Gate |
 |---|---|---|
 | 06A | Private repository and local package import — PASS | verified owner, privacy, no original changes |
 | 06B | Exact remote import — PASS | 61/61 manifest blob IDs match |
-| 06C | Gradle wrapper, CI, real build and SPIKE-01 — HOSTED + DEV DEVICE SMOKE PASS; SECURITY REVIEW PENDING | trusted toolchain, verified budget, build/tests, install DEV and smoke UI test |
+| 06C | Gradle wrapper, CI, real build and SPIKE-01 — STRICT HOSTED PASS; FINAL ACCEPTANCE GATES PENDING | trusted toolchain, verified budget, build/tests, install DEV and smoke UI test |
 | 06D | Technical spikes 02–07 in isolated branches | motion assets, session restore, encrypted storage/backup, Health Connect, notification/update, performance/accessibility evidence |
 | 07 | App shell, navigation, shared UI | design tokens, offline and theme tests |
 | 08 | Profile and personalization | synthetic test fixtures, approved privacy gate |

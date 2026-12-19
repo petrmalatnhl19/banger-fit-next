@@ -1,8 +1,15 @@
 # PROJECT_STATE — 2026-12-18
+
+## Latest verified checkpoint — 2026-12-19, run #21
+Exact build input commit: `486513e1e80bfcf49f1f803cabc31d9a2632b17d`. [Hosted run 50487213311](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50487213311) passed every required foundation job step. 54/54 Python policy tests, zero architecture errors, 42 resolution scopes, 297 preflight Maven versions / 0 unresolved / 0 findings; complete fresh-cache OSV union 324 versions / 0 known findings; 273/273 actual binary artifacts match active strict XML (767 checksums), no unknown or mismatched binary. DEV/QA/unsigned release build, labels/IDs and privacy manifest gates, Lint, Detekt, domain tests, API35 emulator test 1/1 passed. All four artifact archives independently SHA-256 verified. Publisher-only job and failure-report upload correctly skipped, not counted as passed. No APK uploaded or production release.
+
+Current remaining 06C acceptance gates: dedicated native reachable-history credential scan (adapted-rule review already done), ktlint/coverage/duplication/unused-code and build-size baseline per TESTING.md, complete license notice/shaded-content review, latest physical DEV/QA evidence or explicit documented acceptance of remaining limitations, stacked PR review. Run #16 findings superseded by Lint-scope remediation verified in runs #18 and #21. Strict checksum activation verified, not a proof of signature verification or absence of unknown vulnerabilities. No merge or 06D yet. See [RUN21_HANDOFF](docs/audits/06c/RUN21_HANDOFF.md).
+
+## Historical record (superseded where noted)
 ## Authority
 Approved by owner in chat: stages 00 (A–K), 01 PRODUCT_SPEC 1.0 + MVP, 02 Kotlin/Compose/Room modular architecture and spikes, 03 DATA_MODEL/SECURITY 1.0, 04 DESIGN_SYSTEM 1.0, 05 VISUAL_PROTOTYPES 1.0. Stage 06 authorized: new private repository, infrastructure, docs, quality/test environment; no changes to original or paid services. Approved docs are frozen snapshots; candidate technologies remain conditional.
 
-## Current stage: 06C FINAL ACCEPTANCE — HOSTED BUILD AND DEVICE SMOKE VERIFIED; SECURITY REVIEW PENDING
+## Earlier 06C status (historical)
 - Private repo verified; 06B original import `2f1200c7818e5ce98fc26a9ab396047f83437d63`, 61/61 previously matched original manifest.
 - Run #6 [50380196594](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50380196594), exact previous candidate `ae87bf798cbbea8c2f6cbb7c317ed960cf7c61e6`, passed 8/8 policy unit tests, real DEV/QA assembly, Kotlin tests, Lint, Detekt, verified package IDs and 1/1 API35 instrumented UI smoke test. Earlier run #5 timed out on emulator; explicit AVD home fixed it.
 - Security audit found published Gradle 8.13 critical/high advisories. Upgrade candidate to Gradle 8.14.8, official distribution and wrapper SHA-256 pins; no product or other version changes. Run #7 passed on updated exact candidate (details below). See SECURITY_AUDIT_06C.md.
