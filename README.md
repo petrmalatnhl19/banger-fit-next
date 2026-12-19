@@ -6,7 +6,7 @@ Foundation 0.0.1 (pre-alpha, NOT a distributable product). Android-first, offlin
 Read PROJECT_STATE.md and AGENTS.md first. Approved source documents are copied byte-for-byte; their internal old draft labels are historical snapshots, with actual approvals recorded in PROJECT_STATE. Do not copy the HTML prototype into production; it is a design reference in docs/visual.
 
 ## Toolchain candidate
-JDK 17, Android SDK 36 (min 28), Gradle 9.9.4, AGP 9.6.0, Kotlin/Compose compiler 2.5.0 (isolated compatibility experiment; Android Build Tools 37.0.0), pinned Compose BOM. Versions are candidates pending actual resolution/build and security review. Official wrapper JAR is committed and verified against the published SHA-256 before execution. New toolchain must pass CI before acceptance. `tools/bootstrap-gradle.sh` verifies SHA-256 against official Gradle release checksum before running. Requires Bash, curl, unzip, sha256sum, network and JDK17/SDK36.
+JDK 17, Android SDK 36 (min 28), Gradle 9.9.4, AGP 9.5.3, Kotlin/Compose compiler 2.5.0 (isolated compatibility experiment; Android Build Tools 36.0.0), pinned Compose BOM. Versions are candidates pending actual resolution/build and security review. Official wrapper JAR is committed and verified against the published SHA-256 before execution. New toolchain must pass CI before acceptance. `tools/bootstrap-gradle.sh` verifies SHA-256 against official Gradle release checksum before running. Requires Bash, curl, unzip, sha256sum, network and JDK17/SDK36.
 
 Local static checks (Python 3):
 ```

@@ -27,3 +27,6 @@ Exact 336f12d8d031c43853007df5b34b1ab1fb5a6f04 run 50395743264: static/graph PAS
 
 ## Isolated modernization experiment
 Candidate Gradle 9.9.4 + AGP 9.6.0 + Kotlin 2.5.0 with stable Detekt CLI. No CI or security clearance yet. See TOOLCHAIN_EXPERIMENT_06C.md. Remain 06C; no merge.
+
+## Run #10 checkpoint
+Run 50465139962 on exact 07a46b9 failed during dependency graph configuration because AGP 9.6.0 plugin marker could not be resolved. Static tests, toolchain checks and wrapper verification passed; OSV/build/emulator not executed. Corrected isolated experiment to indexed stable AGP 9.5.3 and Build Tools 36.0.0, retain Gradle 9.9.4/Kotlin 2.5.0. New CI pending; no merge.

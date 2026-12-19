@@ -25,15 +25,15 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
           test -d "$ANDROID_HOME/platforms/android-36"
-          if [[ ! -d "$ANDROID_HOME/build-tools/37.0.0" ]]; then
+          if [[ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]]; then
             sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
             if [[ ! -x "$sdkmanager" ]]; then
               sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
             fi
             test -x "$sdkmanager"
-            "$sdkmanager" --install 'build-tools;37.0.0'
+            "$sdkmanager" --install 'build-tools;36.0.0'
           fi
-          test -d "$ANDROID_HOME/build-tools/37.0.0"
+          test -d "$ANDROID_HOME/build-tools/36.0.0"
       - name: Verify pinned Gradle wrapper
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
