@@ -9,3 +9,5 @@ TD-07 update: run #14 validates all seven pins, zero known OSV findings and full
 TD-08: reproducible non-production signing and upgrade path needed to avoid test-install conflicts across CI runners; observed package conflict resolved by removing old DEV. Confirm certificate behavior before choosing signing strategy; no key generation, storage or secret changes in this checkpoint. DEV physical smoke confirmed; QA physical reinstall not verified.
 
 TD-02 update: reviewed available history with adapted credential-pattern rules (all reachable branch text blobs); native scanner not available locally, binary and unreachable/log scope limitations documented. Dedicated native scan remains open.
+
+TD-02 update: published dependency license and main-artifact checksum review complete for run #14; strict Gradle actual dependency verification not configured. Generate and independently validate candidate metadata before enforcement; complete license notices review before distribution.

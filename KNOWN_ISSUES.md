@@ -23,3 +23,5 @@ Run #14 supersedes FND-04, FND-10 and FND-12 for the isolated modernization cand
 | FND-13 | medium | DEV physical installation initially failed due to package conflict; owner removed previous DEV, new install and offline reopen confirmed. Future stable non-production signing/upgrade verification pending, no keys committed. QA phone install not revalidated. |
 
 FND-09 update: initial reachable-history credential-pattern review completed with zero confirmed findings; native dedicated scanner and dependency integrity/license review still pending. See HISTORY_SECURITY_AUDIT_06C.md.
+
+FND-09 update: all inventoried POM licenses reviewed; release-runtime public main-artifact checksums match. Actual CI selected file integrity, native scanner and final license notices/shaded content review remain open.

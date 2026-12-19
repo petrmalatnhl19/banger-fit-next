@@ -46,3 +46,6 @@ Owner manually downloaded #14 APK archive and attempted DEV/QA install. Both ini
 
 ## Reachable-history credential review — 2026-12-19
 Five branch histories, 25 commits, 181 unique blobs; 175 text blobs scanned using 222 adapted Gitleaks patterns; 144 raw matches manually classified, 0 confirmed credentials, 0 sensitive filenames. 3 JAR archives structurally checked, 3 PNGs path-only; native scanner not available and inaccessible/deleted refs, logs/artifacts excluded. Not a complete native Gitleaks result. See HISTORY_SECURITY_AUDIT_06C.md. Native dedicated scanner and remaining dependency integrity/license/quality checks still pending; no merge.
+
+## License and published artifact checkpoint — 2026-12-19
+297/297 declared licenses obtained from Google Maven or Maven Central, 88/88 release-runtime pairs declared Apache 2.0. All 88 public main artifacts match publisher sidecars (81 SHA-256, 7 SHA-1 fallback). Not exact CI artifact verification or complete legal/packaged license clearance. Evidence in docs/audits/06c/DEPENDENCY_LICENSE_INTEGRITY_06C.md and TSVs. Next: exact Gradle verification metadata capture/review/enforcement, native secret scanner and remaining quality gates. No CI or merge.
