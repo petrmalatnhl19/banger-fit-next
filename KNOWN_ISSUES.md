@@ -17,3 +17,5 @@
 | FND-11 | high | Gradle 8.14.8 vendor advisory identified; 8.14.9 distribution pin updated, fresh runtime pending. |
 
 | FND-12 | blocker | Modernization run #13 (Gradle 9.9.4/AGP 9.5.3/Kotlin 2.5.0) resolves graph; six root buildscript findings remain; scoped pins candidate pending resolved graph, OSV, complete build and emulator. |
+
+Run #14 supersedes FND-04, FND-10 and FND-12 for the isolated modernization candidate: complete configured validation PASS, no known OSV findings; actual manifests and all labels passed. FND-11 is historical for older quality branch; do not merge that branch independently. FND-02 local toolchain still unavailable, hosted validation works. FND-03 budget recheck required before new compute. Remaining physical-device and full history/security/quality gates open.

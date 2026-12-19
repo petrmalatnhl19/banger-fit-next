@@ -11,3 +11,5 @@ Resolved inventory/OSV gate executed in #8; findings block acceptance; Python fi
 Merged manifest policy: fixture tests passed; prior exact #8 QA APK-derived XML passes and old DEV intentionally fails for test-only activity now removed at source. Prior DEV privacy flags passed. CI must decode each newly assembled DEV/QA/unsigned release using apkanalyzer, retain XML and pass strict manifest gate before APK artifact upload. No release artifact distribution. New CI not yet run.
 
 Run #13: static 32/32, toolchain/wrapper and inventory PASS, OSV FAIL, remaining steps SKIPPED. Next exact candidate must resolve all seven root script pins, preserve release graph and pass OSV before full build, manifest/label, Detekt, Lint, domain and emulator steps. See TOOLCHAIN_EXPERIMENT_06C.md.
+
+Run #14: all hosted validation steps PASS for 4534e69c3c3e9a722cac6ba48306ef2d4923d3ff; 32/32 static policy tests, actual 297-version graph, OSV 0 findings, build, domain tests, Lint, Detekt, merged manifest and launcher labels, API35 UI test XML 1/1. Artifact hashes checked. Physical device test still NOT RUN. See TOOLCHAIN_EXPERIMENT_06C.md.

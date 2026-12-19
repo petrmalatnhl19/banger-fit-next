@@ -24,3 +24,6 @@ Verified exact candidate `9471cf25aee62fa99f7171c97db5c3d551b30792`, run [503838
 ## 06C modernization candidate — 2026-12-19
 - Run #13 completed dependency inventory, OSV reported 6 affected root classpath versions (prior 13).
 - Add temporary root buildscript-only version pins for six flagged packages and Bouncy Castle utility alignment. No product dependency or workflow changes, no release. Hosted validation pending.
+
+## 06C hosted validation checkpoint — 2026-12-19
+- Run #14 passed all configured checks and OSV returned 0 known findings; exact candidate APKs DEV/QA uploaded. Runtime graph unchanged versus #13. Physical device and other review gates outstanding; no merge or release.
