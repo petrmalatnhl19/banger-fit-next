@@ -22,6 +22,22 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
 }
 
+// Temporary Android Lint tool-only remediation; never affect runtime dependencies.
+configure(listOf(project(":app"), project(":core:designsystem"), project(":feature:home"))) {
+    configurations.configureEach {
+        if (name == "androidLintTool") {
+            resolutionStrategy.force(
+                "com.google.guava:guava:33.7.2-jre",
+                "org.apache.commons:commons-lang3:3.18.0",
+                "org.apache.httpcomponents:httpclient:4.5.14",
+                "org.bouncycastle:bcpkix-jdk18on:1.85",
+                "org.bouncycastle:bcprov-jdk18on:1.85",
+                "org.bouncycastle:bcutil-jdk18on:1.85"
+            )
+        }
+    }
+}
+
 /*
  * Isolate stable Detekt's parser from the AGP/Gradle plugin classpath.
  * Existing source rules and default configuration remain enforced.
