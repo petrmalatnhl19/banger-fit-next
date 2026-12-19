@@ -46,3 +46,22 @@
 ## Toolchain compatibility follow-up (candidate only)
 Kotlin 2.4.21 is an upstream stable patch; vendor support matrix includes AGP through 9.3.1 and Gradle through 9.7.0. AGP 9.3 requires Gradle >=9.5.0 and JDK17. Kotlin 2.5.0 is also stable; compatibility extends through AGP 9.4.1/Gradle 9.8.1. Neither path is selected or security-cleared: check Gradle security advisories, wrapper digests, actual AGP transitive graph and R8 requirement; Detekt stable 1.23.8 was tested against older toolchain and Detekt 2.0 matching versions are alpha. Prefer isolated candidate with built-in Kotlin on Android modules (app, designsystem, home), retain Kotlin JVM on domain, align Compose plugin, and do not silently disable static analysis. Prove compatible Detekt invocation or evaluate stable standalone analyzer before adopting new toolchain. Do not copy unverified versions to production catalog.
 Sources: https://kotlinlang.org/docs/gradle-configure-project.html ; https://kotlinlang.org/releases.html ; https://developer.android.com/build/releases/agp-9-3-0-release-notes ; https://developer.android.com/build/migrate-to-built-in-kotlin ; https://detekt.dev/docs/introduction/compatibility/
+
+## CI run #9 — observed 2026-12-19
+Exact head `336f12d8d031c43853007df5b34b1ab1fb5a6f04` [run 50395743264](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50395743264): static checks and dependency inventory passed, OSV failed, build/manifest/emulator/APK upload correctly skipped. Audit ZIP artifact 17270458159 SHA-256 `a7103e6be44fcfc853760eeaffe7847df597c41c47a4648d4cee6c423e66ef91` independently verified. 314 resolved versions (one fewer than #8), 57 configurations, 0 unresolved, 13 affected versions; all root buildscript only. The 88 release runtime versions do not match these findings. No APK produced by #9. Root buildEnvironment evidence identifies these actual dependency origins (tree deduplicates repeated branches):
+
+| Affected group | Actual dependency origin in run #9 |
+|---|---|
+| Guava | AGP 8.13.2 -> sdk-common -> analytics shared -> Android common |
+| 6 Netty modules | AGP -> UTP result-listener Gradle proto -> grpc-netty 1.69.1 -> Netty 4.1.110.Final |
+| Commons Compress | AGP -> Android SDK common / sdklib / repository |
+| Bouncy Castle 2 modules | AGP -> sdk-common and builder/apkzlib |
+| jose4j | AGP -> bundletool 1.18.1 |
+| JDOM2 | AGP -> jetifier-processor 1.0.0-beta10 |
+| Kotlin Gradle plugin | Kotlin Android/JVM plugin 2.2.21; Compose compiler plugin/BOM shares same selected version |
+
+12 affected versions trace to AGP, one to Kotlin KGP. Do not patch application dependencies blindly. Upgrade the upstream toolchain, then use fresh inventory and OSV to identify residual findings. No claim AGP update fixes all transitive libraries.
+
+## Newly identified Gradle distribution advisories
+Gradle vendor's 2026-12-10 advisory GHSA-586q-8676-p43g lists 8.14.8 affected and 8.14.9 patched; precompiled script plugin use is the stated exposure (not observed in this project). Official release notes list a second high advisory and bundled dependency updates. Current candidate independently verified existing wrapper JAR digest matches 8.14.9 vendor checksum; update distribution pin/bootstrap to 8.14.9, same wrapper JAR. Runtime unverified. For a major-line experiment free 9.9.4 is the patched version, not 9.8.1. Android AGP 9.6.0 officially requires Gradle >=9.9.3 and defaults to KGP 2.5.0; Kotlin's own fully supported matrix currently stops at Gradle 9.8.1 / AGP 9.4.1. Therefore this combination must be an isolated compatibility experiment, not presumed validated. Detekt compatibility must be established without dropping static checks. No paid security backports.
+Sources: https://github.com/gradle/gradle/security/advisories/GHSA-586q-8676-p43g ; https://docs.gradle.org/8.14.9/release-notes.html ; https://docs.gradle.org/9.9.4/release-notes.html ; https://gradle.org/release-checksums/ ; https://developer.android.com/build/releases/agp-9-6-0-release-notes ; https://kotlinlang.org/docs/gradle-configure-project.html
