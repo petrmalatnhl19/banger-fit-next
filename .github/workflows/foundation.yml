@@ -194,6 +194,18 @@ jobs:
             build/reports/dependency-audit/inventory.json \
             docs/audits/06c/run15-captured-binaries.tsv \
             build/reports/normal-cache-audit/report.json
+      - name: Inventory runtime archive notices and actual APK sizes
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/quality/archive_evidence.py \
+            "$GRADLE_USER_HOME/caches/modules-2/files-2.1" \
+            build/reports/dependency-audit/inventory.json \
+            build/reports/normal-cache-audit/report.json \
+            app/build/outputs/apk \
+            build/reports/normal-cache-audit/archive-evidence.json
+          python3 tools/quality/source_baseline.py > build/reports/normal-cache-audit/source-baseline.json
       - name: Check targeted resolution trace coverage
         if: always()
         run: python3 tools/quality/resolution_trace_check.py build/reports/normal-cache-audit/report.json build/reports/normal-cache-audit/resolution-trace.jsonl
