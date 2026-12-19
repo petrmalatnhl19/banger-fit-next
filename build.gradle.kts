@@ -10,7 +10,7 @@ buildscript {
             "org.bouncycastle:bcpkix-jdk18on:1.85",
             "org.bouncycastle:bcprov-jdk18on:1.85",
             "org.bouncycastle:bcutil-jdk18on:1.85",
-            "org.jdom:jdom2:2.0.6.1"
+            "org.jdom:jdom2:2.0.6.1",
         )
     }
 }
@@ -32,7 +32,7 @@ configure(listOf(project(":app"), project(":core:designsystem"), project(":featu
                 "org.apache.httpcomponents:httpclient:4.5.14",
                 "org.bouncycastle:bcpkix-jdk18on:1.85",
                 "org.bouncycastle:bcprov-jdk18on:1.85",
-                "org.bouncycastle:bcutil-jdk18on:1.85"
+                "org.bouncycastle:bcutil-jdk18on:1.85",
             )
         }
     }
