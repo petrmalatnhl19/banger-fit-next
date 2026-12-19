@@ -1,5 +1,9 @@
 # TESTING
 
+## Latest hosted checkpoint — run #24 (2026-12-19)
+
+[Run 50490298081](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50490298081) PASS on exact build input `7ee74e7`. 61/61 Python tests, 0 architecture errors, 273/273 exact binary checksum matches, 324 Maven versions / 0 known findings; DEV/QA/unsigned release build, Lint, Detekt, domain and emulator UI 1/1 PASS. APK sizes: DEV 26,502,784 B, QA 26,502,780 B, release unsigned 20,858,453 B. 57 runtime archives reviewed by collector, 47 notice paths (one unique digest); APKs retain five matching paths each. 31 absent direct binaries classified as named variant candidates or POMs. Evidence is not full license clearance. Remaining code coverage, ktlint, compiler-backed unused analysis, final notice/shaded review, native history recurring false positives (raw gate fails), latest phone/stacked review. No APK published or merge. See [RUN24_HANDOFF](docs/audits/06c/RUN24_HANDOFF.md).
+
 ## Source quality measurement — 2026-12-19
 
 Local exact-source architecture check PASS; 58/58 Python tests (four new). 103 production Kotlin lines across four files, 29 test lines, largest Kotlin file 43 lines; zero cross-file exact six-significant-line candidate windows. Run `python tools/quality/source_baseline.py` for JSON. This heuristic does not establish semantic duplication, full coverage, compiler-backed unused code or actual APK size. See [SOURCE_QUALITY_BASELINE](docs/audits/06c/SOURCE_QUALITY_BASELINE.md). No new Android build.
