@@ -62,10 +62,54 @@ run_scan() {
 run_scan git /repo --log-opts='--all --full-history -m'
 run_scan dir /scan/blobs
 python3 - "$tmp" "$root/build/reports/history-security/summary.json" <<'PY'
-import collections, json, pathlib, sys
+import collections, hashlib, json, pathlib, re, subprocess, sys
 tmp, destination = map(pathlib.Path, sys.argv[1:])
 report = {"schema": 1, "scope": json.loads((tmp/"scope.json").read_text()),
           "scanner": "gitleaks v8.30.1 pinned OCI digest", "scans": {}}
+def locate(row, mode):
+    # Only location and classification are exported; never matching strings.
+    name = str(row.get("File", ""))
+    commit = str(row.get("Commit", ""))
+    start = int(row.get("StartLine", 0))
+    end = int(row.get("EndLine", start))
+    safe = re.fullmatch(r"[A-Za-z0-9_./ -]+", name) and not any(
+        p == ".." for p in pathlib.PurePosixPath(name).parts)
+    result = {"rule": row["RuleID"], "file": name if safe else
+              "path-sha256:" + hashlib.sha256(name.encode()).hexdigest(),
+              "start_line": start, "end_line": end,
+              "commit": commit if re.fullmatch(r"[a-f0-9]{40}", commit) else "",
+              "classification": "needs_review"}
+    if row["RuleID"] != "sourcegraph-access-token" or not safe or start < 1:
+        return result
+    try:
+        if mode == "dir":
+            match = re.search(r"(?:^|/)blobs/([a-f0-9]{40})/[^/]+$", name)
+            if not match:
+                match = re.fullmatch(r"([a-f0-9]{40})/[^/]+", name)
+            if not match:
+                return result
+            data = subprocess.check_output(["git","cat-file","blob",match[1]],stderr=subprocess.DEVNULL)
+            result["blob_sha"] = match[1]
+        else:
+            if not result["commit"]:
+                return result
+            relative = name.removeprefix("/repo/")
+            data = subprocess.check_output(["git","show",commit+":"+relative],stderr=subprocess.DEVNULL)
+        lines = data.decode("utf-8").splitlines()
+        source = "\n".join(lines[start-1:end])
+        # Do not classify a prefixed token or ambiguous same-line match.
+        candidates = re.findall(r"(?i)\b[a-f0-9]{40}\b", source)
+        if len(candidates) != 1 or re.search(r"(?i)sgp_", source):
+            return result
+        value = candidates[0]
+        obj = subprocess.check_output(["git","cat-file","-t",value],stderr=subprocess.DEVNULL).decode().strip()
+        if obj in {"commit","tree","blob","tag"}:
+            result["classification"] = "matches_existing_git_object"
+            result["git_object_type"] = obj
+    except (OSError, ValueError, UnicodeError, subprocess.CalledProcessError):
+        pass
+    return result
+
 for mode in ("git", "dir"):
     code = int((tmp/"out"/f"{mode}.exit").read_text())
     item = {"exit_code": code, "status": "incomplete"}
@@ -76,6 +120,7 @@ for mode in ("git", "dir"):
         item["finding_count"] = len(findings)
         item["rule_counts"] = dict(collections.Counter(
             row["RuleID"] for row in findings))
+        item["locations"] = [locate(row, mode) for row in findings]
         if code == 0 and not findings:
             item["status"] = "pass"
         elif code == 42 and findings:
