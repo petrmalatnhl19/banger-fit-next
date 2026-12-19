@@ -22,3 +22,5 @@ Reachable-history credential review: 222 adapted rules compiled, 3/3 synthetic p
 License/provenance audit (run #14 inventory): 297/297 declared POM licenses, 88/88 publisher main-artifact checksums match, AAR/JAR ZIP integrity PASS. Not a new Android build or exact CI artifact verification. Evidence under docs/audits/06c/.
 
 Verification capture candidate: 40/40 local policy/unit tests (8 new), architecture 0 errors, 379 prior exact-reference keys loaded, YAML/bash and gate order verified. No hosted execution yet. Candidate comparison PASS is not security approval, only evidence capture. See docs/audits/06c/VERIFICATION_CAPTURE_06C.md.
+
+Run #15 passed configured gates and captured 762 candidate checksums; 665 independently matched (97 pending, registry access blocked), 51 extra captured binary coordinates include 5 OSV-affected versions; normal fresh-cache diagnostic candidate prepared, local 43/43 tests PASS, hosted not run. See docs/audits/06c/RUN15_HANDOFF.md. No active verification metadata, APK upload or merge.

@@ -33,3 +33,5 @@ Verified exact candidate `9471cf25aee62fa99f7171c97db5c3d551b30792`, run [503838
 
 ## 06C dependency-verification capture candidate
 - Temporary draft workflow captures SHA-256 candidate through existing Android validation with OSV gate retained; no APK upload during capture. Review candidate against exact prior 379 reference hashes and classify remaining items. No strict metadata activated yet.
+
+Run #15 passed configured gates and captured 762 candidate checksums; 665 independently matched (97 pending, registry access blocked), 51 extra captured binary coordinates include 5 OSV-affected versions; normal fresh-cache diagnostic candidate prepared, local 43/43 tests PASS, hosted not run. See docs/audits/06c/RUN15_HANDOFF.md. No active verification metadata, APK upload or merge.

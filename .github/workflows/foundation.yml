@@ -38,12 +38,16 @@ jobs:
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
           test -x gradlew
-      - name: Guard temporary verification capture
+      - name: Guard normal diagnostic and create fresh Gradle cache
         shell: bash
         run: |
           set -euo pipefail
-          # Bootstrap only, never regenerate approved metadata.
+          # Observe only the normal build, not bootstrap or prior runner caches.
           test ! -e gradle/verification-metadata.xml
+          fresh="$RUNNER_TEMP/banger-gradle-normal"
+          test ! -e "$fresh"
+          mkdir -p "$fresh"
+          printf 'GRADLE_USER_HOME=%s\n' "$fresh" >> "$GITHUB_ENV"
       - name: Inventory resolved Maven dependencies
         timeout-minutes: 10
         shell: bash
@@ -63,8 +67,8 @@ jobs:
           path: build/reports/dependency-audit/
           if-no-files-found: warn
           retention-days: 7
-      - name: Build and verify (capture unreviewed checksums)
-        run: ./gradlew --no-daemon --no-build-cache --write-verification-metadata sha256 :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :detektFoundation --stacktrace
+      - name: Build and verify (normal diagnostic)
+        run: ./gradlew --no-daemon --no-build-cache :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :detektFoundation --stacktrace
       - name: Verify merged APK manifests
         shell: bash
         run: |
@@ -155,7 +159,7 @@ jobs:
             sleep 5
           done
           adb shell input keyevent 82
-          ./gradlew --no-daemon --no-build-cache --write-verification-metadata sha256 :app:connectedDebugAndroidTest --stacktrace
+          ./gradlew --no-daemon --no-build-cache :app:connectedDebugAndroidTest --stacktrace
       - name: Retain UI test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -167,22 +171,21 @@ jobs:
             /tmp/banger-emulator.log
           if-no-files-found: warn
           retention-days: 3
-      - name: Isolate and compare unreviewed verification candidate
+      - name: Audit normal-build Maven cache and rescan additional binaries
         shell: bash
         run: |
           set -euo pipefail
-          test -s gradle/verification-metadata.xml
-          mkdir -p build/reports/verification-candidate
-          mv gradle/verification-metadata.xml build/reports/verification-candidate/verification-metadata.candidate.xml
-          python3 tools/quality/verification_candidate.py \
-            build/reports/verification-candidate/verification-metadata.candidate.xml \
-            docs/audits/06c build/reports/verification-candidate/comparison.json
           test ! -e gradle/verification-metadata.xml
-      - name: Retain unreviewed verification candidate (not approved)
+          python3 tools/quality/cache_binary_audit.py \
+            "$GRADLE_USER_HOME/caches/modules-2/files-2.1" \
+            build/reports/dependency-audit/inventory.json \
+            docs/audits/06c/run15-captured-binaries.tsv \
+            build/reports/normal-cache-audit/report.json
+      - name: Retain normal-build cache audit (not release)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: foundation-verification-candidate-unreviewed
-          path: build/reports/verification-candidate/
+          name: foundation-normal-cache-audit
+          path: build/reports/normal-cache-audit/
           if-no-files-found: warn
           retention-days: 7

@@ -13,3 +13,5 @@ TD-02 update: reviewed available history with adapted credential-pattern rules (
 TD-02 update: published dependency license and main-artifact checksum review complete for run #14; strict Gradle actual dependency verification not configured. Generate and independently validate candidate metadata before enforcement; complete license notices review before distribution.
 
 TD-02: temporary draft capture workflow must be restored to ordinary strict enforcement before merge, after independent review of generated candidate. No trust exemptions or blindly accepted bootstrap hashes.
+
+Run #15 passed configured gates and captured 762 candidate checksums; 665 independently matched (97 pending, registry access blocked), 51 extra captured binary coordinates include 5 OSV-affected versions; normal fresh-cache diagnostic candidate prepared, local 43/43 tests PASS, hosted not run. See docs/audits/06c/RUN15_HANDOFF.md. No active verification metadata, APK upload or merge.

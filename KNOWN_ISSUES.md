@@ -27,3 +27,5 @@ FND-09 update: initial reachable-history credential-pattern review completed wit
 FND-09 update: all inventoried POM licenses reviewed; release-runtime public main-artifact checksums match. Actual CI selected file integrity, native scanner and final license notices/shaded content review remain open.
 
 FND-09: exact Gradle verification metadata capture prepared, 40/40 local tests. Hosted candidate collection, independent review and strict verification still pending. No APK upload during capture.
+
+Run #15 passed configured gates and captured 762 candidate checksums; 665 independently matched (97 pending, registry access blocked), 51 extra captured binary coordinates include 5 OSV-affected versions; normal fresh-cache diagnostic candidate prepared, local 43/43 tests PASS, hosted not run. See docs/audits/06c/RUN15_HANDOFF.md. No active verification metadata, APK upload or merge.
