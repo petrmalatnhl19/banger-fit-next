@@ -175,6 +175,9 @@ jobs:
           done
           adb shell input keyevent 82
           BANGER_TRACE_PHASE=connected-test ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle :app:connectedDebugAndroidTest --stacktrace
+          apk_paths=(app/build/outputs/apk/debug/*.apk)
+          test "${#apk_paths[@]}" -eq 1
+          bash tools/quality/capture_preview.sh "${apk_paths[0]}" build/reports/ui-preview
       - name: Retain UI test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -183,6 +186,7 @@ jobs:
           path: |
             app/build/outputs/androidTest-results/connected/
             app/build/reports/androidTests/connected/
+            build/reports/ui-preview/
             /tmp/banger-emulator.log
           if-no-files-found: warn
           retention-days: 3
