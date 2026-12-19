@@ -10,9 +10,11 @@ jobs:
   verify:
     if: ${{ vars.BANGER_CI_APPROVED == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Static architecture gates
         run: |
           python3 tools/quality/check.py
@@ -23,5 +25,130 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
           test -d "$ANDROID_HOME/platforms/android-36"
+      - name: Verify pinned Gradle wrapper
+        run: |
+          echo 'ad16bca46cb71bb5887c546860d93992aeee35c1fdaf4a242b0a612375d937e0  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          test -x gradlew
+      - name: Inventory resolved Maven dependencies
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/reports/dependency-audit
+          ./gradlew --no-daemon --no-build-cache buildEnvironment --console=plain | tee build/reports/dependency-audit/build-environment.txt
+          ./gradlew --no-daemon --no-build-cache -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
+      - name: Scan resolved public Maven versions (OSV)
+        timeout-minutes: 5
+        run: python3 tools/quality/dependency_audit.py
+      - name: Retain dependency-audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-dependency-audit
+          path: build/reports/dependency-audit/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Build and verify
-        run: bash tools/bootstrap-gradle.sh :app:assembleDebug :app:assembleQa :app:lintDebug :core:domain:test :app:detekt :core:domain:detekt :core:designsystem:detekt :feature:home:detekt --stacktrace
+        run: ./gradlew --no-daemon --no-build-cache :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :app:detekt :core:domain:detekt :core:designsystem:detekt :feature:home:detekt --stacktrace
+      - name: Verify merged APK manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          if [[ ! -x "$analyzer" ]]; then
+            analyzer=$(find "$ANDROID_HOME/cmdline-tools" -type f -name apkanalyzer | sort -V | tail -1)
+          fi
+          test -x "$analyzer"
+          mkdir -p build/reports/apk-manifests
+          for variant in debug qa release; do
+            mapfile -t apks < <(find "app/build/outputs/apk/$variant" -maxdepth 1 -name '*.apk')
+            test "${#apks[@]}" -eq 1
+            report="build/reports/apk-manifests/$variant.xml"
+            "$analyzer" manifest print "${apks[0]}" > "$report"
+            python3 tools/quality/apk_manifest_check.py "$variant" "$report"
+          done
+      - name: Retain merged manifest evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-apk-manifests
+          path: build/reports/apk-manifests/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Prepare Android emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chown "$USER" /dev/kvm
+          sdk_bin="$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [[ ! -x "$sdk_bin/sdkmanager" || ! -x "$sdk_bin/avdmanager" ]]; then
+            sdkmanager_path=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+            test -n "$sdkmanager_path"
+            sdk_bin=$(dirname "$sdkmanager_path")
+          fi
+          test -x "$sdk_bin/sdkmanager"
+          test -x "$sdk_bin/avdmanager"
+          "$sdk_bin/sdkmanager" --install "emulator" "system-images;android-35;google_apis;x86_64"
+          # Both command-line tools must use the same test-only AVD directory.
+          export ANDROID_USER_HOME="$RUNNER_TEMP/banger-android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf '%s\n' "ANDROID_USER_HOME=$ANDROID_USER_HOME" "ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME" "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          "$sdk_bin/avdmanager" create avd --force --name foundation-api35 --package "system-images;android-35;google_apis;x86_64" --path "$ANDROID_AVD_HOME/foundation-api35.avd" <<< no
+          test -s "$ANDROID_AVD_HOME/foundation-api35.ini"
+          test -s "$ANDROID_AVD_HOME/foundation-api35.avd/config.ini"
+          avds=$("$ANDROID_HOME/emulator/emulator" -list-avds)
+          printf '%s\n' "$avds"
+          grep -Fxq foundation-api35 <<< "$avds"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot emulator and run instrumented UI tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$ANDROID_AVD_HOME/foundation-api35.ini"
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd foundation-api35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/banger-emulator.log 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          deadline=$((SECONDS + 300))
+          while :; do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo "Emulator exited before Android boot completed" >&2
+              tail -100 /tmp/banger-emulator.log >&2
+              exit 1
+            fi
+            boot=$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+            if [[ "$boot" == 1 ]]; then break; fi
+            if (( SECONDS >= deadline )); then
+              echo "Android boot timed out" >&2
+              adb devices -l || true
+              tail -100 /tmp/banger-emulator.log >&2
+              exit 124
+            fi
+            sleep 5
+          done
+          adb shell input keyevent 82
+          ./gradlew --no-daemon --no-build-cache :app:connectedDebugAndroidTest --stacktrace
+      - name: Retain UI test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-ui-test-evidence
+          path: |
+            app/build/outputs/androidTest-results/connected/
+            app/build/reports/androidTests/connected/
+            /tmp/banger-emulator.log
+          if-no-files-found: warn
+          retention-days: 3
+      - name: Upload validated APKs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: banger-fit-foundation-apks
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/qa/*.apk
+          if-no-files-found: error
+          retention-days: 3

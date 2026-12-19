@@ -8,3 +8,7 @@ complexity:
   CyclomaticComplexMethod:
     active: true
     threshold: 10
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']

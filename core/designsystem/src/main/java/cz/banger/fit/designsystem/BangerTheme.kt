@@ -7,19 +7,34 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
+private const val DARK_ON_PRIMARY = 0xFF211033L
+private const val DARK_SURFACE_VARIANT = 0xFF302140L
+private const val LIGHT_ON_SURFACE_VARIANT = 0xFF655373L
+private const val DARK_PRIMARY = 0xFFC399F7L
+private const val DARK_BACKGROUND = 0xFF100B1AL
+private const val DARK_FOREGROUND = 0xFFF5EFFBL
+private const val DARK_SURFACE = 0xFF21182FL
+private const val DARK_ON_SURFACE_VARIANT = 0xFFC3B1D7L
+private const val DARK_OUTLINE = 0xFF876D9DL
+private const val LIGHT_PRIMARY = 0xFF6A389BL
+private const val LIGHT_BACKGROUND = 0xFFF8F3FAL
+private const val LIGHT_FOREGROUND = 0xFF24152FL
+private const val LIGHT_SURFACE_VARIANT = 0xFFF0E7F5L
+private const val LIGHT_OUTLINE = 0xFF806A91L
+
 private val Dark = darkColorScheme(
-    primary = Color(0xFFC399F7), onPrimary = Color(0xFF211033),
-    background = Color(0xFF100B1A), onBackground = Color(0xFFF5EFFB),
-    surface = Color(0xFF21182F), onSurface = Color(0xFFF5EFFB),
-    surfaceVariant = Color(0xFF302140), onSurfaceVariant = Color(0xFFC3B1D7),
-    outline = Color(0xFF876D9D)
+    primary = Color(DARK_PRIMARY), onPrimary = Color(DARK_ON_PRIMARY),
+    background = Color(DARK_BACKGROUND), onBackground = Color(DARK_FOREGROUND),
+    surface = Color(DARK_SURFACE), onSurface = Color(DARK_FOREGROUND),
+    surfaceVariant = Color(DARK_SURFACE_VARIANT), onSurfaceVariant = Color(DARK_ON_SURFACE_VARIANT),
+    outline = Color(DARK_OUTLINE)
 )
 private val Light = lightColorScheme(
-    primary = Color(0xFF6A389B), onPrimary = Color.White,
-    background = Color(0xFFF8F3FA), onBackground = Color(0xFF24152F),
-    surface = Color.White, onSurface = Color(0xFF24152F),
-    surfaceVariant = Color(0xFFF0E7F5), onSurfaceVariant = Color(0xFF655373),
-    outline = Color(0xFF806A91)
+    primary = Color(LIGHT_PRIMARY), onPrimary = Color.White,
+    background = Color(LIGHT_BACKGROUND), onBackground = Color(LIGHT_FOREGROUND),
+    surface = Color.White, onSurface = Color(LIGHT_FOREGROUND),
+    surfaceVariant = Color(LIGHT_SURFACE_VARIANT), onSurfaceVariant = Color(LIGHT_ON_SURFACE_VARIANT),
+    outline = Color(LIGHT_OUTLINE)
 )
 
 @Composable

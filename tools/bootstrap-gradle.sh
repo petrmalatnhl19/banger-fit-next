@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-version=8.13
-sha=20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78
+version=8.14.9
+sha=a74b0d619ee5e00f660528209c00d653b176ff2bdd98f449573c5817c74cb8ff
 cache="${GRADLE_BOOTSTRAP_DIR:-$HOME/.cache/banger-gradle}"
 mkdir -p "$cache"
 zip="$cache/gradle-$version-bin.zip"
