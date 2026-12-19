@@ -48,14 +48,16 @@ jobs:
           test ! -e "$fresh"
           mkdir -p "$fresh"
           printf 'GRADLE_USER_HOME=%s\n' "$fresh" >> "$GITHUB_ENV"
+          mkdir -p build/reports/normal-cache-audit
+          printf 'BANGER_TRACE_FILE=%s\n' "$GITHUB_WORKSPACE/build/reports/normal-cache-audit/resolution-trace.jsonl" >> "$GITHUB_ENV"
       - name: Inventory resolved Maven dependencies
         timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p build/reports/dependency-audit
-          ./gradlew --no-daemon --no-build-cache buildEnvironment --console=plain | tee build/reports/dependency-audit/build-environment.txt
-          ./gradlew --no-daemon --no-build-cache -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
+          BANGER_TRACE_PHASE=build-environment ./gradlew --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle buildEnvironment --console=plain | tee build/reports/dependency-audit/build-environment.txt
+          BANGER_TRACE_PHASE=inventory ./gradlew --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
       - name: Scan resolved public Maven versions (OSV)
         timeout-minutes: 5
         run: python3 tools/quality/dependency_audit.py
@@ -68,7 +70,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Build and verify (normal diagnostic)
-        run: ./gradlew --no-daemon --no-build-cache :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :detektFoundation --stacktrace
+        run: BANGER_TRACE_PHASE=assemble-lint-domain-detekt ./gradlew --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :detektFoundation --stacktrace
       - name: Verify merged APK manifests
         shell: bash
         run: |
@@ -159,7 +161,7 @@ jobs:
             sleep 5
           done
           adb shell input keyevent 82
-          ./gradlew --no-daemon --no-build-cache :app:connectedDebugAndroidTest --stacktrace
+          BANGER_TRACE_PHASE=connected-test ./gradlew --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle :app:connectedDebugAndroidTest --stacktrace
       - name: Retain UI test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -181,6 +183,9 @@ jobs:
             build/reports/dependency-audit/inventory.json \
             docs/audits/06c/run15-captured-binaries.tsv \
             build/reports/normal-cache-audit/report.json
+      - name: Check targeted resolution trace coverage
+        if: always()
+        run: python3 tools/quality/resolution_trace_check.py build/reports/normal-cache-audit/report.json build/reports/normal-cache-audit/resolution-trace.jsonl
       - name: Retain normal-build cache audit (not release)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
