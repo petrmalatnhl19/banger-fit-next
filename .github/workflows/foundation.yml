@@ -16,6 +16,7 @@ on:
           - room-candidate
           - room-integration
           - ksp-publisher-probe
+          - sqlcipher-publisher-probe
         default: foundation
 permissions:
   contents: read
@@ -620,6 +621,38 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ksp-publisher-probe
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: error
+
+  sqlcipher_publisher_probe:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'sqlcipher-publisher-probe' && github.ref == 'refs/heads/engineering/07d-room-integration' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch official artifacts without executing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          base=https://repo.maven.apache.org/maven2
+          for ext in aar pom module; do
+            item=net/zetetic/sqlcipher-android/4.22.0/sqlcipher-android-4.22.0.$ext
+            file=$(basename "$item")
+            curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 268435456 "$base/$item" -o "$RUNNER_TEMP/$file"
+            curl --fail --silent --show-error --proto '=https' --max-time 30 "$base/$item.sha1" -o "$RUNNER_TEMP/$file.sha1"
+            expected=$(awk '{print $1}' "$RUNNER_TEMP/$file.sha1")
+            [[ "$expected" =~ ^[a-fA-F0-9]{40}$ ]]
+            printf '%s  %s\n' "$expected" "$RUNNER_TEMP/$file" | sha1sum --check
+            printf '%s\t%s\n' "$base/$item" "$(sha256sum "$RUNNER_TEMP/$file" | cut -d' ' -f1)" | tee -a evidence/hashes.tsv
+          done
+          unzip -l "$RUNNER_TEMP/sqlcipher-android-4.22.0.aar" | tee evidence/archive-inventory.txt
+          cat "$RUNNER_TEMP/sqlcipher-android-4.22.0.pom" | tee evidence/pom.xml
+      - name: Retain publisher probe evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sqlcipher-publisher-probe
           path: evidence/
           retention-days: 7
           if-no-files-found: error
