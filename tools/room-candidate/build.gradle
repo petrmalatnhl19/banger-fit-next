@@ -1,20 +1,24 @@
 // Download-only probe. No external plugins, compiler, annotation processor or downloaded JAR is executed.
 import org.gradle.api.attributes.Usage
 import org.gradle.api.attributes.Category
+import org.gradle.api.attributes.java.TargetJvmEnvironment
 
-def probe = { String name ->
+def probe = { String name, String environment ->
     configurations.create(name) {
         canBeResolved = true
         canBeConsumed = false
         attributes {
             attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
             attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+            // Resolve the host JVM and Android artifacts independently.
+            attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
+                objects.named(TargetJvmEnvironment, environment))
         }
     }
 }
-def roomRuntime = probe('roomRuntime')
-def roomCompiler = probe('roomCompiler')
-def kspPlugin = probe('kspPlugin')
+def roomRuntime = probe('roomRuntime', TargetJvmEnvironment.ANDROID)
+def roomCompiler = probe('roomCompiler', TargetJvmEnvironment.STANDARD_JVM)
+def kspPlugin = probe('kspPlugin', TargetJvmEnvironment.STANDARD_JVM)
 dependencies {
     add(roomRuntime.name, 'androidx.room:room-runtime-android:2.8.5')
     add(roomCompiler.name, 'androidx.room:room-compiler:2.8.5')
