@@ -1,9 +1,15 @@
-"""Require positive execution evidence from the two synthetic Android Room tests."""
+"""Require positive execution evidence from all required synthetic Android Room tests."""
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 root = Path("core/data/build/outputs/androidTest-results/connected")
-expected = {"survivesCloseAndReopen", "duplicateOrderingAndDelete"}
+expected = {
+    "survivesCloseAndReopen",
+    "duplicateOrderingAndDelete",
+    "emptyDatabase",
+    "invalidRowsRejectedByRepository",
+    "failedTransactionRollsBack",
+}
 passed = set()
 reports = list(root.rglob("TEST-*.xml"))
 if not reports:
