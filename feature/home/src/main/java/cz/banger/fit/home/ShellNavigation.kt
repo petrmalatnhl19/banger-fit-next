@@ -1,8 +1,10 @@
 package cz.banger.fit.home
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -75,11 +78,19 @@ private fun ShellNavigationItem(
         modifier =
             modifier.selectable(selected = selected, onClick = onClick, role = Role.Tab)
                 .testTag("nav_${destination.name}")
-                .padding(horizontal = 2.dp, vertical = 12.dp),
+                .padding(horizontal = 2.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        NavigationGlyph(destination, selected)
+        Box(
+            modifier = Modifier.background(
+                if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                RoundedCornerShape(16.dp),
+            ).padding(horizontal = 10.dp, vertical = 2.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            NavigationGlyph(destination, selected)
+        }
         Text(
             text = stringResource(destination.label),
             color = color,

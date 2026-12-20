@@ -65,11 +65,11 @@ private fun SectionStateCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(body), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
             Button(
                 onClick = onClick,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag),

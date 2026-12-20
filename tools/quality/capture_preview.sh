@@ -78,7 +78,7 @@ capture no home-light
 capture yes home-dark
 capture_section activities-dark 'Activities|Aktivity' 'Choose an activity type|Vyber typ aktivity' bottom
 capture_section plan-dark 'Plan|Plán' 'No plan yet|Zatím bez plánu' bottom
-capture_section coach-dark 'Coach' 'Coach is not active|Trenér není aktivní' bottom
+capture_section coach-dark 'Coach|Trenér' 'Coach is not active|Trenér není aktivní' bottom
 capture_section overview-dark 'Overview|Přehled' 'No activity history|Žádná historie aktivit' bottom
 capture_section settings-dark 'Settings|Nastavení' 'System default|Podle systému' top
 python3 - "$output" <<'PYTHON'

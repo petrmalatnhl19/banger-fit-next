@@ -30,12 +30,16 @@ internal fun PreviewNotice() {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(stringResource(R.string.preview_status), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.foundation_status))
-            Text(stringResource(R.string.foundation_no_data), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.preview_status), style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.foundation_status), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.foundation_no_data),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }
