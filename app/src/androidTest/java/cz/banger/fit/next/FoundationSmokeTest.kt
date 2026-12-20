@@ -53,6 +53,23 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("activity_type_OTHER").assertIsSelected()
     }
 
+    @Test fun sampleJournalAddsRemovesAndResets() {
+        compose.onNodeWithTag("nav_ACTIVITIES").performClick()
+        compose.onNodeWithTag("activity_type_WALK").performClick()
+        compose.onNodeWithTag("add_sample_activity").performScrollTo().performClick()
+        compose.onNodeWithTag("page_INSIGHTS").assertIsDisplayed()
+        compose.onNodeWithTag("sample_entry_0").assertIsDisplayed()
+        compose.onNodeWithTag("remove_sample_0").performClick()
+        compose.onNodeWithTag("sample_entry_0").assertDoesNotExist()
+        compose.onNodeWithTag("insights_browse_activities").performScrollTo().performClick()
+        compose.onNodeWithTag("activity_type_RUN").performClick()
+        compose.onNodeWithTag("add_sample_activity").performScrollTo().performClick()
+        compose.onNodeWithTag("sample_entry_0").assertIsDisplayed()
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("page_INSIGHTS").assertIsDisplayed()
+        compose.onNodeWithTag("sample_entry_0").assertDoesNotExist()
+    }
+
     @Test fun sectionActionsNavigateToExpectedDestinations() {
         compose.onNodeWithTag("nav_PLAN").performClick()
         compose.onNodeWithTag("plan_browse_activities").performScrollTo().performClick()

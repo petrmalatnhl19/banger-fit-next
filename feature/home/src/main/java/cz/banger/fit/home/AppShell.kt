@@ -17,12 +17,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import cz.banger.fit.domain.SampleActivityJournal
 
 @Composable
 fun AppShell(
@@ -31,6 +36,7 @@ fun AppShell(
     onNavigate: (ShellDestination) -> Unit,
     onAppearance: (ShellAppearance) -> Unit,
 ) {
+    var journal by remember { mutableStateOf(SampleActivityJournal()) }
     Scaffold(
         modifier = Modifier.background(MaterialTheme.colorScheme.background).safeDrawingPadding(),
         topBar = { ShellHeader(onNavigate) },
@@ -58,11 +64,18 @@ fun AppShell(
                 }
                 when (destination) {
                     ShellDestination.HOME -> HomeDashboard(onNavigate)
-                    ShellDestination.ACTIVITIES -> ActivitiesPanel()
+                    ShellDestination.ACTIVITIES -> ActivitiesPanel(journal.canAdd) { kind ->
+                        journal = journal.add(kind)
+                        onNavigate(ShellDestination.INSIGHTS)
+                    }
                     ShellDestination.SETTINGS -> AppearancePanel(appearance, onAppearance)
                     ShellDestination.PLAN -> PlanPanel(onNavigate)
                     ShellDestination.COACH -> CoachPanel(onNavigate)
-                    ShellDestination.INSIGHTS -> InsightsPanel(onNavigate)
+                    ShellDestination.INSIGHTS -> InsightsPanel(
+                        journal = journal,
+                        onRemove = { index -> journal = journal.remove(index) },
+                        onNavigate = onNavigate,
+                    )
                 }
             }
         }

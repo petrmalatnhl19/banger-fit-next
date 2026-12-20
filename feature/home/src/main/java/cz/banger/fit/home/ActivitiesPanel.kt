@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -30,16 +31,27 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import cz.banger.fit.domain.ActivityKind
 
-private enum class ActivityCategory(val label: Int, val description: Int, val icon: Int) {
-    WALK(R.string.activity_walk, R.string.activity_walk_description, R.drawable.banger_walk),
-    RUN(R.string.activity_run, R.string.activity_run_description, R.drawable.banger_run),
-    EXERCISE(R.string.activity_exercise, R.string.activity_exercise_description, R.drawable.banger_exercise),
-    OTHER(R.string.activity_other, R.string.activity_other_description, R.drawable.banger_other),
+internal enum class ActivityCategory(
+    val kind: ActivityKind,
+    val label: Int,
+    val description: Int,
+    val icon: Int,
+) {
+    WALK(ActivityKind.WALK, R.string.activity_walk, R.string.activity_walk_description, R.drawable.banger_walk),
+    RUN(ActivityKind.RUN, R.string.activity_run, R.string.activity_run_description, R.drawable.banger_run),
+    EXERCISE(
+        ActivityKind.EXERCISE,
+        R.string.activity_exercise,
+        R.string.activity_exercise_description,
+        R.drawable.banger_exercise,
+    ),
+    OTHER(ActivityKind.OTHER, R.string.activity_other, R.string.activity_other_description, R.drawable.banger_other),
 }
 
 @Composable
-internal fun ActivitiesPanel() {
+internal fun ActivitiesPanel(canAdd: Boolean, onAddSample: (ActivityKind) -> Unit) {
     var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = ActivityCategory.entries.firstOrNull { it.name == selectedName }
     Column(
@@ -51,7 +63,7 @@ internal fun ActivitiesPanel() {
             ActivityCategoryRow(category, category == selected) { selectedName = category.name }
         }
     }
-    selected?.let { ActivityCategoryDetail(it) }
+    selected?.let { category -> ActivityCategoryDetail(category, canAdd) { onAddSample(category.kind) } }
     PreviewNotice()
 }
 
@@ -95,7 +107,7 @@ private fun ActivityCategoryRow(
 }
 
 @Composable
-private fun ActivityCategoryDetail(category: ActivityCategory) {
+private fun ActivityCategoryDetail(category: ActivityCategory, canAdd: Boolean, onAdd: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().testTag("activity_detail_${category.name}"),
         shape = RoundedCornerShape(20.dp),
@@ -107,7 +119,17 @@ private fun ActivityCategoryDetail(category: ActivityCategory) {
         ) {
             Text(stringResource(category.label), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(category.description), style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(R.string.activity_recording_unavailable))
+            Text(stringResource(R.string.sample_journal_notice))
+            if (!canAdd) {
+                Text(stringResource(R.string.sample_journal_full))
+            }
+            Button(
+                onClick = onAdd,
+                enabled = canAdd,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("add_sample_activity"),
+            ) {
+                Text(stringResource(R.string.sample_add))
+            }
         }
     }
 }

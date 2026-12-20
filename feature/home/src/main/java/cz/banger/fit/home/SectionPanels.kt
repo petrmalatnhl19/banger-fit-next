@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import cz.banger.fit.domain.SampleActivityJournal
 
 @Composable
 internal fun PlanPanel(onNavigate: (ShellDestination) -> Unit) {
@@ -30,9 +31,16 @@ internal fun PlanPanel(onNavigate: (ShellDestination) -> Unit) {
 }
 
 @Composable
-internal fun InsightsPanel(onNavigate: (ShellDestination) -> Unit) {
+internal fun InsightsPanel(
+    journal: SampleActivityJournal,
+    onRemove: (Int) -> Unit,
+    onNavigate: (ShellDestination) -> Unit,
+) {
+    if (journal.entries.isNotEmpty()) {
+        SampleJournalPanel(journal, onRemove)
+    }
     SectionStateCard(
-        title = R.string.insights_empty_title,
+        title = if (journal.entries.isEmpty()) R.string.insights_empty_title else R.string.sample_add_another,
         body = R.string.insights_empty_body,
         action = R.string.open_activities,
         tag = "insights_browse_activities",
