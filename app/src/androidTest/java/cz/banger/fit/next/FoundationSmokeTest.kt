@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
 import org.junit.Test
 
@@ -23,6 +24,15 @@ class FoundationSmokeTest {
         }
         compose.onNodeWithTag("open_activities").performClick()
         compose.onNodeWithTag("page_ACTIVITIES").assertIsDisplayed()
+    }
+
+    @Test fun homeShortcutsNavigate() {
+        listOf("plan" to "PLAN", "insights" to "INSIGHTS").forEach { (shortcut, destination) ->
+            compose.onNodeWithTag("open_$shortcut").performScrollTo().performClick()
+            compose.onNodeWithTag("page_$destination").assertIsDisplayed()
+            compose.onNodeWithTag("nav_HOME").performClick()
+            compose.onNodeWithTag("page_HOME").assertIsDisplayed()
+        }
     }
 
     @Test fun appearanceAndPageSurviveRecreation() {

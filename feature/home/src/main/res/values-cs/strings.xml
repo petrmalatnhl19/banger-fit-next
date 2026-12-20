@@ -9,14 +9,14 @@
     <string name="nav_insights">Přehled</string>
     <string name="nav_settings">Nastavení</string>
     <string name="home_heading">Vítej v BANGER FIT</string>
-    <string name="home_description">Prozkoumej nové rozhraní aplikace.</string>
+    <string name="home_description">Tvoje aktivity a přehled na jednom místě.</string>
     <string name="plan_description">Prostor pro budoucí plánování aktivit.</string>
     <string name="coach_description">Tato část zatím obsahuje pouze náhled navigace.</string>
     <string name="activities_description">Přehled aktivit bude doplněn v další etapě.</string>
     <string name="insights_description">Zatím nejsou k dispozici žádné záznamy.</string>
     <string name="settings_description">Přizpůsob vzhled tohoto technického náhledu.</string>
-    <string name="preview_title">Nová generace</string>
-    <string name="preview_description">Vyzkoušej přechody mezi sekcemi a nové barevné motivy.</string>
+    <string name="preview_title">Aktivity</string>
+    <string name="preview_description">Otevři přehled aktivit. Záznam zatím není v náhledu dostupný.</string>
     <string name="open_activities">Otevřít aktivity</string>
     <string name="appearance_title">Vzhled aplikace</string>
     <string name="appearance_description">Světlý, tmavý nebo systémový motiv.</string>
@@ -24,4 +24,5 @@
     <string name="appearance_light">Světlý</string>
     <string name="appearance_dark">Tmavý</string>
     <string name="preview_status">Vývojová verze</string>
+    <string name="home_shortcuts">Rychlý přístup</string>
 </resources>

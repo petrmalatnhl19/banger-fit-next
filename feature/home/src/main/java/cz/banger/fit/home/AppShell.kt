@@ -16,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -34,8 +35,9 @@ fun AppShell(
         topBar = { ShellHeader(onNavigate) },
         bottomBar = { ShellNavigation(destination, onNavigate) },
     ) { padding ->
+        val scrollState = key(destination) { rememberScrollState() }
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(scrollState).padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(
@@ -52,7 +54,7 @@ fun AppShell(
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 when (destination) {
-                    ShellDestination.HOME -> ShellHome(onNavigate)
+                    ShellDestination.HOME -> HomeDashboard(onNavigate)
                     ShellDestination.SETTINGS -> AppearancePanel(appearance, onAppearance)
                     else -> PreviewNotice()
                 }
