@@ -31,6 +31,18 @@ def reference_matches(value, name, table):
     return len(ids) == 1 and int(ids[0], 16) == int(match[1], 16)
 
 
+def resource_path(table, name):
+    blocks = re.split(r"(?m)^\s*resource\s+", table)
+    matches = [block for block in blocks if re.match(
+        r"0x[0-9a-fA-F]+\s+(?:[\w.]+:)?xml/" + re.escape(name) + r"(?=\s|$)", block)]
+    if len(matches) != 1:
+        raise ValueError("Missing or ambiguous XML resource: " + name)
+    paths = re.findall(r"(?m)^\s*\(\)\s+\(file\)\s+(res/[\w./-]+)\s+type=XML\s*$", matches[0])
+    if len(paths) != 1 or ".." in paths[0].split("/"):
+        raise ValueError("Missing or ambiguous XML path: " + name)
+    return "/" + paths[0]
+
+
 def validate(manifest, legacy, modern, table):
     app = manifest.find("application")
     return (
@@ -48,10 +60,17 @@ def validate(manifest, legacy, modern, table):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs=3, type=Path)
-    parser.add_argument("resource_table", type=Path)
+    parser.add_argument("--resolve", choices=["backup_rules", "data_extraction_rules"])
+    parser.add_argument("files", nargs="*", type=Path)
     args = parser.parse_args()
-    passed = validate(*(ET.parse(path).getroot() for path in args.files), args.resource_table.read_text())
+    if args.resolve:
+        if len(args.files) != 1:
+            parser.error("--resolve requires one resource table")
+        print(resource_path(args.files[0].read_text(), args.resolve))
+        return 0
+    if len(args.files) != 4:
+        parser.error("Expected manifest, legacy XML, modern XML and resource table")
+    passed = validate(*(ET.parse(path).getroot() for path in args.files[:3]), args.files[3].read_text())
     print("Packaged backup policy: " + ("PASS" if passed else "FAIL"))
     return int(not passed)
 
