@@ -3,6 +3,10 @@ import org.gradle.api.attributes.Usage
 import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.java.TargetJvmEnvironment
 
+// Gradle's bundled Java base plugin installs JVM variant compatibility rules.
+// This is not a downloaded plugin and no compile task is invoked.
+plugins { id 'java-base' }
+
 def probe = { String name, String environment ->
     configurations.create(name) {
         canBeResolved = true
@@ -11,12 +15,14 @@ def probe = { String name, String environment ->
             attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
             attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
             // Resolve the host JVM and Android artifacts independently.
-            attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
-                objects.named(TargetJvmEnvironment, environment))
+            if (environment != null) {
+                attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
+                    objects.named(TargetJvmEnvironment, environment))
+            }
         }
     }
 }
-def roomRuntime = probe('roomRuntime', TargetJvmEnvironment.ANDROID)
+def roomRuntime = probe('roomRuntime', null)
 def roomCompiler = probe('roomCompiler', TargetJvmEnvironment.STANDARD_JVM)
 def kspPlugin = probe('kspPlugin', TargetJvmEnvironment.STANDARD_JVM)
 dependencies {
