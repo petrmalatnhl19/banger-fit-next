@@ -28,6 +28,12 @@ def kspPlugin = probe('kspPlugin', TargetJvmEnvironment.STANDARD_JVM)
 dependencies {
     add(roomRuntime.name, 'androidx.room:room-runtime-android:2.8.5')
     add(roomCompiler.name, 'androidx.room:room-compiler:2.8.5')
+    constraints {
+        add(roomCompiler.name, 'com.google.guava:guava:33.7.2-jre') {
+            version { strictly('33.7.2-jre') }
+            because('GHSA-xxph-c9ww-hj94: reject vulnerable compiler transitive dependency')
+        }
+    }
     add(kspPlugin.name, 'com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin:2.3.15')
 }
 tasks.register('resolveRoomCandidate') {
