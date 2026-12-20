@@ -59,7 +59,7 @@ jobs:
           set -euo pipefail
           # Enforce approved metadata from a fresh cache; never regenerate during CI.
           test -s gradle/verification-metadata.xml
-          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'fd09c3fb894204e1ecac7e39f6ef428278d80173a4c2674d8d206f2496eadfbe  gradle/verification-metadata.xml' | sha256sum --check
           fresh="$RUNNER_TEMP/banger-gradle-normal"
           test ! -e "$fresh"
           mkdir -p "$fresh"
@@ -198,7 +198,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s gradle/verification-metadata.xml
-          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'fd09c3fb894204e1ecac7e39f6ef428278d80173a4c2674d8d206f2496eadfbe  gradle/verification-metadata.xml' | sha256sum --check
           python3 tools/quality/cache_binary_audit.py \
             "$GRADLE_USER_HOME/caches/modules-2/files-2.1" \
             build/reports/dependency-audit/inventory.json \
@@ -273,7 +273,7 @@ jobs:
           set -euo pipefail
           # Enforce approved metadata from a fresh cache; never regenerate during CI.
           test -s gradle/verification-metadata.xml
-          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'fd09c3fb894204e1ecac7e39f6ef428278d80173a4c2674d8d206f2496eadfbe  gradle/verification-metadata.xml' | sha256sum --check
           fresh="$RUNNER_TEMP/banger-gradle-ui-fast"
           test ! -e "$fresh"
           mkdir -p "$fresh"
@@ -340,7 +340,7 @@ jobs:
       - name: Verify pinned Gradle wrapper and metadata
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'fd09c3fb894204e1ecac7e39f6ef428278d80173a4c2674d8d206f2496eadfbe  gradle/verification-metadata.xml' | sha256sum --check
           test -x gradlew
           test -d "$JAVA_HOME_17_X64"
           test -d "$ANDROID_HOME/platforms/android-36"
@@ -393,7 +393,7 @@ jobs:
       - name: Verify pinned Gradle wrapper and metadata
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'fd09c3fb894204e1ecac7e39f6ef428278d80173a4c2674d8d206f2496eadfbe  gradle/verification-metadata.xml' | sha256sum --check
           test -x gradlew
           test -d "$JAVA_HOME_17_X64"
           test -d "$ANDROID_HOME/platforms/android-36"
@@ -439,7 +439,7 @@ jobs:
         run: |
           set -euo pipefail
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'fd09c3fb894204e1ecac7e39f6ef428278d80173a4c2674d8d206f2496eadfbe  gradle/verification-metadata.xml' | sha256sum --check
           test -x gradlew
           test -d "$JAVA_HOME_17_X64"
           python3 -m unittest discover -s tools/room-candidate -v
@@ -474,7 +474,7 @@ jobs:
   room_integration:
     if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'room-integration' && github.ref == 'refs/heads/engineering/07d-room-integration' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -486,7 +486,7 @@ jobs:
       - name: Verify pinned Gradle wrapper and reviewed metadata
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'fd09c3fb894204e1ecac7e39f6ef428278d80173a4c2674d8d206f2496eadfbe  gradle/verification-metadata.xml' | sha256sum --check
           test -d "$JAVA_HOME_17_X64"
           test -d "$ANDROID_HOME/platforms/android-36"
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
@@ -506,7 +506,65 @@ jobs:
         run: |
           ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache :core:data:assembleDebug :core:data:assembleDebugAndroidTest :detektFoundation --stacktrace
           test -s core/data/schemas/cz.banger.fit.data.JournalDatabase/1.json
-      - name: Retain graph and schema evidence only
+      - name: Prepare Android emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chown "$USER" /dev/kvm
+          sdk_bin="$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [[ ! -x "$sdk_bin/sdkmanager" || ! -x "$sdk_bin/avdmanager" ]]; then
+            sdkmanager_path=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+            test -n "$sdkmanager_path"
+            sdk_bin=$(dirname "$sdkmanager_path")
+          fi
+          test -x "$sdk_bin/sdkmanager"
+          test -x "$sdk_bin/avdmanager"
+          "$sdk_bin/sdkmanager" --install "emulator" "system-images;android-35;google_apis;x86_64"
+          # Both command-line tools must use the same test-only AVD directory.
+          export ANDROID_USER_HOME="$RUNNER_TEMP/banger-room-android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf '%s\n' "ANDROID_USER_HOME=$ANDROID_USER_HOME" "ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME" "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          "$sdk_bin/avdmanager" create avd --force --name room-api35 --package "system-images;android-35;google_apis;x86_64" --path "$ANDROID_AVD_HOME/room-api35.avd" <<< no
+          test -s "$ANDROID_AVD_HOME/room-api35.ini"
+          test -s "$ANDROID_AVD_HOME/room-api35.avd/config.ini"
+          avds=$("$ANDROID_HOME/emulator/emulator" -list-avds)
+          printf '%s\n' "$avds"
+          grep -Fxq room-api35 <<< "$avds"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot emulator and run synthetic Room persistence tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$ANDROID_AVD_HOME/room-api35.ini"
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd room-api35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/banger-room-emulator.log 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          deadline=$((SECONDS + 300))
+          while :; do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo "Emulator exited before Android boot completed" >&2
+              tail -100 /tmp/banger-room-emulator.log >&2
+              exit 1
+            fi
+            boot=$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+            if [[ "$boot" == 1 ]]; then break; fi
+            if (( SECONDS >= deadline )); then
+              echo "Android boot timed out" >&2
+              adb devices -l || true
+              tail -100 /tmp/banger-room-emulator.log >&2
+              exit 124
+            fi
+            sleep 5
+          done
+          adb shell input keyevent 82
+          ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache :core:data:connectedDebugAndroidTest --stacktrace
+          python3 tools/quality/room_test_evidence.py
+      - name: Retain graph, schema and synthetic test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -514,5 +572,7 @@ jobs:
           path: |
             build/reports/dependency-audit/
             core/data/schemas/
+            core/data/build/outputs/androidTest-results/connected/
+            /tmp/banger-room-emulator.log
           if-no-files-found: warn
           retention-days: 7
