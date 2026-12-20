@@ -110,7 +110,9 @@ jobs:
             modern="build/reports/apk-manifests/$variant-extraction.xml"
             "$analyzer" resources xml --file /res/xml/backup_rules.xml "${apks[0]}" > "$legacy"
             "$analyzer" resources xml --file /res/xml/data_extraction_rules.xml "${apks[0]}" > "$modern"
-            python3 tools/quality/apk_backup_check.py "$report" "$legacy" "$modern"
+            table="build/reports/apk-manifests/$variant-resources.txt"
+            "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump resources "${apks[0]}" > "$table"
+            python3 tools/quality/apk_backup_check.py "$report" "$legacy" "$modern" "$table"
             case "$variant" in
               debug) expected_label="BANGER FIT DEV" ;;
               qa) expected_label="BANGER FIT QA" ;;
