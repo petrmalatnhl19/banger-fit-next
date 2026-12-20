@@ -25,3 +25,26 @@ Strict integrated dependency inventory passed, with 333 Maven versions and zero 
   }
 ]
 
+
+
+## Run 55 follow-up
+
+Integrated strict graph and OSV passed again (333 versions, 0 affected). SQLite AAR verification passed; the build stopped at Android test runtime metadata (Kotlin stdlib 1.8.20 POM and 1.9.21 module). Both were independently fetched from Maven Central, coordinates checked, and SHA-1 publisher sidecars matched the downloaded metadata; Gradle pins the computed SHA-256, not SHA-1. No older Kotlin binary has been approved. Added only these two exact metadata records. Added a strict data-module artifact preflight that aggregates failures by classpath, before compilation, without disabling any existing check. Real emulator tests remain pending.
+
+[
+  {
+    "version": "1.8.20",
+    "artifact": "kotlin-stdlib-1.8.20.pom",
+    "source": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.8.20/kotlin-stdlib-1.8.20.pom",
+    "sha256": "c9c1efc4ba4b46c632e2a21e693258a3eced07ebeaa00af4d3c346d3990b201e",
+    "publisher_sidecar": "sha1"
+  },
+  {
+    "version": "1.9.21",
+    "artifact": "kotlin-stdlib-1.9.21.module",
+    "source": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.21/kotlin-stdlib-1.9.21.module",
+    "sha256": "d3019f7f0d71924ce47298c9cc46af0245f75219719b35c5915fbcc7e7a69395",
+    "publisher_sidecar": "sha1"
+  }
+]
+

@@ -59,7 +59,7 @@ jobs:
           set -euo pipefail
           # Enforce approved metadata from a fresh cache; never regenerate during CI.
           test -s gradle/verification-metadata.xml
-          echo '7ef5049ae7f2e28c4c14a9783fe7667e0e744f1ec9435cd8029f271860e6270e  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
           fresh="$RUNNER_TEMP/banger-gradle-normal"
           test ! -e "$fresh"
           mkdir -p "$fresh"
@@ -198,7 +198,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s gradle/verification-metadata.xml
-          echo '7ef5049ae7f2e28c4c14a9783fe7667e0e744f1ec9435cd8029f271860e6270e  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
           python3 tools/quality/cache_binary_audit.py \
             "$GRADLE_USER_HOME/caches/modules-2/files-2.1" \
             build/reports/dependency-audit/inventory.json \
@@ -273,7 +273,7 @@ jobs:
           set -euo pipefail
           # Enforce approved metadata from a fresh cache; never regenerate during CI.
           test -s gradle/verification-metadata.xml
-          echo '7ef5049ae7f2e28c4c14a9783fe7667e0e744f1ec9435cd8029f271860e6270e  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
           fresh="$RUNNER_TEMP/banger-gradle-ui-fast"
           test ! -e "$fresh"
           mkdir -p "$fresh"
@@ -340,7 +340,7 @@ jobs:
       - name: Verify pinned Gradle wrapper and metadata
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          echo '7ef5049ae7f2e28c4c14a9783fe7667e0e744f1ec9435cd8029f271860e6270e  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
           test -x gradlew
           test -d "$JAVA_HOME_17_X64"
           test -d "$ANDROID_HOME/platforms/android-36"
@@ -393,7 +393,7 @@ jobs:
       - name: Verify pinned Gradle wrapper and metadata
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          echo '7ef5049ae7f2e28c4c14a9783fe7667e0e744f1ec9435cd8029f271860e6270e  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
           test -x gradlew
           test -d "$JAVA_HOME_17_X64"
           test -d "$ANDROID_HOME/platforms/android-36"
@@ -439,7 +439,7 @@ jobs:
         run: |
           set -euo pipefail
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          echo '7ef5049ae7f2e28c4c14a9783fe7667e0e744f1ec9435cd8029f271860e6270e  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
           test -x gradlew
           test -d "$JAVA_HOME_17_X64"
           python3 -m unittest discover -s tools/room-candidate -v
@@ -486,7 +486,7 @@ jobs:
       - name: Verify pinned Gradle wrapper and reviewed metadata
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          echo '7ef5049ae7f2e28c4c14a9783fe7667e0e744f1ec9435cd8029f271860e6270e  gradle/verification-metadata.xml' | sha256sum --check
+          echo 'c3cd4043fe5fdfc880b22be6c0295feddf97d2a52ae2b7f719fd616e63309224  gradle/verification-metadata.xml' | sha256sum --check
           test -d "$JAVA_HOME_17_X64"
           test -d "$ANDROID_HOME/platforms/android-36"
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
@@ -500,6 +500,8 @@ jobs:
           ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
           python3 tools/quality/room_graph_check.py
           python3 tools/quality/dependency_audit.py
+      - name: Verify all data-module classpath artifacts in one pass
+        run: ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/room_artifact_preflight.init.gradle bangerRoomArtifactPreflight --stacktrace
       - name: Compile isolated Android data module and synthetic tests
         run: |
           ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache :core:data:assembleDebug :core:data:assembleDebugAndroidTest :detektFoundation --stacktrace

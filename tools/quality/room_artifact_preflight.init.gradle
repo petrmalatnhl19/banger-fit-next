@@ -1,0 +1,35 @@
+import org.gradle.api.GradleException
+
+// Resolve every relevant raw data-module artifact under strict verification.
+// Aggregate errors across scopes instead of stopping at the first missing hash.
+// No compiler, Android test or downloaded dependency is executed by this task.
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    root.tasks.register('bangerRoomArtifactPreflight') {
+        group = 'verification'
+        doLast {
+            def project = root.project(':core:data')
+            def scopes = project.configurations.findAll { cfg ->
+                def n = cfg.name.toLowerCase(Locale.ROOT)
+                cfg.canBeResolved && (n.endsWith('runtimeclasspath') ||
+                    n.endsWith('compileclasspath') || n == 'kotlincompilerclasspath' ||
+                    (n.contains('ksp') && n.endsWith('classpath')))
+            }.sort { it.name }
+            if (scopes.empty) throw new GradleException('No data-module classpaths found')
+            def failed = []
+            scopes.each { cfg ->
+                try {
+                    def count = cfg.incoming.artifacts.artifactFiles.files.size()
+                    logger.lifecycle("ROOM PREFLIGHT ${cfg.name}: ${count} files")
+                } catch (Exception ex) {
+                    failed.add(cfg.name)
+                    logger.error("ROOM PREFLIGHT FAILED ${cfg.name}", ex)
+                }
+            }
+            if (!failed.empty) {
+                throw new GradleException("Room artifact preflight failed: ${failed.join(', ')}")
+            }
+            logger.lifecycle("ROOM PREFLIGHT PASS: ${scopes.size()} configurations")
+        }
+    }
+}
