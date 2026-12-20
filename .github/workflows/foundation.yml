@@ -108,10 +108,12 @@ jobs:
             python3 tools/quality/apk_manifest_check.py "$variant" "$report"
             legacy="build/reports/apk-manifests/$variant-backup.xml"
             modern="build/reports/apk-manifests/$variant-extraction.xml"
-            "$analyzer" resources xml --file /res/xml/backup_rules.xml "${apks[0]}" > "$legacy"
-            "$analyzer" resources xml --file /res/xml/data_extraction_rules.xml "${apks[0]}" > "$modern"
             table="build/reports/apk-manifests/$variant-resources.txt"
             "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump resources "${apks[0]}" > "$table"
+            legacy_path=$(python3 tools/quality/apk_backup_check.py --resolve backup_rules "$table")
+            modern_path=$(python3 tools/quality/apk_backup_check.py --resolve data_extraction_rules "$table")
+            "$analyzer" resources xml --file "$legacy_path" "${apks[0]}" > "$legacy"
+            "$analyzer" resources xml --file "$modern_path" "${apks[0]}" > "$modern"
             python3 tools/quality/apk_backup_check.py "$report" "$legacy" "$modern" "$table"
             case "$variant" in
               debug) expected_label="BANGER FIT DEV" ;;
