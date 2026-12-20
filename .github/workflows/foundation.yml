@@ -106,6 +106,11 @@ jobs:
             report="build/reports/apk-manifests/$variant.xml"
             "$analyzer" manifest print "${apks[0]}" > "$report"
             python3 tools/quality/apk_manifest_check.py "$variant" "$report"
+            legacy="build/reports/apk-manifests/$variant-backup.xml"
+            modern="build/reports/apk-manifests/$variant-extraction.xml"
+            "$analyzer" resources xml --file /res/xml/backup_rules.xml "${apks[0]}" > "$legacy"
+            "$analyzer" resources xml --file /res/xml/data_extraction_rules.xml "${apks[0]}" > "$modern"
+            python3 tools/quality/apk_backup_check.py "$report" "$legacy" "$modern"
             case "$variant" in
               debug) expected_label="BANGER FIT DEV" ;;
               qa) expected_label="BANGER FIT QA" ;;
