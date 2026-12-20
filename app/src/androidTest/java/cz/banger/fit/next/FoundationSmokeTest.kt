@@ -26,6 +26,14 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("page_ACTIVITIES").assertIsDisplayed()
     }
 
+    @Test fun previewNoticeRemainsReachable() {
+        compose.onNodeWithTag("preview_notice").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("open_activities").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("open_activities").performClick()
+        compose.onNodeWithTag("page_ACTIVITIES").assertIsDisplayed()
+        compose.onNodeWithTag("preview_notice").performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun homeShortcutsNavigate() {
         listOf("plan" to "PLAN", "insights" to "INSIGHTS").forEach { (shortcut, destination) ->
             compose.onNodeWithTag("open_$shortcut").performScrollTo().performClick()

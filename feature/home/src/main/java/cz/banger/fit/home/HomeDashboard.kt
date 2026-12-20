@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,28 +46,28 @@ private fun HomeActivitiesCard(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(28.dp),
         border = BorderStroke(1.dp, colors.outline),
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
-                .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.surfaceVariant))),
+                .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surfaceVariant))),
         ) {
             Image(
                 painter = painterResource(R.drawable.banger_motion_art),
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth().height(80.dp),
+                modifier = Modifier.fillMaxWidth().height(60.dp),
                 contentScale = ContentScale.FillBounds,
             )
             Column(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
                     stringResource(R.string.preview_title),
                     color = colors.onPrimaryContainer,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
                     stringResource(R.string.preview_description),
@@ -94,16 +95,23 @@ private fun HomeShortcut(
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().testTag(tag),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(12.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp))
+            Box(
+                modifier = Modifier.size(40.dp).background(
+                    MaterialTheme.colorScheme.primaryContainer,
+                    RoundedCornerShape(14.dp),
+                ),
+                contentAlignment = Alignment.Center,
+            ) {
+                PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp))
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(stringResource(destination.label), style = MaterialTheme.typography.titleMedium)
                 Text(

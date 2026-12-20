@@ -3,6 +3,7 @@ package cz.banger.fit.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -74,7 +75,15 @@ private fun ActivityCategoryRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PreviewGlyph(category.icon, Modifier.size(28.dp))
+        Box(
+            modifier = Modifier.size(36.dp).background(
+                if (selected) colors.surfaceVariant else colors.primaryContainer,
+                RoundedCornerShape(12.dp),
+            ),
+            contentAlignment = Alignment.Center,
+        ) {
+            PreviewGlyph(category.icon, Modifier.size(24.dp))
+        }
         Text(
             text = stringResource(category.label),
             style = MaterialTheme.typography.bodyLarge,

@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun PreviewNotice() {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag("preview_notice"),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
