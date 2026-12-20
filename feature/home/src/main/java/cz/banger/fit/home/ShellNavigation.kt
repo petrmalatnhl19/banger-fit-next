@@ -44,7 +44,11 @@ internal fun ShellNavigation(
             val balanced =
                 maxWidth >= MIN_BALANCED_NAV_WIDTH.dp && LocalDensity.current.fontScale <= MAX_BALANCED_FONT_SCALE
             val rowModifier =
-                if (balanced) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                if (balanced) {
+                    Modifier.fillMaxWidth()
+                } else {
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                }
             Row(
                 modifier = rowModifier.selectableGroup(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
