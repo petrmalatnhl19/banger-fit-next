@@ -35,3 +35,7 @@ Navigation uses equal-width items on >=300dp at normal font scale, smaller horiz
 
 ## 07A — first dashboard slice (isolated preview)
 Replace the generic home panels with a distinct HomeDashboard component, activity entry, plan and overview shortcuts, explicit unavailable-recording notice, localized Czech/English resources, per-destination scroll reset and a shortcut navigation regression test. No new dependencies, permissions, stored data, workout prescriptions or personalized health logic. Existing navigation, theme and full verification gates retained. Fast compilation and visual/device test pending. This is a UI-only increment, not a feature-complete or distributable release.
+
+## Hosted fast run #40 and 07B activity centre
+[Run #40](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50631935600) on 05a56a1 completed SUCCESS: 76 policy tests, architecture 0 errors, strict DEV assembly, Android test compilation, domain tests and Detekt. Gradle 2m57s. New 07A shortcut device test not yet executed.
+07B adds a separate ActivitiesPanel with four localized activity categories (walking, running, exercise, other), selectable rows, matching descriptive details and explicit recording unavailable notice. The selection is UI-only saveable state, no profile, persistence, tracking, health advice or collection of personal data. Added device regression test of category selection and recreation. No dependencies, permissions, workflow or main branch changes. Hosted compile and visual/device execution pending.

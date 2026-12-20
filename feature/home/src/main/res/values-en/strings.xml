@@ -12,7 +12,7 @@
     <string name="home_description">Your activities and overview in one place.</string>
     <string name="plan_description">A space for future activity planning.</string>
     <string name="coach_description">This section currently shows navigation only.</string>
-    <string name="activities_description">The activity overview will be added in a later stage.</string>
+    <string name="activities_description">Browse available activity types.</string>
     <string name="insights_description">No records are available yet.</string>
     <string name="settings_description">Customize the appearance of this technical preview.</string>
     <string name="preview_title">Activities</string>
@@ -25,4 +25,14 @@
     <string name="appearance_dark">Dark</string>
     <string name="preview_status">Development version</string>
     <string name="home_shortcuts">Quick access</string>
+    <string name="activity_type">Choose an activity type</string>
+    <string name="activity_walk">Walking</string>
+    <string name="activity_walk_description">Outdoor or indoor walks.</string>
+    <string name="activity_run">Running</string>
+    <string name="activity_run_description">Outdoor running or treadmill sessions.</string>
+    <string name="activity_exercise">Exercise</string>
+    <string name="activity_exercise_description">Movement sessions at home or in a gym.</string>
+    <string name="activity_other">Other activity</string>
+    <string name="activity_other_description">Other forms of movement.</string>
+    <string name="activity_recording_unavailable">Activity recording is not available in this preview.</string>
 </resources>

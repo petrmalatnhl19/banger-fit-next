@@ -55,6 +55,7 @@ fun AppShell(
                 )
                 when (destination) {
                     ShellDestination.HOME -> HomeDashboard(onNavigate)
+                    ShellDestination.ACTIVITIES -> ActivitiesPanel()
                     ShellDestination.SETTINGS -> AppearancePanel(appearance, onAppearance)
                     else -> PreviewNotice()
                 }

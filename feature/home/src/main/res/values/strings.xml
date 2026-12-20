@@ -12,7 +12,7 @@
     <string name="home_description">Tvoje aktivity a přehled na jednom místě.</string>
     <string name="plan_description">Prostor pro budoucí plánování aktivit.</string>
     <string name="coach_description">Tato část zatím obsahuje pouze náhled navigace.</string>
-    <string name="activities_description">Přehled aktivit bude doplněn v další etapě.</string>
+    <string name="activities_description">Prohlédni si dostupné druhy aktivit.</string>
     <string name="insights_description">Zatím nejsou k dispozici žádné záznamy.</string>
     <string name="settings_description">Přizpůsob vzhled tohoto technického náhledu.</string>
     <string name="preview_title">Aktivity</string>
@@ -25,4 +25,14 @@
     <string name="appearance_dark">Tmavý</string>
     <string name="preview_status">Vývojová verze</string>
     <string name="home_shortcuts">Rychlý přístup</string>
+    <string name="activity_type">Vyber typ aktivity</string>
+    <string name="activity_walk">Chůze</string>
+    <string name="activity_walk_description">Procházky venku nebo uvnitř.</string>
+    <string name="activity_run">Běh</string>
+    <string name="activity_run_description">Běh venku nebo na běžeckém pásu.</string>
+    <string name="activity_exercise">Cvičení</string>
+    <string name="activity_exercise_description">Pohybové aktivity doma nebo v tělocvičně.</string>
+    <string name="activity_other">Jiná aktivita</string>
+    <string name="activity_other_description">Další druhy pohybu.</string>
+    <string name="activity_recording_unavailable">Záznam aktivity zatím není v náhledu dostupný.</string>
 </resources>

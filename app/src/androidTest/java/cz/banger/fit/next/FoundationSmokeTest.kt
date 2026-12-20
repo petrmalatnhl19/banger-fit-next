@@ -35,6 +35,16 @@ class FoundationSmokeTest {
         }
     }
 
+    @Test fun activityTypeSelectionShowsMatchingDetail() {
+        compose.onNodeWithTag("nav_ACTIVITIES").performClick()
+        listOf("WALK", "RUN", "EXERCISE", "OTHER").forEach { category ->
+            compose.onNodeWithTag("activity_type_$category").performScrollTo().performClick().assertIsSelected()
+            compose.onNodeWithTag("activity_detail_$category").performScrollTo().assertIsDisplayed()
+        }
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("activity_type_OTHER").assertIsSelected()
+    }
+
     @Test fun appearanceAndPageSurviveRecreation() {
         compose.onNodeWithTag("nav_SETTINGS").performClick()
         compose.onNodeWithTag("appearance_DARK").performClick().assertIsSelected()
