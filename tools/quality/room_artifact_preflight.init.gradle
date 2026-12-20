@@ -1,4 +1,5 @@
 import org.gradle.api.GradleException
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 // Resolve every relevant raw data-module artifact under strict verification.
 // Aggregate errors across scopes instead of stopping at the first missing hash.
@@ -19,7 +20,12 @@ gradle.projectsEvaluated {
             def failed = []
             scopes.each { cfg ->
                 try {
-                    def count = cfg.incoming.artifacts.artifactFiles.files.size()
+                    // Only external Maven components need publisher verification here.
+                    // AGP selects local project output variants during the actual build.
+                    def view = cfg.incoming.artifactView {
+                        componentFilter { id -> id instanceof ModuleComponentIdentifier }
+                    }
+                    def count = view.artifacts.artifactFiles.files.size()
                     logger.lifecycle("ROOM PREFLIGHT ${cfg.name}: ${count} files")
                 } catch (Exception ex) {
                     failed.add(cfg.name)

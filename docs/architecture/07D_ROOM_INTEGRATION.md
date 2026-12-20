@@ -66,3 +66,10 @@ Strict integrated graph and OSV again passed (333 versions, 0 affected). Artifac
   "approved_module_metadata_match": true
 }
 
+
+
+## Run 57 follow-up
+
+Integrated OSV scan remained clean (333 versions). The verified Lifecycle jar removed the dependency verification failure. Data runtime/compile, compiler and KSP classpaths passed. Four test scopes failed in the auxiliary artifact preflight because a raw artifact view attempted to select the local AGP library project's many self-output variants without AGP's requested artifact type. This is a diagnostic implementation bug, not an observed missing external checksum. Restrict the preflight artifact view to ModuleComponentIdentifier (external Maven components) using Gradle's documented component filter. Still resolve all scoped external artifacts without lenient mode; actual AGP compile and instrumentation continue with strict dependency verification. No checksum or build security policy changes.
+
+Reference: https://docs.gradle.org/current/kotlin-dsl/gradle/org.gradle.api.artifacts/-artifact-view/-view-configuration/component-filter.html
