@@ -35,4 +35,10 @@
     <string name="activity_other">Jiná aktivita</string>
     <string name="activity_other_description">Další druhy pohybu.</string>
     <string name="activity_recording_unavailable">Záznam aktivity zatím není v náhledu dostupný.</string>
+    <string name="plan_empty_title">Zatím bez plánu</string>
+    <string name="plan_empty_body">Plánování v náhledu zatím není aktivní. Prohlédni si druhy aktivit.</string>
+    <string name="insights_empty_title">Žádná historie aktivit</string>
+    <string name="insights_empty_body">Záznam aktivit zatím není aktivní. Nejsou k dispozici žádné statistiky.</string>
+    <string name="coach_unavailable_title">Trenér není aktivní</string>
+    <string name="coach_unavailable_body">Trenér zatím není v náhledu dostupný. Nevytváří žádná osobní doporučení.</string>
 </resources>

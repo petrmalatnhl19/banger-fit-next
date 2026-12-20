@@ -45,6 +45,18 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("activity_type_OTHER").assertIsSelected()
     }
 
+    @Test fun sectionActionsNavigateToExpectedDestinations() {
+        compose.onNodeWithTag("nav_PLAN").performClick()
+        compose.onNodeWithTag("plan_browse_activities").performScrollTo().performClick()
+        compose.onNodeWithTag("page_ACTIVITIES").assertIsDisplayed()
+        compose.onNodeWithTag("nav_INSIGHTS").performClick()
+        compose.onNodeWithTag("insights_browse_activities").performScrollTo().performClick()
+        compose.onNodeWithTag("page_ACTIVITIES").assertIsDisplayed()
+        compose.onNodeWithTag("nav_COACH").performClick()
+        compose.onNodeWithTag("coach_return_home").performScrollTo().performClick()
+        compose.onNodeWithTag("page_HOME").assertIsDisplayed()
+    }
+
     @Test fun appearanceAndPageSurviveRecreation() {
         compose.onNodeWithTag("nav_SETTINGS").performClick()
         compose.onNodeWithTag("appearance_DARK").performClick().assertIsSelected()

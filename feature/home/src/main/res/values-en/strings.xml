@@ -35,4 +35,10 @@
     <string name="activity_other">Other activity</string>
     <string name="activity_other_description">Other forms of movement.</string>
     <string name="activity_recording_unavailable">Activity recording is not available in this preview.</string>
+    <string name="plan_empty_title">No plan yet</string>
+    <string name="plan_empty_body">Planning is not enabled in this preview. Browse the activity types.</string>
+    <string name="insights_empty_title">No activity history</string>
+    <string name="insights_empty_body">Activity recording is not enabled. There are no metrics to display.</string>
+    <string name="coach_unavailable_title">Coach is not active</string>
+    <string name="coach_unavailable_body">The coaching feature is not available in this preview. No personal recommendations are generated.</string>
 </resources>

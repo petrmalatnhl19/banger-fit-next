@@ -57,7 +57,9 @@ fun AppShell(
                     ShellDestination.HOME -> HomeDashboard(onNavigate)
                     ShellDestination.ACTIVITIES -> ActivitiesPanel()
                     ShellDestination.SETTINGS -> AppearancePanel(appearance, onAppearance)
-                    else -> PreviewNotice()
+                    ShellDestination.PLAN -> PlanPanel(onNavigate)
+                    ShellDestination.COACH -> CoachPanel(onNavigate)
+                    ShellDestination.INSIGHTS -> InsightsPanel(onNavigate)
                 }
             }
         }
