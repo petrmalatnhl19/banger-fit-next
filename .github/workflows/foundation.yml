@@ -13,6 +13,7 @@ on:
           - domain-coverage
           - source-style
           - unused-code
+          - room-candidate
         default: foundation
 permissions:
   contents: read
@@ -421,5 +422,50 @@ jobs:
           path: |
             build/reports/unused-code/
             app/build/outputs/mapping/release/usage.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+  room_candidate:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'room-candidate' && github.ref == 'refs/heads/engineering/07c-room-candidate' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify pinned tools and candidate reviewer
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          test -x gradlew
+          test -d "$JAVA_HOME_17_X64"
+          python3 -m unittest discover -s tools/room-candidate -v
+      - name: Download candidate artifacts without executing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export GRADLE_USER_HOME="$RUNNER_TEMP/room-candidate-cache"
+          probe="$RUNNER_TEMP/room-candidate-project"
+          out="$GITHUB_WORKSPACE/build/reports/room-candidate"
+          test ! -e "$GRADLE_USER_HOME"
+          test ! -e "$probe"
+          mkdir -p "$probe/gradle" "$out"
+          cp tools/room-candidate/{settings.gradle,build.gradle} "$probe/"
+          cp gradle/verification-metadata.xml "$probe/gradle/"
+          ./gradlew -p "$probe" --no-daemon --no-build-cache --no-configuration-cache \
+            --write-verification-metadata sha256 resolveRoomCandidate --console=plain | tee "$out/resolution.txt"
+          cp "$probe/gradle/verification-metadata.xml" "$out/candidate-verification-metadata.xml"
+          python3 tools/room-candidate/review_delta.py gradle/verification-metadata.xml \
+            "$out/candidate-verification-metadata.xml" "$out/unreviewed-delta.json"
+          git diff --exit-code
+      - name: Retain unreviewed candidate metadata only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: room-candidate-unreviewed
+          path: build/reports/room-candidate/
           if-no-files-found: warn
           retention-days: 7

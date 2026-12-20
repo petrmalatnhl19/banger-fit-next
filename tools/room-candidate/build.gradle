@@ -1,0 +1,35 @@
+// Download-only probe. No external plugins, compiler, annotation processor or downloaded JAR is executed.
+import org.gradle.api.attributes.Usage
+import org.gradle.api.attributes.Category
+
+def probe = { String name ->
+    configurations.create(name) {
+        canBeResolved = true
+        canBeConsumed = false
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+        }
+    }
+}
+def roomRuntime = probe('roomRuntime')
+def roomCompiler = probe('roomCompiler')
+def kspPlugin = probe('kspPlugin')
+dependencies {
+    add(roomRuntime.name, 'androidx.room:room-runtime-android:2.8.5')
+    add(roomCompiler.name, 'androidx.room:room-compiler:2.8.5')
+    add(kspPlugin.name, 'com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin:2.3.15')
+}
+tasks.register('resolveRoomCandidate') {
+    doLast {
+        [roomRuntime, roomCompiler, kspPlugin].each { configuration ->
+            println("=== ${configuration.name} ===")
+            configuration.incoming.resolutionResult.allComponents.each { component ->
+                println(component.id.displayName)
+            }
+            configuration.files.each { file ->
+                println("Downloaded: ${file.name}")
+            }
+        }
+    }
+}
