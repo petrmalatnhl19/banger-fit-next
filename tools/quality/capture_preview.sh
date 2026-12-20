@@ -13,6 +13,7 @@ mkdir -p "$output"
 local_xml=$(mktemp)
 cleanup() {
     adb shell cmd uimode night auto || true
+    adb shell cmd locale set-app-locales "$package" --user 0 || true
     adb shell rm -f "$window" || true
     rm -f "$local_xml"
 }
@@ -60,11 +61,11 @@ PYTHON
 }
 
 capture() {
-    local mode="$1" name="$2"
+    local mode="$1" name="$2" marker="${3:-Your movement|Tvůj pohyb}"
     adb shell cmd uimode night "$mode"
     adb shell am force-stop "$package"
     adb shell am start -W -n "$activity"
-    wait_for_marker 'Welcome to BANGER FIT|Vítej v BANGER FIT'
+    wait_for_marker "$marker"
     adb exec-out screencap -p > "$output/$name.png"
 }
 capture_section() {
@@ -97,13 +98,18 @@ PYTHON
     wait_for_marker "$marker"
     adb exec-out screencap -p > "$output/$name.png"
 }
-capture no home-light
-capture yes home-dark
+adb shell cmd locale set-app-locales "$package" --user 0 --locales en-US
+capture no home-light 'Your movement'
+capture yes home-dark 'Your movement'
 capture_section activities-dark 'Activities|Aktivity' 'Choose an activity type|Vyber typ aktivity' bottom
 capture_section plan-dark 'Plan|Plán' 'No plan yet|Zatím bez plánu' bottom
 capture_section coach-dark 'Coach|Trenér' 'Coach is not active|Trenér není aktivní' bottom
 capture_section overview-dark 'Overview|Přehled' 'No activity history|Žádná historie aktivit' bottom
 capture_section settings-dark 'Settings|Nastavení' 'System default|Podle systému' top
+# API 35 synthetic emulator: switch this app only, verify Czech-specific markers, then reset in cleanup.
+adb shell cmd locale set-app-locales "$package" --user 0 --locales cs-CZ
+capture yes home-cs-dark 'Tvůj pohyb'
+capture_section activities-cs-dark 'Aktivity' 'Vyber typ aktivity' bottom
 python3 - "$output" <<'PYTHON'
 import hashlib
 import pathlib
@@ -113,7 +119,10 @@ import zlib
 
 root = pathlib.Path(sys.argv[1])
 digests = set()
-names = ('home-light', 'home-dark', 'activities-dark', 'plan-dark', 'coach-dark', 'overview-dark', 'settings-dark')
+names = (
+    'home-light', 'home-dark', 'activities-dark', 'plan-dark', 'coach-dark',
+    'overview-dark', 'settings-dark', 'home-cs-dark', 'activities-cs-dark',
+)
 for screen in names:
     name = screen + '.png'
     data = (root / name).read_bytes()

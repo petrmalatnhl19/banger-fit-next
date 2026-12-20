@@ -1,13 +1,17 @@
 package cz.banger.fit.home
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -18,22 +22,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun HomeDashboard(onNavigate: (ShellDestination) -> Unit) {
     HomeActivitiesCard { onNavigate(ShellDestination.ACTIVITIES) }
-    Text(
-        stringResource(R.string.home_shortcuts),
-        style = MaterialTheme.typography.titleMedium,
-    )
-    HomeShortcut(R.string.nav_plan, R.string.plan_shortcut, "open_plan") {
+    HomeShortcut(ShellDestination.PLAN, R.string.plan_shortcut, "open_plan") {
         onNavigate(ShellDestination.PLAN)
     }
-    HomeShortcut(R.string.nav_insights, R.string.insights_shortcut, "open_insights") {
+    HomeShortcut(ShellDestination.INSIGHTS, R.string.insights_shortcut, "open_insights") {
         onNavigate(ShellDestination.INSIGHTS)
     }
     PreviewNotice()
@@ -45,29 +46,39 @@ private fun HomeActivitiesCard(onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, colors.outline),
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
-                .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.surfaceVariant)))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.surfaceVariant))),
         ) {
-            Text(
-                stringResource(R.string.preview_title),
-                color = colors.onPrimaryContainer,
-                style = MaterialTheme.typography.headlineSmall,
+            Image(
+                painter = painterResource(R.drawable.banger_motion_art),
+                contentDescription = null,
+                modifier = Modifier.fillMaxWidth().height(80.dp),
+                contentScale = ContentScale.FillBounds,
             )
-            Text(
-                stringResource(R.string.preview_description),
-                color = colors.onSurface,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Button(
-                onClick = onClick,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("open_activities"),
+            Column(
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(stringResource(R.string.open_activities))
+                Text(
+                    stringResource(R.string.preview_title),
+                    color = colors.onPrimaryContainer,
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Text(
+                    stringResource(R.string.preview_description),
+                    color = colors.onSurface,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Button(
+                    onClick = onClick,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("open_activities"),
+                ) {
+                    Text(stringResource(R.string.open_activities))
+                }
             }
         }
     }
@@ -75,7 +86,7 @@ private fun HomeActivitiesCard(onClick: () -> Unit) {
 
 @Composable
 private fun HomeShortcut(
-    @StringRes label: Int,
+    destination: ShellDestination,
     @StringRes description: Int,
     tag: String,
     onClick: () -> Unit,
@@ -84,6 +95,7 @@ private fun HomeShortcut(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().testTag(tag),
         shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Row(
@@ -91,20 +103,16 @@ private fun HomeShortcut(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(destination.label), style = MaterialTheme.typography.titleMedium)
                 Text(
                     stringResource(description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(
-                stringResource(R.string.shortcut_arrow),
-                modifier = Modifier.clearAndSetSemantics {},
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            PreviewGlyph(R.drawable.banger_chevron, Modifier.size(20.dp))
         }
     }
 }

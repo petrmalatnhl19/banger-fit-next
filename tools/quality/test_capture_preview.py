@@ -19,10 +19,11 @@ root = pathlib.Path(os.environ["MOCK_ROOT"])
 state = root / "state"
 mode = root / "mode"
 window = root / "window.xml"
+locale = root / "locale"
 args = sys.argv[1:]
-cz = os.environ.get("MOCK_CZECH") == "1"
+cz = locale.read_text() == "cs-CZ" if locale.exists() else os.environ.get("MOCK_CZECH") == "1"
 pages = [
-    ("Home", "Domů", "Welcome to BANGER FIT", "Vítej v BANGER FIT"),
+    ("Home", "Domů", "Your movement", "Tvůj pohyb"),
     ("Activities", "Aktivity", "Choose an activity type", "Vyber typ aktivity"),
     ("Plan", "Plán", "No plan yet", "Zatím bez plánu"),
     ("Coach", "Trenér", "Coach is not active", "Trenér není aktivní"),
@@ -31,6 +32,9 @@ pages = [
 ]
 if args[:1] == ["install"]:
     pass
+elif args[:4] == ["shell", "cmd", "locale", "set-app-locales"]:
+    if args[-1] != "cs-CZ" or os.environ.get("MOCK_LOCALE_UNSUPPORTED") != "1":
+        locale.write_text(args[-1] if "--locales" in args else "")
 elif args[:4] == ["shell", "cmd", "uimode", "night"]:
     mode.write_text(args[-1])
 elif args[:3] == ["shell", "am", "start"]:
@@ -60,6 +64,8 @@ elif args == ["exec-out", "screencap", "-p"]:
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
     value = int(state.read_text()) + (20 if mode.read_text() == "yes" else 0)
+    if locale.exists() and cz:
+        value += 40
     header = struct.pack(">IIBBBBB", 200, 200, 8, 0, 0, 0, 0)
     data = zlib.compress((b"\x00" + bytes([value]) * 200) * 200)
     sys.stdout.buffer.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", data) + chunk(b"IEND", b""))
@@ -69,7 +75,7 @@ else:
 
 
 class CapturePreviewTest(unittest.TestCase):
-    def run_capture(self, czech=False, missing=False):
+    def run_capture(self, czech=False, missing=False, locale_unsupported=False):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             adb = root / "adb"
@@ -82,7 +88,8 @@ class CapturePreviewTest(unittest.TestCase):
             apk.write_bytes(b"fixture")
             output = root / "images"
             env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", MOCK_ROOT=tmp,
-                       MOCK_CZECH=str(int(czech)), MOCK_MISSING=str(int(missing)))
+                       MOCK_CZECH=str(int(czech)), MOCK_MISSING=str(int(missing)),
+                       MOCK_LOCALE_UNSUPPORTED=str(int(locale_unsupported)))
             result = subprocess.run(
                 ["bash", str(SCRIPT), str(apk), str(output)],
                 env=env, capture_output=True, text=True, timeout=30, check=False,
@@ -92,12 +99,22 @@ class CapturePreviewTest(unittest.TestCase):
     def test_large_english_hierarchy(self):
         result, names = self.run_capture()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 7)
+        self.assertEqual(len(names), 9)
+        self.assertIn('home-cs-dark.png', names)
+        self.assertIn('activities-cs-dark.png', names)
 
     def test_czech_navigation(self):
         result, names = self.run_capture(czech=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(names), 9)
+        self.assertIn('home-cs-dark.png', names)
+        self.assertIn('activities-cs-dark.png', names)
+
+    def test_unavailable_czech_locale_rejected(self):
+        result, names = self.run_capture(locale_unsupported=True)
+        self.assertNotEqual(result.returncode, 0)
         self.assertEqual(len(names), 7)
+        self.assertIn("Preview marker not found", result.stderr)
 
     def test_wrong_screen_rejected(self):
         result, names = self.run_capture(missing=True)

@@ -1,11 +1,14 @@
 package cz.banger.fit.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,35 +24,30 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
-private enum class ActivityCategory(val label: Int, val description: Int) {
-    WALK(R.string.activity_walk, R.string.activity_walk_description),
-    RUN(R.string.activity_run, R.string.activity_run_description),
-    EXERCISE(R.string.activity_exercise, R.string.activity_exercise_description),
-    OTHER(R.string.activity_other, R.string.activity_other_description),
+private enum class ActivityCategory(val label: Int, val description: Int, val icon: Int) {
+    WALK(R.string.activity_walk, R.string.activity_walk_description, R.drawable.banger_walk),
+    RUN(R.string.activity_run, R.string.activity_run_description, R.drawable.banger_run),
+    EXERCISE(R.string.activity_exercise, R.string.activity_exercise_description, R.drawable.banger_exercise),
+    OTHER(R.string.activity_other, R.string.activity_other_description, R.drawable.banger_other),
 }
 
 @Composable
 internal fun ActivitiesPanel() {
     var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = ActivityCategory.entries.firstOrNull { it.name == selectedName }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    Column(
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp).selectableGroup(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(stringResource(R.string.activity_type), style = MaterialTheme.typography.titleMedium)
-            ActivityCategory.entries.forEach { category ->
-                ActivityCategoryRow(category, category == selected) { selectedName = category.name }
-            }
+        Text(stringResource(R.string.activity_type), style = MaterialTheme.typography.titleMedium)
+        ActivityCategory.entries.forEach { category ->
+            ActivityCategoryRow(category, category == selected) { selectedName = category.name }
         }
     }
     selected?.let { ActivityCategoryDetail(it) }
@@ -62,17 +60,28 @@ private fun ActivityCategoryRow(
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = Modifier.fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .background(if (selected) colors.primaryContainer else colors.surface)
+            .border(1.dp, if (selected) colors.primary else colors.outline, shape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .testTag("activity_type_${category.name}")
-            .padding(vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        PreviewGlyph(category.icon, Modifier.size(28.dp))
+        Text(
+            text = stringResource(category.label),
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (selected) colors.onPrimaryContainer else colors.onSurface,
+            modifier = Modifier.weight(1f),
+        )
         RadioButton(selected = selected, onClick = null)
-        Text(stringResource(category.label), style = MaterialTheme.typography.bodyLarge)
     }
 }
 

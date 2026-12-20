@@ -1,6 +1,5 @@
 package cz.banger.fit.home
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -22,9 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -33,7 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-private const val GLYPH_INSET_FRACTION = 0.25f
 private const val MAX_BALANCED_FONT_SCALE = 1.3f
 private const val MIN_BALANCED_NAV_WIDTH = 300
 
@@ -89,7 +84,7 @@ private fun ShellNavigationItem(
             ).padding(horizontal = 10.dp, vertical = 2.dp),
             contentAlignment = Alignment.Center,
         ) {
-            NavigationGlyph(destination, selected)
+            PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp), color)
         }
         Text(
             text = stringResource(destination.label),
@@ -101,42 +96,3 @@ private fun ShellNavigationItem(
     }
 }
 
-@Composable
-private fun NavigationGlyph(
-    destination: ShellDestination,
-    selected: Boolean,
-) {
-    val color =
-        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    Canvas(Modifier.size(24.dp)) {
-        val stroke = 2.dp.toPx()
-        val center = size.width / 2
-        val edge = size.width * GLYPH_INSET_FRACTION
-        val right = size.width - edge
-        val bottom = size.height - edge
-        when (destination) {
-            ShellDestination.HOME -> {
-                drawLine(color, Offset(edge, center), Offset(center, edge), stroke)
-                drawLine(color, Offset(center, edge), Offset(right, center), stroke)
-                drawLine(color, Offset(edge, center), Offset(edge, bottom), stroke)
-                drawLine(color, Offset(edge, bottom), Offset(right, bottom), stroke)
-                drawLine(color, Offset(right, center), Offset(right, bottom), stroke)
-            }
-            ShellDestination.PLAN -> {
-                drawRect(color, Offset(edge, edge), Size(center, center), style = Stroke(stroke))
-                drawLine(color, Offset(edge, center), Offset(right, center), stroke)
-            }
-            ShellDestination.COACH -> drawCircle(color, center - edge / 2, style = Stroke(stroke))
-            ShellDestination.ACTIVITIES -> {
-                drawLine(color, Offset(edge, center), Offset(right, center), stroke)
-                drawLine(color, Offset(center, edge), Offset(center, bottom), stroke)
-            }
-            ShellDestination.INSIGHTS -> {
-                drawLine(color, Offset(edge, bottom), Offset(edge, center), stroke)
-                drawLine(color, Offset(center, bottom), Offset(center, edge), stroke)
-                drawLine(color, Offset(right, bottom), Offset(right, center), stroke)
-            }
-            ShellDestination.SETTINGS -> drawCircle(color, edge, style = Stroke(stroke))
-        }
-    }
-}

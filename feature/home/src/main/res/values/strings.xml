@@ -8,7 +8,7 @@
     <string name="nav_activities">Aktivity</string>
     <string name="nav_insights">Přehled</string>
     <string name="nav_settings">Nastavení</string>
-    <string name="home_heading">Vítej v BANGER FIT</string>
+    <string name="home_heading">Tvůj pohyb</string>
     <string name="home_description">Tvoje aktivity na jednom místě.</string>
     <string name="plan_description">Prostor pro budoucí plánování aktivit.</string>
     <string name="coach_description">Tato část zatím obsahuje pouze náhled navigace.</string>
@@ -17,14 +17,13 @@
     <string name="settings_description">Přizpůsob vzhled tohoto technického náhledu.</string>
     <string name="preview_title">Aktivity</string>
     <string name="preview_description">Chůze, běh a cvičení. Záznam zatím není dostupný.</string>
-    <string name="open_activities">Otevřít aktivity</string>
+    <string name="open_activities">Prohlédnout aktivity</string>
     <string name="appearance_title">Vzhled aplikace</string>
     <string name="appearance_description">Světlý, tmavý nebo systémový motiv.</string>
     <string name="appearance_system">Podle systému</string>
     <string name="appearance_light">Světlý</string>
     <string name="appearance_dark">Tmavý</string>
     <string name="preview_status">Vývojová verze</string>
-    <string name="home_shortcuts">Rychlý přístup</string>
     <string name="activity_type">Vyber typ aktivity</string>
     <string name="activity_walk">Chůze</string>
     <string name="activity_walk_description">Procházky venku nebo uvnitř.</string>
@@ -43,6 +42,4 @@
     <string name="coach_unavailable_body">Trenér zatím není v náhledu dostupný. Nevytváří žádná osobní doporučení.</string>
     <string name="plan_shortcut">Plánování aktivit</string>
     <string name="insights_shortcut">Historie aktivit</string>
-    <string name="brand_mark" translatable="false">B</string>
-    <string name="shortcut_arrow" translatable="false">›</string>
 </resources>
