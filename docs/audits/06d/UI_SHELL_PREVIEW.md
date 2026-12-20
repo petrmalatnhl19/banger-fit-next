@@ -73,3 +73,9 @@ Implement a neutral sample-only flow with a distinct pure JVM domain model, boun
 
 ## Hosted build #47 — structural lint correction
 Run [#47](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50671575740) failed on one Detekt MatchingDeclarationName issue: internal ActivityCategory declared in ActivitiesPanel.kt. DEV/QA/unsigned release assembly and JVM domain test task completed before failure; Lint completion and native UI execution not established. The downstream trace gate failed on the incomplete run. Move enum verbatim into ActivityCategory.kt, keeping the same package and visibility; no logic, dependencies or policy changes. Local architecture inspection and 80 policy tests pass. Repeat full validation before advancing to persistent storage. No distribution or merge.
+
+## Hosted build #48 — sample journal verified
+Run [#48](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50672464020) at 9349767 completed SUCCESS, all required gates including strict builds, Lint, Detekt and device tests. UI ZIP 17384269823 exact SHA-256 verified and ZIP integrity PASS. Device XML: 8/8 tests, zero failures/errors/skips, including sample journal add/remove/reset. No personal data or distribution.
+
+## 07B — storage contract and executable database acceptance fixture
+Define the minimal Kotlin journal entity and storage boundary, with stable UUID, type and date only. Reference SQLite schema tested using disposable synthetic files; seven tests cover reopen durability, duplicates, date ordering, targeted deletion, invalid rows, rollback and data minimization. All 87 local policy tests and architecture check pass. Room/KSP absent from current verified metadata; document qualification requirements in docs/architecture/07B_LOCAL_JOURNAL_STORAGE.md. No dependency, manifest or runtime wiring change. No real data, Android persistence or production release enabled. Hosted Kotlin compilation and policy tests pending.
