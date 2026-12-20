@@ -19,26 +19,57 @@ cleanup() {
 trap cleanup EXIT
 adb install -r "$apk"
 
-capture() {
-    local mode="$1" name="$2" ready=0
-    adb shell cmd uimode night "$mode"
-    adb shell am force-stop "$package"
-    adb shell am start -W -n "$activity"
-    for attempt in 1 2 3 4 5; do
-        if adb shell uiautomator dump "$window" >/dev/null 2>&1 &&
-           adb shell cat "$window" | grep -Eq 'Welcome to BANGER FIT|Vítej v BANGER FIT'; then
-            ready=1
-            break
+# Read a complete fresh hierarchy before matching. A quiet grep on an adb
+# pipeline can close the pipe early and fail under pipefail for larger screens.
+refresh_hierarchy() {
+    rm -f "$local_xml"
+    adb shell rm -f "$window" &&
+        adb shell uiautomator dump "$window" >/dev/null 2>&1 &&
+        adb shell cat "$window" > "$local_xml" &&
+        test -s "$local_xml"
+}
+
+wait_for_marker() {
+    local marker="$1" attempt
+    for attempt in 1 2 3 4 5 6 7 8; do
+        if refresh_hierarchy && grep -Eq "$marker" "$local_xml"; then
+            return 0
         fi
         sleep 2
     done
-    test "$ready" -eq 1
+    printf 'Preview marker not found after retries: %s\n' "$marker" >&2
+    # The fresh synthetic emulator may show a system screen instead of the app.
+    # Report only app-owned text, not the complete system hierarchy.
+    python3 - "$local_xml" "$package" <<'PYTHON' || true
+import pathlib
+import sys
+import xml.etree.ElementTree as ET
+
+path, package = sys.argv[1:]
+if not pathlib.Path(path).is_file():
+    print("No hierarchy captured.")
+else:
+    try:
+        for node in ET.parse(path).iter("node"):
+            if node.get("package") == package and node.get("text"):
+                print("App text:", node.get("text"))
+    except ET.ParseError:
+        print("Incomplete hierarchy captured.")
+PYTHON
+    return 1
+}
+
+capture() {
+    local mode="$1" name="$2"
+    adb shell cmd uimode night "$mode"
+    adb shell am force-stop "$package"
+    adb shell am start -W -n "$activity"
+    wait_for_marker 'Welcome to BANGER FIT|Vítej v BANGER FIT'
     adb exec-out screencap -p > "$output/$name.png"
 }
 capture_section() {
-    local name="$1" labels="$2" marker="$3" placement="$4" ready=0 coords
-    adb shell uiautomator dump "$window" >/dev/null
-    adb shell cat "$window" > "$local_xml"
+    local name="$1" labels="$2" marker="$3" placement="$4" coords
+    refresh_hierarchy
     coords=$(python3 - "$local_xml" "$labels" "$placement" <<'PYTHON'
 import re
 import sys
@@ -63,15 +94,7 @@ PYTHON
     )
     read -r x y <<< "$coords"
     adb shell input tap "$x" "$y"
-    for attempt in 1 2 3 4 5; do
-        if adb shell uiautomator dump "$window" >/dev/null 2>&1 &&
-           adb shell cat "$window" | grep -Eq "$marker"; then
-            ready=1
-            break
-        fi
-        sleep 2
-    done
-    test "$ready" -eq 1
+    wait_for_marker "$marker"
     adb exec-out screencap -p > "$output/$name.png"
 }
 capture no home-light

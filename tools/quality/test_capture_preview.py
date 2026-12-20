@@ -1,0 +1,110 @@
+"""Exercise the synthetic emulator capture script without an Android SDK."""
+
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).with_name("capture_preview.sh")
+FAKE_ADB = r'''
+#!/usr/bin/env python3
+import os
+import pathlib
+import struct
+import sys
+import zlib
+
+root = pathlib.Path(os.environ["MOCK_ROOT"])
+state = root / "state"
+mode = root / "mode"
+window = root / "window.xml"
+args = sys.argv[1:]
+cz = os.environ.get("MOCK_CZECH") == "1"
+pages = [
+    ("Home", "Domů", "Welcome to BANGER FIT", "Vítej v BANGER FIT"),
+    ("Activities", "Aktivity", "Choose an activity type", "Vyber typ aktivity"),
+    ("Plan", "Plán", "No plan yet", "Zatím bez plánu"),
+    ("Coach", "Trenér", "Coach is not active", "Trenér není aktivní"),
+    ("Overview", "Přehled", "No activity history", "Žádná historie aktivit"),
+    ("Settings", "Nastavení", "System default", "Podle systému"),
+]
+if args[:1] == ["install"]:
+    pass
+elif args[:4] == ["shell", "cmd", "uimode", "night"]:
+    mode.write_text(args[-1])
+elif args[:3] == ["shell", "am", "start"]:
+    state.write_text("0")
+elif args[:3] == ["shell", "am", "force-stop"]:
+    pass
+elif args[:3] == ["shell", "rm", "-f"]:
+    window.unlink(missing_ok=True)
+elif args[:3] == ["shell", "uiautomator", "dump"]:
+    assert not window.exists(), "stale hierarchy not removed"
+    idx = int(state.read_text())
+    marker = pages[idx][3 if cz else 2]
+    if os.environ.get("MOCK_MISSING") == "1":
+        marker = "Unexpected screen"
+    nodes = [f'<node package="cz.banger.fit.next.dev" text="{marker}" bounds="[0,0][100,40]"/>']
+    for i, page in enumerate(pages):
+        y = 10 if i == 5 else 500
+        nodes.append(f'<node text="{page[1 if cz else 0]}" bounds="[{i*40},{y}][{i*40+40},{y+40}]"/>')
+    # Marker early in a hierarchy larger than a pipe buffer.
+    nodes.append('<node text="' + "x" * 150000 + '"/>')
+    window.write_text("<hierarchy>" + "".join(nodes) + "</hierarchy>")
+elif args[:2] == ["shell", "cat"]:
+    sys.stdout.buffer.write(window.read_bytes())
+elif args[:3] == ["shell", "input", "tap"]:
+    state.write_text(str(int(args[3]) // 40))
+elif args == ["exec-out", "screencap", "-p"]:
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    value = int(state.read_text()) + (20 if mode.read_text() == "yes" else 0)
+    header = struct.pack(">IIBBBBB", 200, 200, 8, 0, 0, 0, 0)
+    data = zlib.compress((b"\x00" + bytes([value]) * 200) * 200)
+    sys.stdout.buffer.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", data) + chunk(b"IEND", b""))
+else:
+    raise ValueError(args)
+'''.lstrip()
+
+
+class CapturePreviewTest(unittest.TestCase):
+    def run_capture(self, czech=False, missing=False):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            adb = root / "adb"
+            adb.write_text(FAKE_ADB)
+            adb.chmod(0o755)
+            sleep = root / "sleep"
+            sleep.write_text("#!/bin/sh\nexit 0\n")
+            sleep.chmod(0o755)
+            apk = root / "test.apk"
+            apk.write_bytes(b"fixture")
+            output = root / "images"
+            env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", MOCK_ROOT=tmp,
+                       MOCK_CZECH=str(int(czech)), MOCK_MISSING=str(int(missing)))
+            result = subprocess.run(
+                ["bash", str(SCRIPT), str(apk), str(output)],
+                env=env, capture_output=True, text=True, timeout=30, check=False,
+            )
+            return result, sorted(p.name for p in output.glob("*.png"))
+
+    def test_large_english_hierarchy(self):
+        result, names = self.run_capture()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(names), 7)
+
+    def test_czech_navigation(self):
+        result, names = self.run_capture(czech=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(names), 7)
+
+    def test_wrong_screen_rejected(self):
+        result, names = self.run_capture(missing=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(names, [])
+        self.assertIn("Preview marker not found", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
