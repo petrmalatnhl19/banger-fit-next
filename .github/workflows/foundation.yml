@@ -648,6 +648,16 @@ jobs:
           done
           unzip -l "$RUNNER_TEMP/sqlcipher-android-4.22.0.aar" | tee evidence/archive-inventory.txt
           cat "$RUNNER_TEMP/sqlcipher-android-4.22.0.pom" | tee evidence/pom.xml
+          printf '%s  %s\n' a3e7a7b853436fb00114b27e3e61724b1fe8dc67a03cdc24f62047d235839615 "$RUNNER_TEMP/sqlcipher-android-4.22.0.aar" | sha256sum --check
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            unzip -p "$RUNNER_TEMP/sqlcipher-android-4.22.0.aar" "jni/$abi/libsqlcipher.so" > "$RUNNER_TEMP/$abi.so"
+            readelf -W -l "$RUNNER_TEMP/$abi.so" | tee "evidence/elf-$abi.txt"
+            if [[ "$abi" == arm64-v8a || "$abi" == x86_64 ]]; then
+              python3 -c 'import sys; rows=[s.split() for s in open(sys.argv[1]) if s.strip().startswith("LOAD ")]; assert rows and all(int(r[-1],16)>=16384 and (int(r[1],16)-int(r[2],16))%16384==0 for r in rows), "ELF 16KB alignment failed"' "evidence/elf-$abi.txt"
+            fi
+          done
+          unzip -Z1 "$RUNNER_TEMP/sqlcipher-android-4.22.0.aar" | grep -Ei 'license|notice|copyright' | tee evidence/license-paths.txt || true
+
       - name: Retain publisher probe evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
