@@ -19,15 +19,23 @@ class RoomJournalRepositoryTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val day = LocalDate.of(2026, 1, 1)
 
+    private suspend fun JournalDatabase.useDatabase(block: suspend (JournalDatabase) -> Unit) {
+        try {
+            block(this)
+        } finally {
+            close()
+        }
+    }
+
     @Test
-    fun survivesCloseAndReopen() = runBlocking {
+    fun survivesCloseAndReopen() = runBlocking<Unit> {
         val name = "synthetic-journal-${UUID.randomUUID()}"
         val entry = ActivityJournalEntry(UUID.randomUUID(), ActivityKind.WALK, day)
         try {
-            Room.databaseBuilder(context, JournalDatabase::class.java, name).build().use { db ->
+            Room.databaseBuilder(context, JournalDatabase::class.java, name).build().useDatabase { db ->
                 assertTrue(RoomJournalRepository(db.journalDao()).insert(entry))
             }
-            Room.databaseBuilder(context, JournalDatabase::class.java, name).build().use { db ->
+            Room.databaseBuilder(context, JournalDatabase::class.java, name).build().useDatabase { db ->
                 assertEquals(listOf(entry), RoomJournalRepository(db.journalDao()).listBetween(day, day))
             }
         } finally {
@@ -36,8 +44,8 @@ class RoomJournalRepositoryTest {
     }
 
     @Test
-    fun duplicateOrderingAndDelete() = runBlocking {
-        Room.inMemoryDatabaseBuilder(context, JournalDatabase::class.java).build().use { db ->
+    fun duplicateOrderingAndDelete() = runBlocking<Unit> {
+        Room.inMemoryDatabaseBuilder(context, JournalDatabase::class.java).build().useDatabase { db ->
             val repo = RoomJournalRepository(db.journalDao())
             val first = ActivityJournalEntry(UUID(0L, 1L), ActivityKind.WALK, day)
             val second = ActivityJournalEntry(UUID(0L, 2L), ActivityKind.OTHER, day)
