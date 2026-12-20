@@ -212,7 +212,7 @@ jobs:
           python3 tools/quality/cache_binary_audit.py \
             "$GRADLE_USER_HOME/caches/modules-2/files-2.1" \
             build/reports/dependency-audit/inventory.json \
-            docs/audits/06c/run15-captured-binaries.tsv \
+            docs/audits/07d/run67-approved-binaries.tsv \
             build/reports/normal-cache-audit/report.json
       - name: Inventory runtime archive notices and actual APK sizes
         timeout-minutes: 5
