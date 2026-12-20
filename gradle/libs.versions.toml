@@ -8,7 +8,14 @@ androidxJunit = "1.2.1"
 runner = "1.6.2"
 detekt = "1.23.8"
 
+room = "2.8.5"
+ksp = "2.3.15"
+coroutines = "1.8.1"
+
 [libraries]
+room-runtime = { module = "androidx.room:room-runtime-android", version.ref = "room" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 detekt-cli = { module = "io.gitlab.arturbosch.detekt:detekt-cli", version.ref = "detekt" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
@@ -20,6 +27,7 @@ androidx-junit = { module = "androidx.test.ext:junit", version.ref = "androidxJu
 androidx-runner = { module = "androidx.test:runner", version.ref = "runner" }
 
 [plugins]
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

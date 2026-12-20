@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "BangerFitNext"
-include(":app", ":core:domain", ":core:designsystem", ":feature:home")
+include(":app", ":core:domain", ":core:designsystem", ":feature:home", ":core:data")

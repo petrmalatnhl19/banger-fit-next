@@ -46,7 +46,7 @@ gradle.projectsEvaluated {
                 project.configurations.findAll { cfg ->
                     def name = cfg.name.toLowerCase(Locale.ROOT)
                     cfg.canBeResolved && (name.endsWith('runtimeclasspath') ||
-                        name.endsWith('compileclasspath') || name == 'detekt' ||
+                        name.endsWith('compileclasspath') || (name.contains('ksp') && name.endsWith('classpath')) || name == 'detekt' ||
                         name == 'detektplugins' || name == 'kotlincompilerclasspath')
                 }.sort { it.name }.each { cfg ->
                     collect(project, cfg.name, cfg)

@@ -14,6 +14,7 @@ on:
           - source-style
           - unused-code
           - room-candidate
+          - room-integration
         default: foundation
 permissions:
   contents: read
@@ -58,7 +59,7 @@ jobs:
           set -euo pipefail
           # Enforce approved metadata from a fresh cache; never regenerate during CI.
           test -s gradle/verification-metadata.xml
-          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          echo '8bff8564b0f3ff7eb8b1b6645f6adc75f3fc61ad974e304404266d9568107f71  gradle/verification-metadata.xml' | sha256sum --check
           fresh="$RUNNER_TEMP/banger-gradle-normal"
           test ! -e "$fresh"
           mkdir -p "$fresh"
@@ -197,7 +198,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s gradle/verification-metadata.xml
-          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          echo '8bff8564b0f3ff7eb8b1b6645f6adc75f3fc61ad974e304404266d9568107f71  gradle/verification-metadata.xml' | sha256sum --check
           python3 tools/quality/cache_binary_audit.py \
             "$GRADLE_USER_HOME/caches/modules-2/files-2.1" \
             build/reports/dependency-audit/inventory.json \
@@ -272,7 +273,7 @@ jobs:
           set -euo pipefail
           # Enforce approved metadata from a fresh cache; never regenerate during CI.
           test -s gradle/verification-metadata.xml
-          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          echo '8bff8564b0f3ff7eb8b1b6645f6adc75f3fc61ad974e304404266d9568107f71  gradle/verification-metadata.xml' | sha256sum --check
           fresh="$RUNNER_TEMP/banger-gradle-ui-fast"
           test ! -e "$fresh"
           mkdir -p "$fresh"
@@ -339,7 +340,7 @@ jobs:
       - name: Verify pinned Gradle wrapper and metadata
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          echo '8bff8564b0f3ff7eb8b1b6645f6adc75f3fc61ad974e304404266d9568107f71  gradle/verification-metadata.xml' | sha256sum --check
           test -x gradlew
           test -d "$JAVA_HOME_17_X64"
           test -d "$ANDROID_HOME/platforms/android-36"
@@ -392,7 +393,7 @@ jobs:
       - name: Verify pinned Gradle wrapper and metadata
         run: |
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          echo '8bff8564b0f3ff7eb8b1b6645f6adc75f3fc61ad974e304404266d9568107f71  gradle/verification-metadata.xml' | sha256sum --check
           test -x gradlew
           test -d "$JAVA_HOME_17_X64"
           test -d "$ANDROID_HOME/platforms/android-36"
@@ -438,7 +439,7 @@ jobs:
         run: |
           set -euo pipefail
           echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          echo '8bff8564b0f3ff7eb8b1b6645f6adc75f3fc61ad974e304404266d9568107f71  gradle/verification-metadata.xml' | sha256sum --check
           test -x gradlew
           test -d "$JAVA_HOME_17_X64"
           python3 -m unittest discover -s tools/room-candidate -v
@@ -467,5 +468,49 @@ jobs:
         with:
           name: room-candidate-unreviewed
           path: build/reports/room-candidate/
+          if-no-files-found: warn
+          retention-days: 7
+
+  room_integration:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'room-integration' && github.ref == 'refs/heads/engineering/07d-room-integration' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Static architecture gates
+        run: |
+          python3 tools/quality/check.py
+          python3 -m unittest discover -s tools/quality -v
+      - name: Verify pinned Gradle wrapper and reviewed metadata
+        run: |
+          echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          echo '8bff8564b0f3ff7eb8b1b6645f6adc75f3fc61ad974e304404266d9568107f71  gradle/verification-metadata.xml' | sha256sum --check
+          test -d "$JAVA_HOME_17_X64"
+          test -d "$ANDROID_HOME/platforms/android-36"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          fresh="$RUNNER_TEMP/room-integration-cache"
+          test ! -e "$fresh"
+          mkdir "$fresh"
+          echo "GRADLE_USER_HOME=$fresh" >> "$GITHUB_ENV"
+      - name: Inspect integrated resolved graph in strict mode
+        run: |
+          ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
+          python3 tools/quality/room_graph_check.py
+          python3 tools/quality/dependency_audit.py
+      - name: Compile isolated Android data module and synthetic tests
+        run: |
+          ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache :core:data:assembleDebug :core:data:assembleDebugAndroidTest :detektFoundation --stacktrace
+          test -s core/data/schemas/cz.banger.fit.data.JournalDatabase/1.json
+      - name: Retain graph and schema evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: room-integration-evidence
+          path: |
+            build/reports/dependency-audit/
+            core/data/schemas/
           if-no-files-found: warn
           retention-days: 7

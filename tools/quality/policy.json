@@ -8,6 +8,9 @@
     ":core:designsystem": [],
     ":feature:home": [
       ":core:domain"
+    ],
+    ":core:data": [
+      ":core:domain"
     ]
   },
   "limits": {

@@ -20,10 +20,11 @@ plugins {
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.ksp) apply false
 }
 
 // Temporary Android Lint tool-only remediation; never affect runtime dependencies.
-configure(listOf(project(":app"), project(":core:designsystem"), project(":feature:home"))) {
+configure(listOf(project(":app"), project(":core:designsystem"), project(":feature:home"), project(":core:data"))) {
     configurations.configureEach {
         if (name == "androidLintTool") {
             resolutionStrategy.force(
@@ -54,7 +55,7 @@ tasks.register<JavaExec>("detektFoundation") {
     description = "Run Detekt against all foundation module source sets."
     classpath = detekt
     mainClass.set("io.gitlab.arturbosch.detekt.cli.Main")
-    val sources = listOf("app/src", "core/domain/src", "core/designsystem/src", "feature/home/src")
+    val sources = listOf("app/src", "core/domain/src", "core/data/src", "core/designsystem/src", "feature/home/src")
     args("--input", sources.joinToString(",") { rootProject.file(it).absolutePath })
     args("--config", rootProject.file("tools/quality/detekt.yml").absolutePath)
     args("--build-upon-default-config")
