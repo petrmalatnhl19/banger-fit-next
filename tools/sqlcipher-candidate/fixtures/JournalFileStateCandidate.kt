@@ -13,9 +13,9 @@ import java.nio.file.attribute.BasicFileAttributes
  * Known suffixes only; production must account for all managed temporary paths.
  */
 internal object JournalFileStateCandidate {
-    private enum class Kind { ABSENT, REGULAR, DIRECTORY, UNKNOWN }
+    internal enum class Kind { ABSENT, REGULAR, DIRECTORY, UNKNOWN }
 
-    private fun kind(path: Path): Kind = try {
+    internal fun kind(path: Path): Kind = try {
         val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
         when {
             attributes.isRegularFile -> Kind.REGULAR
