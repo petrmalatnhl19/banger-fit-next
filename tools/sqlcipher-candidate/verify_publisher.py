@@ -36,10 +36,19 @@ def main():
     expected = {tuple(row[k] for k in fields): row["candidate_sha256"] for row in rows}
     delta = json.loads(delta_path.read_text())
     actual = {tuple(row[k] for k in fields): row["sha256"] for row in delta}
-    if len(rows) != 8 or len(expected) != 8 or len(delta) != 8 or actual != {
-        key: [digest] for key, digest in expected.items()
-    }:
-        raise ValueError("Candidate delta differs from run 71 ledger")
+    # The original eight are pinned. Run 74 identified exactly two additional
+    # Android variant files, not a reason to accept arbitrary new coordinates.
+    additional = {
+        ("androidx.sqlite", "sqlite-android", "2.7.0", "sqlite-android-2.7.0.module"),
+        ("androidx.sqlite", "sqlite-android", "2.7.0", "sqlite.aar"),
+    }
+    if (len(rows) != 8 or len(expected) != 8 or len(delta) != 10
+            or set(actual) != set(expected) | additional
+            or any(actual.get(key) != [digest] for key, digest in expected.items())
+            or any(len(actual[key]) != 1 for key in additional)):
+        raise ValueError("Candidate delta differs from pinned run 71 and exact run 74 additions")
+    for key in additional:
+        expected[key] = actual[key][0]
     report = {"status": "incomplete", "artifacts": [], "findings": []}
     modules = {}
     try:
