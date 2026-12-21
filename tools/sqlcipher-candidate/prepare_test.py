@@ -17,7 +17,7 @@ def main():
     metadata = Path("gradle/verification-metadata.xml")
     if hashlib.sha256(metadata.read_bytes()).hexdigest() != BASE_HASH:
         raise ValueError("Unexpected baseline verification metadata")
-    ledger = Path("docs/audits/07d/run71-unreviewed.tsv")
+    ledger = Path("docs/audits/07d/run75-test-reviewed.tsv")
     with ledger.open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     backup = Path(sys.argv[1]) / "baseline-verification.xml"
@@ -40,12 +40,12 @@ def main():
             raise ValueError("Candidate artifact already approved")
         artifact = ET.SubElement(component, Q + "artifact", {"name": row["artifact"]})
         ET.SubElement(artifact, Q + "sha256", {"value": row["candidate_sha256"],
-                      "origin": "Run 73 publisher match; CI synthetic test only"})
+                      "origin": "Run 75 publisher match; CI synthetic test only"})
     tree.write(metadata, encoding="utf-8", xml_declaration=True)
     delta = compare(backup, metadata)
     expected = {(r["group"], r["module"], r["version"], r["artifact"], r["candidate_sha256"]) for r in rows}
     actual = {(r["group"], r["module"], r["version"], r["artifact"], r["sha256"][0]) for r in delta}
-    if len(rows) != 8 or len(delta) != 8 or actual != expected:
+    if len(rows) != 10 or len(delta) != 10 or actual != expected:
         raise ValueError("Unexpected verification metadata changes")
 
     build_path = Path("core/data/build.gradle.kts")
@@ -58,7 +58,7 @@ def main():
     if target.exists():
         raise ValueError("Test fixture target already exists")
     shutil.copyfile("tools/sqlcipher-candidate/fixtures/EncryptedJournalCandidateTest.kt", target)
-    print("Staged exactly eight separately verified artifacts and a test-only dependency in disposable checkout.")
+    print("Staged exactly ten separately verified artifacts and a test-only dependency in disposable checkout.")
 
 if __name__ == "__main__":
     main()
