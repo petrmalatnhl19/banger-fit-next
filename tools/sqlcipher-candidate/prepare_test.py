@@ -54,7 +54,11 @@ def main():
     assert build.count(anchor) == 1 and "sqlcipher-android" not in build
     build_path.write_text(build.replace(anchor, anchor +
         '\n    androidTestImplementation("net.zetetic:sqlcipher-android:4.22.0")'), encoding="utf-8")
-    for name in ("EncryptedJournalCandidateTest.kt", "KeystoreEnvelopeCandidateTest.kt"):
+    for name in (
+        "EncryptedJournalCandidateTest.kt",
+        "KeystoreEnvelopeCandidateTest.kt",
+        "KeyLifecycleDecisionCandidateTest.kt",
+    ):
         source = Path("tools/sqlcipher-candidate/fixtures") / name
         target = Path("core/data/src/androidTest/java/cz/banger/fit/data") / name
         if target.exists():
@@ -62,7 +66,7 @@ def main():
         if any(len(line) > 120 for line in source.read_text(encoding="utf-8").splitlines()):
             raise ValueError(f"Fixture exceeds line length limit: {name}")
         shutil.copyfile(source, target)
-    print("Staged ten verified artifacts, one test-only dependency and two synthetic fixtures.")
+    print("Staged ten verified artifacts, one test-only dependency and three synthetic fixtures.")
 
 if __name__ == "__main__":
     main()
