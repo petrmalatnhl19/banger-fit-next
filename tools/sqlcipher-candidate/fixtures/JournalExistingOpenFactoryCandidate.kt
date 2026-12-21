@@ -24,6 +24,12 @@ internal class JournalExistingOpenFactoryCandidate(
         return ExistingHelper(configuration.callback)
     }
 
+    // Throw the original SQLite exception so the vendor's cleanup still runs.
+    private fun preservingHandler() = DatabaseErrorHandler { _, failure ->
+        corruptionObserved = true
+        throw failure
+    }
+
     private inner class ExistingHelper(
         private val callback: SupportSQLiteOpenHelper.Callback,
     ) : SupportSQLiteOpenHelper {
@@ -44,17 +50,12 @@ internal class JournalExistingOpenFactoryCandidate(
             if (JournalFileStateCandidate.inspect(file.toPath()) != DatabaseState.MAIN_PRESENT) {
                 throw JournalRecoveryRequiredException()
             }
-            // Throw the original SQLite exception so the vendor's cleanup still runs.
-            val handler = DatabaseErrorHandler { _, failure ->
-                corruptionObserved = true
-                throw failure
-            }
             val opened = SQLiteDatabase.openDatabase(
                 file.absolutePath,
                 secret,
                 null,
                 SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
-                handler,
+                preservingHandler(),
                 null,
             )
             var accepted = false
