@@ -1,17 +1,26 @@
-"""Require positive execution evidence from the two encrypted Room tests."""
+"""Require execution evidence for both encrypted Room and Android Keystore tests."""
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 root = Path("core/data/build/outputs/androidTest-results/connected")
-expected = {"encryptedRoundTripAndWrongKeyPreserveRecords", "nativeIdentityAndPageIntegrity"}
-passed = set()
+expected = {
+    "EncryptedJournalCandidateTest": {
+        "encryptedRoundTripAndWrongKeyPreserveRecords", "nativeIdentityAndPageIntegrity",
+    },
+    "KeystoreEnvelopeCandidateTest": {
+        "randomNonceRoundTripAndAuthenticatedContext", "wrongAndMissingKeyDoNotRegenerate",
+    },
+}
+passed = {name: set() for name in expected}
 for report in root.rglob("TEST-*.xml"):
     for case in ET.parse(report).getroot().iter("testcase"):
-        if not case.get("classname", "").endswith(".EncryptedJournalCandidateTest"):
+        cls = case.get("classname", "").rsplit(".", 1)[-1]
+        if cls not in expected:
             continue
         if any(case.find(tag) is not None for tag in ("failure", "error", "skipped")):
-            raise SystemExit("Encrypted Room Android test failed or skipped")
-        passed.add(case.get("name", "").split("[")[0])
-if not expected <= passed:
-    raise SystemExit(f"Missing encrypted Room tests: {expected - passed}")
-print(f"Encrypted Room Android tests executed successfully: {len(expected)}")
+            raise SystemExit(f"Synthetic Android security test failed or skipped: {cls}")
+        passed[cls].add(case.get("name", "").split("[")[0])
+for cls, names in expected.items():
+    if not names <= passed[cls]:
+        raise SystemExit(f"Missing {cls} tests: {names - passed[cls]}")
+    print(f"{cls} Android tests executed successfully: {len(names)}")
