@@ -72,3 +72,25 @@ Commit 2468790f163654d9511bf621a5c76558c413dd2e adds NDK APP_CFLAGS=-ffile-prefi
 - 11 comparison/source verification tests and 22 mocked runtime checks passed locally (33 total, with signed fixtures configured).
 
 Scope: same host/toolchain, distinct clean build folders; this is not cross-host reproducibility or deterministic APK signing. Run 103 tested an earlier exact build; new remapped binary has not yet been executed on Android. Next re-run existing budget-gated x86_64 16 KiB runtime study on the new exact commit; separately assess ARM64 and supported NDK; Room integration and production HOLD remain. No release app or user data touched.
+
+
+## Run 104 — 2026-12-21, remapped native build runtime PASS
+
+Run 50876750873 / job 157037530995, checkout e150d5688f7a129289d0f24f4d79bbfb90969aa3. All steps succeeded. Actual logs verify signed OpenSSL source archive, all 30 reviewed defines, final linker/ELF audit, signed diagnostic APK packaging, isolated 16384-byte x86_64 emulator with compatibility disabled, successful real instrumentation and diagnostic package cleanup. Observed result:
+```
+cipher_version=4.22.0 community
+page_size=16384
+provider=openssl
+provider_version=OpenSSL 3.5.10 1 Dec 2026
+result=PASS
+INSTRUMENTATION_CODE: -1
+```
+Run-specific SHA256:
+- libcrypto.a 0fb5c67c32e6a03a60cce8084620301c5634aa4bb10108ebaf70da87cb27856a
+- sqlite3.c 0f8237c71c862d8d57fbc93cfda5e275d19b5f40730b01290737cd86a133d319
+- sqlite3.h 7112a45d5602ab2c4e2905b4ca64999fbc27a878a86b46d19251d078ad36eee6
+- libsqlcipher.so c6426b511ac7b6c64d6e6f3c053b6fbdb935a3579d356f8c752b5c1bfe1c1e97
+- map 557665265dca3ec4231aa688358efa82d5e54ab4d245951aba34e155c37a81b2
+- APK 8fda64669095d49dd74fc2abe40610f6655af77f209095ba813d247eeda5783f
+
+OpenSSL and generated SQLite input bytes match both fresh local builds, but CI SO differs from local b916cfbc...; no byte-level comparison with CI artifact available. Same-host repeatability remains established; cross-host reproducibility remains open. This exact CI SO passed the probe, not the local SO by inference. Advance to isolated ARM64 and supported NDK assessment; no Room/production approval. All data synthetic.
