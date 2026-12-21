@@ -14,6 +14,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -87,5 +88,57 @@ class JournalIntegratedBackendCandidateTest {
         assertFalse(File(directory, "journal.envelope").exists())
         assertFalse(File(directory, "journal.db").exists())
         assertArrayEquals(byteArrayOf(1), File(directory, "initialization.marker").readBytes())
+    }
+
+    private fun expectRecovery(block: () -> Unit) {
+        try {
+            block()
+            fail("Damaged storage unexpectedly opened")
+        } catch (_: JournalRecoveryRequiredException) {
+            // Expected: read-only preflight blocked the writable open.
+        }
+    }
+
+    @Test
+    fun damagedHeaderAndPageAreRejectedWithoutChangingEvidence() = withFixture { directory, alias, keys ->
+        val coordinator = JournalKeyLifecycleCandidate(backend(directory, alias))
+        assertEquals(KeyActivation.INITIALIZED, coordinator.activate(true))
+        val main = File(directory, "journal.db")
+        val encoded = main.readBytes()
+        assertTrue(encoded.size > 4096)
+        for (suffix in listOf("-wal", "-shm", "-journal")) {
+            assertFalse(File(directory, "journal.db$suffix").exists())
+        }
+        val headerDamage = encoded.copyOf().also { it.fill(0, 0, 128) }
+        val pageDamage = encoded.copyOf().also {
+            val offset = it.size / 2 + 128
+            it[offset] = (it[offset].toInt() xor 1).toByte()
+        }
+        val envelope = File(directory, "journal.envelope")
+        val before = envelope.readBytes()
+        for (damaged in listOf(headerDamage, pageDamage)) {
+            main.writeBytes(damaged)
+            val restarted = JournalKeyLifecycleCandidate(backend(directory, alias))
+            expectRecovery { restarted.activate(true) }
+            assertArrayEquals(damaged, main.readBytes())
+            assertArrayEquals(before, envelope.readBytes())
+            assertArrayEquals(byteArrayOf(2), File(directory, "initialization.marker").readBytes())
+            assertTrue(keys.containsAlias(alias))
+        }
+    }
+
+    @Test
+    fun unexpectedWalIsPreservedBeforeAnyDatabaseOpen() = withFixture { directory, alias, _ ->
+        val coordinator = JournalKeyLifecycleCandidate(backend(directory, alias))
+        assertEquals(KeyActivation.INITIALIZED, coordinator.activate(true))
+        val main = File(directory, "journal.db")
+        val snapshot = main.readBytes()
+        val wal = File(directory, "journal.db-wal")
+        assertFalse(wal.exists())
+        val evidence = byteArrayOf(7, 1, 4)
+        wal.writeBytes(evidence)
+        expectRecovery { JournalKeyLifecycleCandidate(backend(directory, alias)).activate(true) }
+        assertArrayEquals(snapshot, main.readBytes())
+        assertArrayEquals(evidence, wal.readBytes())
     }
 }
