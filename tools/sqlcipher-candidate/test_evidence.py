@@ -21,6 +21,10 @@ expected = {
     },
     "JournalExclusiveLockCandidateTest": {
         "competingWriterIsRejectedAndLaterObtainsLock", "callbackFailureReleasesLockWithoutRemovingFile",
+        "nestedWriterRejectedBeforeOpeningAnotherDescriptor",
+    },
+    "JournalFileStateCandidateTest": {
+        "absentAndOrphanAndMainArtifactsAreDistinct", "missingParentOrWrongObjectTypesAreUnknownNotFresh",
     },
 }
 passed = {name: set() for name in expected}
