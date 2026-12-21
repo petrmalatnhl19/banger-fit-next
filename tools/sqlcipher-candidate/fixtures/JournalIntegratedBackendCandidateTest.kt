@@ -9,7 +9,9 @@ import java.nio.file.Files
 import java.security.KeyStore
 import java.time.LocalDate
 import java.util.UUID
+import javax.crypto.SecretKey
 import kotlinx.coroutines.runBlocking
+import net.zetetic.database.sqlcipher.SQLiteDatabase
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -140,5 +142,56 @@ class JournalIntegratedBackendCandidateTest {
         expectRecovery { JournalKeyLifecycleCandidate(backend(directory, alias)).activate(true) }
         assertArrayEquals(snapshot, main.readBytes())
         assertArrayEquals(evidence, wal.readBytes())
+    }
+
+    @Test
+    fun missingAfterSuccessfulPreflightDoesNotRecreate() = withFixture { directory, alias, _ ->
+        val original = JournalKeyLifecycleCandidate(backend(directory, alias))
+        assertEquals(KeyActivation.INITIALIZED, original.activate(true))
+        val main = File(directory, "journal.db")
+        val held = File(directory, "preserved.db")
+        val encoded = main.readBytes()
+        val envelope = File(directory, "journal.envelope")
+        val wrapped = envelope.readBytes()
+        val marker = File(directory, "initialization.marker")
+        val ready = marker.readBytes()
+        var preflightPassed = false
+        val probe = JournalIntegratedBackendCandidate(context, directory, alias) {
+            preflightPassed = true
+            Files.move(main.toPath(), held.toPath())
+        }
+        expectRecovery { probe.withVerifiedDatabase { it.openHelper.writableDatabase } }
+        assertTrue(preflightPassed)
+        assertFalse(main.exists())
+        assertArrayEquals(encoded, held.readBytes())
+        assertArrayEquals(wrapped, envelope.readBytes())
+        assertArrayEquals(ready, marker.readBytes())
+    }
+
+    @Test
+    fun existingVersionZeroIsNeverTreatedAsFreshDatabase() = withFixture { directory, alias, keys ->
+        val original = JournalKeyLifecycleCandidate(backend(directory, alias))
+        assertEquals(KeyActivation.INITIALIZED, original.activate(true))
+        val main = File(directory, "journal.db")
+        val envelope = File(directory, "journal.envelope")
+        val secret = JournalEnvelopeStoreCandidate(envelope, alias).load(keys.getKey(alias, null) as SecretKey)
+        try {
+            SQLiteDatabase.openDatabase(
+                main.absolutePath,
+                secret,
+                null,
+                SQLiteDatabase.OPEN_READWRITE,
+                null,
+                null,
+            ).use { it.version = 0 }
+        } finally {
+            secret.fill(0)
+        }
+        val damaged = main.readBytes()
+        val wrapped = envelope.readBytes()
+        expectRecovery { backend(directory, alias).withVerifiedDatabase { it.openHelper.writableDatabase } }
+        assertArrayEquals(damaged, main.readBytes())
+        assertArrayEquals(wrapped, envelope.readBytes())
+        assertArrayEquals(byteArrayOf(2), File(directory, "initialization.marker").readBytes())
     }
 }
