@@ -19,6 +19,9 @@ expected = {
         "explicitFirstInitializationThenExistingOpenDoesNotCreateAgain",
         "readyMarkerCommittedBeforeInterruptedAcknowledgmentAllowsExistingOnly",
     },
+    "JournalExclusiveLockCandidateTest": {
+        "competingWriterIsRejectedAndLaterObtainsLock", "callbackFailureReleasesLockWithoutRemovingFile",
+    },
 }
 passed = {name: set() for name in expected}
 for report in root.rglob("TEST-*.xml"):
