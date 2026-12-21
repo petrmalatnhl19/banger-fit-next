@@ -15,7 +15,7 @@ def verify(apk, native, evidence):
         names = archive.namelist()
         if len(names) != len(set(names)) or archive.testzip() is not None:
             raise ValueError("Invalid or duplicate APK members")
-        providers = [n for n in names if re.search(r"(^|/)libsqlcipher[^/]*\\.so$", n, re.I)]
+        providers = [n for n in names if re.search(r"(^|/)libsqlcipher[^/]*\.so$", n, re.I)]
         if providers != [MEMBER]:
             raise ValueError("Unexpected SQLCipher native inventory")
         actual = hashlib.sha256(archive.read(MEMBER)).hexdigest()
