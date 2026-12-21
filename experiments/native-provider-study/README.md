@@ -23,3 +23,7 @@ The guard validates exact file identity, extracts the 30 default defines, reject
 The exact OpenSSL 3.5.10 source archive and detached signature have been independently verified (see [source verification](source-verification.md)); the offline authentication guard passed 7 local tests. A verified official NDK installation and the first isolated Android x86_64 static libcrypto build and link smoke check now passed, see [actual build evidence](x86_64-build-evidence.md). This is not a SQLCipher candidate or Android runtime approval. The previous Android test baseline remains unchanged.
 
 The pinned upstream SQLCipher core and Android JNI sources were subsequently compiled and statically linked with the verified OpenSSL archive. See [SQLCipher x86_64 build/link evidence](sqlcipher-x86_64-link-evidence.md). Actual link map and flags confirm the alternate provider. Next: prepare isolated Java/Android AAR and real synthetic runtime tests. The unsupported exploratory NDK, prior OpenSSL build warnings, reproducibility, all ABIs, Android runtime tests and independent review remain open; production HOLD unchanged.
+
+## Diagnostic Android packaging
+
+The exact x86_64 native library was packaged with the unchanged Java wrapper from the verified original vendor AAR, and an isolated synthetic instrumentation APK was compiled, signed and statically checked. See [APK build evidence and runtime probe](android-smoke/build-evidence.md). Runtime is not yet executed (no KVM established locally). No binaries were committed and all release gates remain open.
