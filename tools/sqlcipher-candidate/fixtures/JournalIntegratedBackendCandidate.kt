@@ -84,7 +84,7 @@ internal class JournalIntegratedBackendCandidate(
     override fun initializeAndVerifyDatabase() {
         check(marker.inspect() == InitializationState.PENDING)
         check(JournalFileStateCandidate.inspect(databaseFile.toPath()) == DatabaseState.ABSENT)
-        withDatabase { verifySchema(it) }
+        withDatabase(verifyExisting = false) { verifySchema(it) }
         check(JournalFileStateCandidate.inspect(databaseFile.toPath()) == DatabaseState.MAIN_PRESENT)
     }
 
@@ -92,7 +92,7 @@ internal class JournalIntegratedBackendCandidate(
 
     override fun verifyExistingDatabase() {
         check(classifyKeySnapshot(snapshot()) == KeyDecision.ATTEMPT_EXISTING_OPEN)
-        withDatabase { verifySchema(it) }
+        withDatabase(verifyExisting = true) { verifySchema(it) }
     }
 
     private fun verifySchema(database: JournalDatabase) {
@@ -105,12 +105,20 @@ internal class JournalIntegratedBackendCandidate(
     // Only the synthetic tests use this access method, under the same exclusive lock.
     fun <T> withVerifiedDatabase(block: (JournalDatabase) -> T): T = exclusive {
         check(classifyKeySnapshot(snapshot()) == KeyDecision.ATTEMPT_EXISTING_OPEN)
-        withDatabase(block)
+        withDatabase(verifyExisting = true, block = block)
     }
 
-    private fun <T> withDatabase(block: (JournalDatabase) -> T): T {
+    private fun <T> withDatabase(verifyExisting: Boolean, block: (JournalDatabase) -> T): T {
         val secret = envelope.load(checkNotNull(existingKey()))
         try {
+            if (verifyExisting) {
+                val probeSecret = secret.copyOf()
+                try {
+                    JournalReadOnlyPreflightCandidate.verify(databaseFile, probeSecret)
+                } finally {
+                    probeSecret.fill(0)
+                }
+            }
             System.loadLibrary("sqlcipher")
             val database = Room.databaseBuilder(context, JournalDatabase::class.java, databaseFile.absolutePath)
                 .openHelperFactory(SupportOpenHelperFactory(secret))
