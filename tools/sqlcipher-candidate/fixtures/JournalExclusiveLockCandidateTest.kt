@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.io.IOException
+import java.util.UUID
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -66,6 +67,28 @@ class JournalExclusiveLockCandidateTest {
         } finally {
             assertTrue(path.delete())
             assertFalse(path.exists())
+        }
+    }
+
+    @Test
+    fun nestedWriterRejectedBeforeOpeningAnotherDescriptor() {
+        val path = File.createTempFile("synthetic-journal-", ".lock", context.noBackupFilesDir)
+        val unused = File(context.noBackupFilesDir, "synthetic-lock-${UUID.randomUUID()}")
+        val holder = JournalExclusiveLockCandidate(path)
+        val nested = JournalExclusiveLockCandidate(unused)
+        try {
+            holder.exclusive {
+                try {
+                    nested.exclusive { fail("Nested initialization permitted") }
+                    fail("Nested initialization was not rejected")
+                } catch (_: JournalBusyException) {
+                    assertFalse(unused.exists())
+                }
+            }
+            nested.exclusive { assertTrue(unused.isFile) }
+        } finally {
+            assertTrue(path.delete())
+            if (unused.exists()) assertTrue(unused.delete())
         }
     }
 }
