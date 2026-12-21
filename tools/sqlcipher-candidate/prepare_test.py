@@ -91,6 +91,19 @@ def main():
         raise ValueError("Peer fixture exceeds line length limit")
     peer.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, peer)
+    # Same candidate marker and file-state code, isolated package to avoid duplicate test classes.
+    peer_package = peer.parent / "peer"
+    peer_package.mkdir(exist_ok=False)
+    for name in (
+        "JournalKeyLifecycleCandidate.kt",
+        "JournalFileStateCandidate.kt",
+        "JournalInitializationMarkerCandidate.kt",
+    ):
+        original = (Path("tools/sqlcipher-candidate/fixtures") / name).read_text(encoding="utf-8")
+        relocated = original.replace("cz.banger.fit.data", "cz.banger.fit.data.peer")
+        if any(len(line) > 120 for line in relocated.splitlines()):
+            raise ValueError(f"Relocated peer fixture exceeds line length limit: {name}")
+        (peer_package / name).write_text(relocated, encoding="utf-8")
     manifest.write_text(
         '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
         '  <application>\n'
