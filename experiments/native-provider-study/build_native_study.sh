@@ -74,7 +74,7 @@ python3 "$here/verify_provider_flags.py" "$vendor/sqlcipher/Android.mk" > "$work
 python3 "$here/verify_provider_flags.py" "$vendor/sqlcipher/Android.mk" --candidate-file "$work/provider-flags.txt"
 export SQLCIPHER_CFLAGS="$(cat "$work/provider-flags.txt")"
 mkdir "$work/out"
-"$ANDROID_NDK_ROOT/ndk-build" -j"$jobs" NDK_PROJECT_PATH="$work/out" APP_BUILD_SCRIPT="$vendor/Android.mk" NDK_APPLICATION_MK="$vendor/Application.mk" APP_ABI=x86_64 APP_PLATFORM=android-23 APP_OPTIM=release NDK_DEBUG=0 "APP_LDFLAGS=-Wl,--exclude-libs,ALL -Wl,-Map,$work/sqlcipher-link.map" V=1 > "$work/sqlcipher.log" 2>&1 || { tail -60 "$work/sqlcipher.log"; exit 1; }
+"$ANDROID_NDK_ROOT/ndk-build" -j"$jobs" NDK_PROJECT_PATH="$work/out" APP_BUILD_SCRIPT="$vendor/Android.mk" NDK_APPLICATION_MK="$vendor/Application.mk" APP_ABI=x86_64 APP_PLATFORM=android-23 APP_OPTIM=release NDK_DEBUG=0 "APP_CFLAGS=-ffile-prefix-map=$work=/banger-native-study" "APP_LDFLAGS=-Wl,--exclude-libs,ALL -Wl,-Map,$work/sqlcipher-link.map" V=1 > "$work/sqlcipher.log" 2>&1 || { tail -60 "$work/sqlcipher.log"; exit 1; }
 so="$work/out/libs/x86_64/libsqlcipher.so"
 "$bin/llvm-readelf" -h -lW -d "$so" > "$work/elf.txt"
 "$bin/llvm-strings" "$so" > "$work/strings.txt"
