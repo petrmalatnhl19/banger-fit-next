@@ -14,6 +14,11 @@ expected = {
     "KeyLifecycleDecisionCandidateTest": {
         "onlyTwoCompleteStatesAreEligibleAcrossAllCombinations", "completeStatesDoNotConfuseCreationAndOpen",
     },
+    "KeyLifecycleCoordinatorCandidateTest": {
+        "interruptedInitializationNeverRegeneratesOrOpensPartialState",
+        "explicitFirstInitializationThenExistingOpenDoesNotCreateAgain",
+        "readyMarkerCommittedBeforeInterruptedAcknowledgmentAllowsExistingOnly",
+    },
 }
 passed = {name: set() for name in expected}
 for report in root.rglob("TEST-*.xml"):
