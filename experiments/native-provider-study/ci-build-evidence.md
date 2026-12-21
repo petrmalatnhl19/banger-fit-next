@@ -162,3 +162,17 @@ Commits 425201b7bd644ff19f5a22863b7a78a47497a38b, f681e8c0ccdccfa70fa47819cb83f2
 - 51 existing mock/source/native guard tests passed; not actual manual-device execution. Refuse manual x86 package before output creation. Controlled removal of duplicate generated r30 ARM64 toolchain extraction after verified original archive and five recorded artifact digests, retaining x86 toolchain and outputs/logs; recovered to 2.5 GiB available.
 
 Next: if authorized by device owner, run manual diagnostic and capture only its displayed result, then independently revalidate the strict x86 instrumentation on new shared probe. If device reports 4096, only ARM64 4 KiB runtime is observed; 16 KiB and compatibility status remain separate gates. Do not require disabling security protections or changing phone page mode. Room integration, cross-host repeatability and production HOLD remain.
+
+
+## Physical ARM64 device — 2026-12-21 (user-reported screenshot PASS, 4 KiB)
+
+User confirmed installation of the delivered BANGER-FIT-ARM64-DIAGNOSTIC.apk and provided a screenshot of the manual diagnostic screen displaying:
+```
+Výsledek: PASS
+abi: arm64-v8a
+page_size: 4096
+cipher_version: 4.22.0 community
+provider: openssl
+provider_version: OpenSSL 3.5.10 1 Dec 2026
+```
+Screen explicitly states that system compatibility mode was not verified. This is user-observed runtime evidence on a physical ARM64 device, not independent CI attestation; the screenshot does not independently establish installed APK digest, device model, OS version or compatibility properties. The delivered APK used the reviewed r30 ARM64 artifact and synthetic-only shared probe. PASS indicates the displayed diagnostic completed the encrypted header, correct-key reopen, wrong-key rejection, byte preservation, second correct-key recovery and cleanup checks. ARM64 4 KiB observed PASS; ARM64 16 KiB runtime remains OPEN. Earlier run 105 covers x86_64 16 KiB only, on pre-refactor probe; repeat strict CI for shared refactor before integration. No production approval, no private device details or screenshot copied to GitHub. No change to device settings required.
