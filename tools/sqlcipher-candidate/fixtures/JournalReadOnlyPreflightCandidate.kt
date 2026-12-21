@@ -46,16 +46,19 @@ internal object JournalReadOnlyPreflightCandidate {
     }
 
     private fun verifyIntegrity(database: SQLiteDatabase) {
-        database.query("PRAGMA cipher_integrity_check").use { cursor ->
-            if (cursor.moveToFirst()) throw JournalRecoveryRequiredException()
-        }
-        database.query("PRAGMA integrity_check").use { cursor ->
-            if (!cursor.moveToFirst() || cursor.getString(0) != "ok" || cursor.moveToNext()) {
-                throw JournalRecoveryRequiredException()
-            }
-        }
-        database.query("SELECT COUNT(*) FROM activity_journal").use { cursor ->
-            if (!cursor.moveToFirst()) throw JournalRecoveryRequiredException()
+        if (!cipherIntegrityValid(database) || !sqliteIntegrityValid(database) || !schemaReadable(database)) {
+            throw JournalRecoveryRequiredException()
         }
     }
+
+    private fun cipherIntegrityValid(database: SQLiteDatabase): Boolean =
+        database.query("PRAGMA cipher_integrity_check").use { cursor -> !cursor.moveToFirst() }
+
+    private fun sqliteIntegrityValid(database: SQLiteDatabase): Boolean =
+        database.query("PRAGMA integrity_check").use { cursor ->
+            cursor.moveToFirst() && cursor.getString(0) == "ok" && !cursor.moveToNext()
+        }
+
+    private fun schemaReadable(database: SQLiteDatabase): Boolean =
+        database.query("SELECT COUNT(*) FROM activity_journal").use { cursor -> cursor.moveToFirst() }
 }
