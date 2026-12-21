@@ -1,0 +1,4 @@
+# Run 91 — cross-process lock
+2026-12-21. Tested commit c9847f9eee3972fd00bfb8861ae3a3f5e1e66a40, job 156650526692. https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50764126230
+PASS: 90 static tests, strict preflight 18 configurations, build and 31 named API35 Android tests (121 total). A non-exported disposable debug service with a distinct PID held the file lock; the local candidate rejected acquisition, observed Binder death after abrupt peer termination and reacquired the same path. Artifact 17422037246, workflow ZIP SHA256 c56738f127482e8c3ecdb6297f4af64a9232fb44dfc176af73e641c4450d8a6f.
+Follow-up adds actual marker source in a relocated debug-only package and tests process death after durable pending marker before key creation. Not tested yet. No production service or dependency introduced, no certification of all crash points or physical power loss. Native HOLD remains unchanged.
