@@ -25,7 +25,8 @@ internal class JournalEnvelopeStoreCandidate(private val path: File, alias: Stri
         const val NONCE_SIZE = 12
         const val SECRET_SIZE = 32
         const val TAG_BITS = 128
-        const val ENCODED_SIZE = 1 + NONCE_SIZE + SECRET_SIZE + TAG_BITS / 8
+        const val TAG_BYTES = TAG_BITS / 8
+        const val ENCODED_SIZE = 1 + NONCE_SIZE + SECRET_SIZE + TAG_BYTES
     }
 
     private fun fileState(): Kind {
@@ -82,7 +83,7 @@ internal class JournalEnvelopeStoreCandidate(private val path: File, alias: Stri
         cipher.init(Cipher.ENCRYPT_MODE, key)
         cipher.updateAAD(aad)
         val ciphertext = cipher.doFinal(secret)
-        check(cipher.iv.size == NONCE_SIZE && ciphertext.size == SECRET_SIZE + TAG_BITS / 8)
+        check(cipher.iv.size == NONCE_SIZE && ciphertext.size == SECRET_SIZE + TAG_BYTES)
         writeAtomically(byteArrayOf(VERSION) + cipher.iv + ciphertext)
         val restored = load(key)
         try {
