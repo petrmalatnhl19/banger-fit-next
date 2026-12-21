@@ -35,11 +35,11 @@ class JournalLockProbeService : Service() {
         require(name.startsWith("synthetic-peer-") && name.endsWith(".lock") && File(name).name == name)
         val file = RandomAccessFile(File(noBackupFilesDir, name), "rw")
         try {
+            check(descriptor == null)
             held = checkNotNull(file.channel.tryLock())
             descriptor = file
-        } catch (failure: Exception) {
-            file.close()
-            throw failure
+        } finally {
+            if (descriptor !== file) file.close()
         }
         return endpoint.binder
     }
