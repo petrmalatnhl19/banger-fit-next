@@ -1,0 +1,11 @@
+group	module	version	artifact	candidate_sha256
+androidx.sqlite	sqlite	2.7.0	sqlite-2.7.0.module	16c59dab81642065102400887e7f80c311176afcb4f60eb82e5af6f29b3fdc56
+androidx.sqlite	sqlite-android	2.7.0	sqlite-android-2.7.0.module	15f4ecc975059e6e9d568badfcfa1873c49b512460dbde7f526717f9e9518306
+androidx.sqlite	sqlite-android	2.7.0	sqlite.aar	61694731fb7108d40e2b9ffbb72af21f8b3de33b4af304130cc62f42fa5e001d
+androidx.sqlite	sqlite-framework	2.7.0	sqlite-framework-2.7.0.module	73edbb6a649f0a41d0a5a8f8746382336407a416f7434ab14369f3406054ebe1
+androidx.sqlite	sqlite-framework-android	2.7.0	sqlite-framework-android-2.7.0.module	b4a0ae27632800ad84c4e3a61935e073ee788e2ee05d35023fec3888f61fb433
+androidx.sqlite	sqlite-framework-android	2.7.0	sqlite-framework.aar	1e74396eea06ce66f234da8ae3702ac813d5524464250857c1435927c1a63dc6
+androidx.sqlite	sqlite-jvm	2.7.0	sqlite-jvm-2.7.0.jar	7a6d8db5ae363d96a4f65c9b6f6b3361b178c41e15a4f06bb2cd59403807474f
+androidx.sqlite	sqlite-jvm	2.7.0	sqlite-jvm-2.7.0.module	be428d0b8c5ca1cb15883c15f680d9c9357a0e4031a3e1f3598ba160dac79b49
+net.zetetic	sqlcipher-android	4.22.0	sqlcipher-android-4.22.0.aar	a3e7a7b853436fb00114b27e3e61724b1fe8dc67a03cdc24f62047d235839615
+net.zetetic	sqlcipher-android	4.22.0	sqlcipher-android-4.22.0.module	7634ae62e88890e7d1050c32f8b696e13138981414900c32141efe471d13d8d7
