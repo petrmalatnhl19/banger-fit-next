@@ -19,6 +19,9 @@ expected = {
         "explicitFirstInitializationThenExistingOpenDoesNotCreateAgain",
         "readyMarkerCommittedBeforeInterruptedAcknowledgmentAllowsExistingOnly",
     },
+    "JournalCrossProcessCandidateTest": {
+        "remoteProcessExcludesLocalWriterAndDeathReleasesLock",
+    },
     "JournalExclusiveLockCandidateTest": {
         "competingWriterIsRejectedAndLaterObtainsLock", "callbackFailureReleasesLockWithoutRemovingFile",
         "nestedWriterRejectedBeforeOpeningAnotherDescriptor",
