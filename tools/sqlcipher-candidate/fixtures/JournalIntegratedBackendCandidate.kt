@@ -1,13 +1,9 @@
 package cz.banger.fit.data
 
 import android.content.Context
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
 import androidx.room.Room
 import java.io.File
 import java.security.KeyStore
-import java.security.SecureRandom
-import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
@@ -58,27 +54,7 @@ internal class JournalIntegratedBackendCandidate(
 
     override fun createAndVerifyWrappedKey() {
         check(marker.inspect() == InitializationState.PENDING)
-        check(!keyStore.containsAlias(alias) && envelope.inspect(null) == EnvelopeState.ABSENT)
-        val key = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
-            init(
-                KeyGenParameterSpec.Builder(
-                    alias,
-                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-                ).setKeySize(256)
-                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                    .setRandomizedEncryptionRequired(true)
-                    .build(),
-            )
-            generateKey()
-        }
-        check(key.encoded == null)
-        val secret = ByteArray(32).also { SecureRandom().nextBytes(it) }
-        try {
-            envelope.writeFresh(key, secret)
-        } finally {
-            secret.fill(0)
-        }
+        JournalWrappedKeyCandidate(alias, envelope, keyStore).create()
     }
 
     override fun initializeAndVerifyDatabase() {
