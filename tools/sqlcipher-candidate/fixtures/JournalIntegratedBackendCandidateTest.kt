@@ -1,5 +1,6 @@
 package cz.banger.fit.data
 
+import android.database.sqlite.SQLiteDatabaseCorruptException
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import cz.banger.fit.domain.ActivityJournalEntry
@@ -193,5 +194,53 @@ class JournalIntegratedBackendCandidateTest {
         assertArrayEquals(damaged, main.readBytes())
         assertArrayEquals(wrapped, envelope.readBytes())
         assertArrayEquals(byteArrayOf(2), File(directory, "initialization.marker").readBytes())
+    }
+
+    // Deliberately malformed schema in a disposable, encrypted synthetic fixture only.
+    private fun corruptSchema(main: File, envelope: File, alias: String, keys: KeyStore) {
+        val secret = JournalEnvelopeStoreCandidate(envelope, alias).load(keys.getKey(alias, null) as SecretKey)
+        try {
+            SQLiteDatabase.openDatabase(
+                main.absolutePath,
+                secret,
+                null,
+                SQLiteDatabase.OPEN_READWRITE,
+                null,
+                null,
+            ).use { database ->
+                database.execSQL("PRAGMA writable_schema=ON")
+                database.execSQL("UPDATE sqlite_master SET sql='CREATE TABLE activity_journal(' " +
+                    "WHERE name='activity_journal'")
+            }
+        } finally {
+            secret.fill(0)
+        }
+    }
+
+    @Test
+    fun nativeWritableCorruptionHandlerPreservesMalformedSchema() = withFixture { directory, alias, keys ->
+        val original = JournalKeyLifecycleCandidate(backend(directory, alias))
+        assertEquals(KeyActivation.INITIALIZED, original.activate(true))
+        val main = File(directory, "journal.db")
+        val envelope = File(directory, "journal.envelope")
+        val wrapped = envelope.readBytes()
+        val marker = File(directory, "initialization.marker")
+        val ready = marker.readBytes()
+        var damaged: ByteArray? = null
+        val probe = JournalIntegratedBackendCandidate(context, directory, alias) {
+            corruptSchema(main, envelope, alias, keys)
+            damaged = main.readBytes()
+        }
+        try {
+            probe.withVerifiedDatabase { it.openHelper.writableDatabase }
+            fail("Malformed schema unexpectedly opened")
+        } catch (failure: JournalRecoveryRequiredException) {
+            // The adapter only attaches a native SQLite failure when its corruption callback ran.
+            assertTrue(failure.cause is SQLiteDatabaseCorruptException)
+        }
+        assertArrayEquals(checkNotNull(damaged), main.readBytes())
+        assertArrayEquals(wrapped, envelope.readBytes())
+        assertArrayEquals(ready, marker.readBytes())
+        assertTrue(keys.containsAlias(alias))
     }
 }
