@@ -951,3 +951,85 @@ jobs:
           path: evidence/
           retention-days: 7
           if-no-files-found: error
+
+  openssl_provider_runtime_study:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'sqlcipher-16kb' && github.ref == 'refs/heads/engineering/07d-openssl-feasibility' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      BANGER_BUILD_JOBS: '4'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Preflight isolated runner and guard tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chown "$USER" /dev/kvm
+          p=experiments/native-provider-study
+          python3 -m unittest discover -s "$p/android-smoke" -p 'test_*.py' -v
+          bash -n "$p/build_native_study.sh"
+          bash -n "$p/android-smoke/build_probe_apk.sh"
+          df -h "$RUNNER_TEMP"
+      - name: Build exact reviewed native sources
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          bash experiments/native-provider-study/build_native_study.sh "$RUNNER_TEMP/provider-native" "$RUNNER_TEMP/provider-inputs"
+      - name: Build isolated signed diagnostic APK
+        shell: bash
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          bash experiments/native-provider-study/android-smoke/build_probe_apk.sh "$RUNNER_TEMP/provider-native" "$RUNNER_TEMP/provider-apk" "$RUNNER_TEMP/provider-inputs"
+      - name: Prepare official 16 KiB emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_bin="$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [[ ! -x "$sdk_bin/sdkmanager" || ! -x "$sdk_bin/avdmanager" ]]; then
+            sdkmanager_path=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+            test -n "$sdkmanager_path"
+            sdk_bin=$(dirname "$sdkmanager_path")
+          fi
+          image="system-images;android-35;google_apis_ps16k;x86_64"
+          "$sdk_bin/sdkmanager" --install "emulator"
+          "$sdk_bin/sdkmanager" --install --channel=3 "$image"
+          props="$ANDROID_HOME/system-images/android-35/google_apis_ps16k/x86_64/source.properties"
+          grep -E '^Pkg.Revision[[:space:]]*=[[:space:]]*5$' "$props"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/provider-android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf '%s\n' "ANDROID_USER_HOME=$ANDROID_USER_HOME" "ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME" "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          "$sdk_bin/avdmanager" create avd --name provider-api35 --package "$image" --path "$ANDROID_AVD_HOME/provider-api35.avd" <<< no
+          test -s "$ANDROID_AVD_HOME/provider-api35.ini"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Run exact synthetic provider probe on real 16 KiB image
+        shell: bash
+        run: |
+          set -euo pipefail
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd provider-api35 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/provider-emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          deadline=$((SECONDS + 300))
+          while :; do
+            kill -0 "$emulator_pid" || { tail -100 "$RUNNER_TEMP/provider-emulator.log"; exit 1; }
+            boot=$(timeout 10 adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+            [[ "$boot" == 1 ]] && break
+            (( SECONDS < deadline )) || { echo "Emulator boot timeout"; exit 124; }
+            sleep 5
+          done
+          adb -s emulator-5554 root
+          timeout 30 adb -s emulator-5554 wait-for-device
+          test "$(adb -s emulator-5554 shell getconf PAGE_SIZE | tr -d '\r')" = 16384
+          adb -s emulator-5554 shell setprop bionic.linker.16kb.app_compat.enabled false
+          adb -s emulator-5554 shell setprop pm.16kb.app_compat.disabled true
+          expected=$(awk '{print $1}' "$RUNNER_TEMP/provider-apk/apk-sha256.txt")
+          python3 experiments/native-provider-study/android-smoke/run_probe.py --serial emulator-5554 --apk "$RUNNER_TEMP/provider-apk/provider-study-x86_64.apk" --expected-sha256 "$expected" --output "$RUNNER_TEMP/provider-runtime.txt"
+          cat "$RUNNER_TEMP/provider-runtime.txt"
