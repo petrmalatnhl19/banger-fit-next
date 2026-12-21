@@ -176,3 +176,16 @@ provider: openssl
 provider_version: OpenSSL 3.5.10 1 Dec 2026
 ```
 Screen explicitly states that system compatibility mode was not verified. This is user-observed runtime evidence on a physical ARM64 device, not independent CI attestation; the screenshot does not independently establish installed APK digest, device model, OS version or compatibility properties. The delivered APK used the reviewed r30 ARM64 artifact and synthetic-only shared probe. PASS indicates the displayed diagnostic completed the encrypted header, correct-key reopen, wrong-key rejection, byte preservation, second correct-key recovery and cleanup checks. ARM64 4 KiB observed PASS; ARM64 16 KiB runtime remains OPEN. Earlier run 105 covers x86_64 16 KiB only, on pre-refactor probe; repeat strict CI for shared refactor before integration. No production approval, no private device details or screenshot copied to GitHub. No change to device settings required.
+
+
+## Run 106 — shared-probe regression PASS (2026-12-21)
+
+Run [50893761366](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50893761366), job 157096389195, exact checkout 7298e06a61cf62e70024dc60d7f25c2756691b2c. All executed steps passed. Log confirms 31 Android-smoke guard tests and 9 native-input tests; actual isolated x86_64 emulator reported 16384-byte pages with compatibility mode disabled. Instrumentation reported SQLCipher 4.22.0 community, provider openssl, OpenSSL 3.5.10 1 Dec 2026, result PASS and INSTRUMENTATION_CODE -1; diagnostic package removed. Native libcrypto, SQLite C/H, SO and link-map SHA-256 values match run 105 exactly (same CI host layout, not proof of cross-host reproducibility). New APK SHA256 24915d6e443a71568034f1aafe1b011f7eb57e68bc4bdf8d9b7a79772a7b0181. Physical ARM64 16 KiB remains unverified.
+
+## Isolated Room bridge AAR staging — local PASS
+
+Commits 7d2c7e0a9f270c91fe24802c9bb129803ca47b75 and d042efbe28bfe7d52ed03e0ac054f56b86bb122a add test-only stage_provider.py and its tests; exact remote contents read back successfully. Original vendor AAR exact pinned SHA256 checked; existing native link/ELF and build-digest guards reused. Preserve every non-JNI member byte-for-byte; remove all original native members; insert only explicitly selected, verified native outputs; reject duplicate members and existing destination. No vendor coordinate replacement, no generated binary committed.
+- Seven new unit tests all passed (including deterministic packaging, wrong vendor, duplicate entry, alteration, unexpected ABI and existing directory).
+- Actual local r30 x86-only AAR SHA256 da6f9e8d034de87131928d12c4d23534b5aebff02bc91b2ad160dccdd5618e78, embedded native a86ce2e1826c4a9f066043039ac5833de3a3a115523458334b8a41336849ec75.
+- Actual local r30 dual-ABI AAR SHA256 2cb70a128cbe40be8caadbaef5085a53adb53ad5b7882025b74252f5f4dc0296, x86 as above, arm64-v8a dbe6749ef24f80cb5b9cabfa7b086b79f6d501b4a4b56169236f6fd8e29bd521.
+- Actual wrong-ABI invocation rejected before output creation. Local AARs are packaging evidence only, not Android Room runtime results. Next: review vendor POM/module variant dependency graph and design explicit disposable test-only selection with strict verification, then actual integration tests. Production HOLD and all remaining release gates unchanged.
