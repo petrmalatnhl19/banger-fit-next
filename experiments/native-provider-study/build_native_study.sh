@@ -3,12 +3,26 @@
 set -euo pipefail
 umask 077
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-[[ $# == 2 || $# == 3 ]] || { echo "Usage: $0 NEW_BUILD_DIR INPUT_CACHE [x86_64|arm64-v8a]" >&2; exit 2; }
+[[ $# -ge 2 && $# -le 4 ]] || { echo "Usage: $0 NEW_BUILD_DIR INPUT_CACHE [x86_64|arm64-v8a] [r25c|r30]" >&2; exit 2; }
 abi=${3:-x86_64}
 case "$abi" in
   x86_64) openssl_target=android-x86_64 ;;
   arm64-v8a) openssl_target=android-arm64 ;;
   *) echo "Unsupported diagnostic ABI: $abi" >&2; exit 2 ;;
+esac
+ndk=${4:-r25c}
+case "$ndk" in
+  r25c)
+    ndk_revision=25.2.9519653
+    ndk_sha256=769ee342ea75f80619d985c2da990c48b3d8eaf45f48783a2d48870d04b46108
+    ndk_sha1=53af80a1cce9144025b81c78c8cd556bff42bd0e
+    ;;
+  r30)
+    ndk_revision=30.0.16248370
+    ndk_sha256=753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2
+    ndk_sha1=5107f898313790e449e87eee2183d9a20602dee9
+    ;;
+  *) echo "Unsupported diagnostic NDK: $ndk" >&2; exit 2 ;;
 esac
 mkdir -p -- "$2"
 cache=$(cd -- "$2" && pwd)
@@ -35,13 +49,24 @@ fetch "$base/openssl-3.5.10.tar.gz" openssl-3.5.10.tar.gz 809c73022dfbda5dc7c6c6
 fetch "$base/openssl-3.5.10.tar.gz.asc" openssl-3.5.10.tar.gz.asc 4e5d2a47208b18db1859b1c612bdb09b57a53c2941b643ace215081a0582798d
 fetch https://openssl-library.org/source/pubkeys.asc pubkeys.asc 56e106cd1c44bdb117aec24795f6dfbecaa9bfa0a2901b85331f0059aad16d53
 python3 "$here/verify_openssl_source.py" "$cache/openssl-3.5.10.tar.gz" "$cache/openssl-3.5.10.tar.gz.asc" "$cache/pubkeys.asc"
-fetch https://dl.google.com/android/repository/android-ndk-r25c-linux.zip android-ndk-r25c-linux.zip 769ee342ea75f80619d985c2da990c48b3d8eaf45f48783a2d48870d04b46108
-printf '53af80a1cce9144025b81c78c8cd556bff42bd0e  %s\n' "$cache/android-ndk-r25c-linux.zip" | sha1sum -c -
-unzip -q "$cache/android-ndk-r25c-linux.zip" -d "$work"
-export ANDROID_NDK_ROOT="$work/android-ndk-r25c"
+ndk_archive="android-ndk-$ndk-linux.zip"
+fetch "https://dl.google.com/android/repository/$ndk_archive" "$ndk_archive" "$ndk_sha256"
+printf '%s  %s\n' "$ndk_sha1" "$cache/$ndk_archive" | sha1sum -c -
+unzip -q "$cache/$ndk_archive" -d "$work"
+export ANDROID_NDK_ROOT="$work/android-ndk-$ndk"
 bin="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
 export PATH="$bin:$PATH"
-grep -Fx 'Pkg.Revision = 25.2.9519653' "$ANDROID_NDK_ROOT/source.properties"
+grep -Fx "Pkg.Revision = $ndk_revision" "$ANDROID_NDK_ROOT/source.properties"
+python3 - "$ANDROID_NDK_ROOT/meta/platforms.json" <<'PLATFORM_CHECK'
+import json
+from pathlib import Path
+import sys
+platforms = json.loads(Path(sys.argv[1]).read_text())
+if not platforms["min"] <= 23 <= platforms["max"]:
+    raise SystemExit("BLOCKED: NDK lacks required Android API 23")
+print("PASS: reviewed NDK supports Android API 23")
+PLATFORM_CHECK
+"$bin/clang" --version
 tar -xzf "$cache/openssl-3.5.10.tar.gz" -C "$work"
 ssl="$work/openssl-3.5.10"
 (
