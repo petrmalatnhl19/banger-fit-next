@@ -27,3 +27,7 @@ Primary sources reviewed 2026-12-21:
 - Retain exact applicable license and notices from upstream, including AndroidX, with a reproducible provenance record. Display them in a user-accessible offline licensing screen before release. Do not copy generic notices for components not included.
 - OSV Maven scan does not cover all bundled native C components; separately assess known advisories for actual embedded versions.
 - No production APK, real personal data, release approval or paid product purchase. Candidate remains isolated pending checks and synthetic Android tests.
+
+## Run 73 — publisher and OSV gate passed
+Replacement run https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50700585945 on 69295a67fa351550215107501695036a25e4038d completed successfully. Artifact 17396003162 archive SHA-256 verified: b1ca1cd9f0db1d3da490ceebaf11aafde6159f95bcbd9d5c9e3c21d6b1f764e6. Report confirms 8/8 independent official URL byte matches; OSV returned no known findings for the 5 exact Maven coordinates. This is not a native component vulnerability assessment.
+Allow these eight hashes only in a disposable CI checkout for strict synthetic instrumentation (room-integration mode on candidate branch). The app and checked-in baseline metadata remain unchanged. Actual Android classpath must pass strict preflight; unknown artifacts must stop execution. The native identity, non-destructive wrong-key behavior, APK compatibility and bundled notices remain pending. Run 72 was still queued and is not evidence.
