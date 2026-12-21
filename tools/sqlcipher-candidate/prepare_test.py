@@ -71,6 +71,7 @@ def main():
         "JournalWrappedKeyCandidate.kt",
         "JournalEnvelopeStoreCandidateTest.kt",
         "JournalReadOnlyPreflightCandidate.kt",
+        "JournalExistingOpenFactoryCandidate.kt",
         "JournalIntegratedBackendCandidate.kt",
         "JournalIntegratedBackendCandidateTest.kt",
     ):
