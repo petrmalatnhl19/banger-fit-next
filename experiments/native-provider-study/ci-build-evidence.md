@@ -94,3 +94,17 @@ Run-specific SHA256:
 - APK 8fda64669095d49dd74fc2abe40610f6655af77f209095ba813d247eeda5783f
 
 OpenSSL and generated SQLite input bytes match both fresh local builds, but CI SO differs from local b916cfbc...; no byte-level comparison with CI artifact available. Same-host repeatability remains established; cross-host reproducibility remains open. This exact CI SO passed the probe, not the local SO by inference. Advance to isolated ARM64 and supported NDK assessment; no Room/production approval. All data synthetic.
+
+
+## ARM64 native feasibility baseline — 2026-12-21 (local cross-build PASS)
+
+The reviewed build script now accepts an explicit arm64-v8a or x86_64 ABI, default unchanged. The verifier checks the exact ELF Machine field for the selected ABI; no provider, flag, linker, or alignment checks relaxed. Unsupported ABI blocked before creating a work folder. Commits e815bf602bef3351ca049cffcb2f15a24363432f, a19af6a324e4b205f9e7d3fe307ebfc2cea4224b, 0b6760f93efca562658eaf8366859d022d78ab13; all three remote contents read back identical. 9 new synthetic ABI guard tests, 11 source/comparator tests, 22 mocked runtime tests passed (42 total). Existing actual x86 evidence passes default and rejects ARM64; new actual ARM64 evidence passes arm64-v8a and rejects x86_64.
+
+Fresh local arm64-baseline build completed with exit 0 using the same signed OpenSSL release, freshly verified exact SQLCipher Git commits and pinned NDK r25c archive, API 23, same 30 defines and existing 16 KiB linker flags. OpenSSL target android-arm64, ndk-build APP_ABI=arm64-v8a. Actual ELF64 AArch64, three LOAD segments each aligned 0x4000 with congruent offsets, only libdl/liblog/libc/libm dynamic dependencies. Exact linked OpenSSL symbols and no old-provider evidence; actual generated C/H byte-identical to local x86 baseline. Build produced 6678496-byte SO.
+- libcrypto.a SHA256 9bd190a30665c55a236480b183f1bf58211c3748e39b1436eeb42f86ec918aa3
+- sqlite3.c 0f8237c71c862d8d57fbc93cfda5e275d19b5f40730b01290737cd86a133d319
+- sqlite3.h 7112a45d5602ab2c4e2905b4ca64999fbc27a878a86b46d19251d078ad36eee6
+- libsqlcipher.so 5a238a0f8ca8013c6ebe02435de4574f867ebf1e91bad56ae43def553a362edd
+- link map 75dd9922dbc2e9e37e545f279433ad3e0356460cf2b1f066e9a4ae7553a23038
+
+No ARM64 execution or APK packaging claimed. Existing comparator and diagnostic APK/runtime runner are still x86-only. No production changes. Supported toolchain assessment: official Android NDK download page and NDK wiki list r30 LTS (30.0.16248370, supported until r32), Linux archive 738633529 bytes, official SHA1 5107f898313790e449e87eee2183d9a20602dee9; see https://developer.android.com/ndk/downloads and https://github.com/android/ndk/wiki. Official 16 KiB guide https://developer.android.com/guide/practices/page-sizes states r28+ aligns by default. Choose r30 as next isolated candidate, not a production upgrade yet. Pin independently verified archive SHA256 plus official checksum, confirm API 23 support from extracted metadata, build both ABIs and recheck all guards, then evaluate packaging and actual 4/16 KiB ARM64 device runtime and Room integration. Space constraint: approximately 2.2–2.4 GiB free after baseline build; plan controlled cleanup only of generated duplicate toolchain extractions or a separate zero-cost environment before r30 extraction. Production HOLD remains; cross-host SO reproducibility remains unresolved.
