@@ -60,6 +60,8 @@ def main():
         "KeyLifecycleDecisionCandidateTest.kt",
         "JournalKeyLifecycleCandidate.kt",
         "KeyLifecycleCoordinatorCandidateTest.kt",
+        "JournalExclusiveLockCandidate.kt",
+        "JournalExclusiveLockCandidateTest.kt",
     ):
         source = Path("tools/sqlcipher-candidate/fixtures") / name
         target = Path("core/data/src/androidTest/java/cz/banger/fit/data") / name
@@ -68,7 +70,7 @@ def main():
         if any(len(line) > 120 for line in source.read_text(encoding="utf-8").splitlines()):
             raise ValueError(f"Fixture exceeds line length limit: {name}")
         shutil.copyfile(source, target)
-    print("Staged ten verified artifacts, one test-only dependency and four synthetic tests and candidate lifecycle source.")
+    print("Staged ten verified artifacts, one test-only dependency and five synthetic test fixtures and candidate lifecycle/lock source.")
 
 if __name__ == "__main__":
     main()
