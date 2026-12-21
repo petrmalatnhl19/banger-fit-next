@@ -26,6 +26,11 @@ expected = {
     "JournalFileStateCandidateTest": {
         "absentAndOrphanAndMainArtifactsAreDistinct", "missingParentOrWrongObjectTypesAreUnknownNotFresh",
     },
+    "JournalIntegratedBackendCandidateTest": {
+        "explicitInitializationAndRestartPreserveSyntheticRecord",
+        "missingSyntheticKeystoreAliasBlocksRecreationAndPreservesFiles",
+        "interruptedPendingMarkerBlocksAutomaticRetry",
+    },
     "JournalEnvelopeStoreCandidateTest": {
         "freshEnvelopeAuthenticatesAndCannotBeReplaced", "corruptAndPartialEnvelopeEvidenceIsPreserved",
     },
