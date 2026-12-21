@@ -36,15 +36,36 @@ class KeyLifecycleDecisionCandidateTest {
     fun completeStatesDoNotConfuseCreationAndOpen() {
         assertEquals(
             KeyDecision.ELIGIBLE_FRESH,
-            classifyKeySnapshot(KeySnapshot(DatabaseState.ABSENT, EnvelopeState.ABSENT, AliasState.ABSENT, InitializationState.ABSENT)),
+            classifyKeySnapshot(
+                KeySnapshot(
+                    DatabaseState.ABSENT,
+                    EnvelopeState.ABSENT,
+                    AliasState.ABSENT,
+                    InitializationState.ABSENT,
+                ),
+            ),
         )
         assertEquals(
             KeyDecision.ATTEMPT_EXISTING_OPEN,
-            classifyKeySnapshot(KeySnapshot(DatabaseState.MAIN_PRESENT, EnvelopeState.AUTHENTICATED, AliasState.USABLE, InitializationState.READY)),
+            classifyKeySnapshot(
+                KeySnapshot(
+                    DatabaseState.MAIN_PRESENT,
+                    EnvelopeState.AUTHENTICATED,
+                    AliasState.USABLE,
+                    InitializationState.READY,
+                ),
+            ),
         )
         assertEquals(
             KeyDecision.HOLD,
-            classifyKeySnapshot(KeySnapshot(DatabaseState.ORPHAN_ARTIFACTS, EnvelopeState.AUTHENTICATED, AliasState.USABLE, InitializationState.READY)),
+            classifyKeySnapshot(
+                KeySnapshot(
+                    DatabaseState.ORPHAN_ARTIFACTS,
+                    EnvelopeState.AUTHENTICATED,
+                    AliasState.USABLE,
+                    InitializationState.READY,
+                ),
+            ),
         )
     }
 }
