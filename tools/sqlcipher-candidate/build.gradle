@@ -1,0 +1,46 @@
+// Download-only comparison. Never load SQLCipher, apply Android plugins or compile app code.
+import org.gradle.api.attributes.Usage
+import org.gradle.api.attributes.Category
+
+plugins { id 'java-base' }
+
+def probe = { String name ->
+    configurations.create(name) {
+        canBeResolved = true
+        canBeConsumed = false
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+        }
+    }
+}
+def baseline = probe('roomRuntime')
+def candidate = probe('sqlcipherRuntime')
+dependencies {
+    [baseline, candidate].each { configuration ->
+        add(configuration.name, 'androidx.room:room-runtime-android:2.8.5')
+        add(configuration.name, 'org.jetbrains.kotlin:kotlin-stdlib:2.5.0')
+        add(configuration.name, 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1')
+    }
+    add(candidate.name, 'net.zetetic:sqlcipher-android:4.22.0')
+}
+tasks.register('resolveSqlcipherCandidate') {
+    doLast {
+        [baseline, candidate].each { configuration ->
+            println("=== ${configuration.name} ===")
+            configuration.incoming.resolutionResult.allComponents.each { component ->
+                println(component.id.displayName + " | " + component.selectionReason)
+            }
+            configuration.incoming.resolutionResult.allDependencies.each { dep ->
+                if (dep instanceof org.gradle.api.artifacts.result.ResolvedDependencyResult) {
+                    println("${dep.from.id.displayName} -> ${dep.requested.displayName} -> ${dep.selected.id.displayName}")
+                } else {
+                    throw new GradleException("Unresolved dependency: ${dep.requested.displayName}")
+                }
+            }
+            configuration.files.each { file ->
+                println("Downloaded: ${file.name}")
+            }
+        }
+    }
+}
