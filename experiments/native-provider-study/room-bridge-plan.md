@@ -1,0 +1,19 @@
+# 07D4 — isolated provider replacement bridge (2026-12-21)
+
+Status: preparatory plan only, production HOLD unchanged. No source wiring or dependency changes in this checkpoint.
+
+## Revalidated baseline
+
+- Room run [63](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50688570197), job 156410269009: strict graph, artifact preflight, compile, generated schema and actual instrumentation steps succeeded (5 synthetic persistence tests documented in 07D_ROOM_INTEGRATION.md). Earlier failed KSP resolution (run 50679810423) was addressed; current verification metadata in both Room and provider branches contains all five reviewed SHA-256 pins from publisher probe 50684688877. Do not rerun or relax this resolved gate.
+- Foundation run [68](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50694672253) succeeded, including full app regression, strict resolution and final cache audit. App remains disconnected from the isolated database.
+- Encrypted-journal run 99 baseline is 90 static + 38 Android tests, not a result for the alternate provider. Existing candidate harness is tools/sqlcipher-candidate/prepare_test.py and fixtures, including integrated backend, read-only preflight, native existing-file adapter, key envelope, initialization state, cross-process locking and failure handling.
+- Provider study run 105 passed x86_64 on real 16 KiB emulator; physical arm64 4 KiB user-reported PASS recorded in ci-build-evidence.md. Shared-probe regression [106](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50893761366) is still running at this checkpoint; preflight passed. No final result yet.
+
+## Next bounded experiment, after successful regression
+
+1. Reuse the existing synthetic encrypted-journal candidate harness, not a second Room implementation. Inspect the verified vendor AAR member inventory and dependency graph. Stage the reviewed Java wrapper plus newly source-built ABI-specific libraries in a disposable build-only location, not as a replacement under the vendor's Maven coordinate. Pin source/toolchain identity and exact generated artifact hashes, verify unchanged non-native members and exact expected native members. Preserve transitive dependency declarations and strict verification; reject ambiguous or missing inputs. No binaries or keys committed.
+2. Introduce a separate explicit opt-in test-only selection for the staged provider. Default vendor candidate and production builds must not change. Check actual resolved classpath and packaged APK for a single expected provider library and no competing default AAR. Validate before executing native code. If strict provenance, duplicate-class exclusion or dependency verification cannot be established, stop rather than bypass.
+3. Re-run existing synthetic baseline against the staged provider on x86_64 16 KiB with strict compatibility-disabled runtime preflight, exact APK/ELF alignment, provider identity and positive evidence for every test. Include data preservation, wrong-key/non-creating reopen, crash boundaries and ordinary SQL error behavior. Do not treat compilation or standalone probe success as integration success. Retain generated schema and test XML; run full static baseline and compare test count and test names with run 99. Only dispatch if included compute and zero paid budget are verified.
+4. ARM64 16 KiB runtime, cross-host native binary reproducibility, independent native provenance/advisory review, license/NOTICE audit and recovery integration remain release blockers. Study work can evaluate x86_64 integration without closing any of those gates. No shipping dependency, real data migration, backup change, merge or release until explicit release acceptance.
+
+This plan records the next experiment; it does not assert it was implemented or tested.
