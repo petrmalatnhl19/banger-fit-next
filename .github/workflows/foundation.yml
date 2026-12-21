@@ -17,6 +17,7 @@ on:
           - room-integration
           - ksp-publisher-probe
           - sqlcipher-publisher-probe
+          - sqlcipher-native-audit
         default: foundation
 permissions:
   contents: read
@@ -849,3 +850,66 @@ jobs:
             build/reports/dependency-verification/
           if-no-files-found: warn
           retention-days: 7
+
+  sqlcipher_native_audit:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'sqlcipher-native-audit' && github.ref == 'refs/heads/engineering/07d-sqlcipher-candidate' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Inspect pinned official AAR without executing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          aar="$RUNNER_TEMP/sqlcipher-android-4.22.0.aar"
+          curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 268435456 \
+            https://repo.maven.apache.org/maven2/net/zetetic/sqlcipher-android/4.22.0/sqlcipher-android-4.22.0.aar -o "$aar"
+          printf '%s  %s\n' a3e7a7b853436fb00114b27e3e61724b1fe8dc67a03cdc24f62047d235839615 "$aar" | sha256sum --check
+          sha256sum "$aar" | tee evidence/aar-sha256.txt
+          unzip -Z1 "$aar" | tee evidence/archive-inventory.txt
+          grep -Ei 'license|notice|copyright' evidence/archive-inventory.txt > evidence/license-paths.txt || true
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            file="$RUNNER_TEMP/$abi.so"
+            unzip -p "$aar" "jni/$abi/libsqlcipher.so" > "$file"
+            test -s "$file"
+            sha256sum "$file" | tee -a evidence/elf-sha256.txt
+            readelf -W -h -l -S -d "$file" > "evidence/elf-$abi.txt"
+            readelf -W --dyn-syms "$file" > "evidence/dynamic-symbols-$abi.txt"
+            readelf -W --syms "$file" > "evidence/all-symbols-$abi.txt"
+            printf '\nABI %s\n' "$abi" | tee -a evidence/symbol-observations.txt
+            grep -E 'ecc_sign_hash|der_decode_utf8_string|rsa_verify_hash|der_decode_sequence' \
+              "evidence/all-symbols-$abi.txt" | tee -a evidence/symbol-observations.txt || true
+            grep -E '\.symtab|\.dynsym' "evidence/elf-$abi.txt" | tee -a evidence/symbol-observations.txt || true
+          done
+          echo 'Missing symbol matches are not proof of absent code or vulnerability non-applicability.' | tee -a evidence/symbol-observations.txt
+
+      - name: Resolve exact vendor source gitlinks without executing sources
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/sqlcipher-source"
+          git init -q "$src"
+          git -C "$src" remote add origin https://github.com/sqlcipher/sqlcipher-android.git
+          timeout 90 git -C "$src" fetch --no-tags --depth=1 --filter=blob:none origin refs/tags/v4.22.0
+          actual=$(git -C "$src" rev-parse 'FETCH_HEAD^{commit}')
+          test "$actual" = 3645fc3dd799365fffa611a16132887f479a0631
+          printf 'android_tag_commit\t%s\n' "$actual" | tee evidence/source-gitlinks.tsv
+          for path in sqlcipher/src/main/jni/libtomcrypt/src sqlcipher/src/main/jni/sqlcipher/src; do
+            row=$(git -C "$src" ls-tree "$actual" -- "$path")
+            test "$(printf '%s\n' "$row" | cut -d' ' -f1)" = 160000
+            printf '%s\n' "$row" | tee -a evidence/source-gitlinks.tsv
+          done
+          git -C "$src" ls-tree -r --name-only "$actual" | grep -Ei 'license|notice|copyright' \
+            > evidence/source-license-paths.txt || true
+          echo 'Tag and gitlinks identify source revisions, not a reproducible binary build attestation.'
+
+      - name: Retain native audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sqlcipher-native-audit-evidence
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: error
