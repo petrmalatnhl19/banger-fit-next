@@ -1,0 +1,64 @@
+"""Stage verified candidate in the disposable CI checkout; never commit production changes."""
+import csv
+import hashlib
+import shutil
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "room-candidate"))
+from review_delta import compare
+
+NS = "https://schema.gradle.org/dependency-verification"
+Q = "{" + NS + "}"
+BASE_HASH = "f387e19f84c17b15514e402b6448428dc7ea026799028279dc8d4d10539897bb"
+
+def main():
+    metadata = Path("gradle/verification-metadata.xml")
+    if hashlib.sha256(metadata.read_bytes()).hexdigest() != BASE_HASH:
+        raise ValueError("Unexpected baseline verification metadata")
+    ledger = Path("docs/audits/07d/run71-unreviewed.tsv")
+    with ledger.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    backup = Path(sys.argv[1]) / "baseline-verification.xml"
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(metadata, backup)
+    ET.register_namespace("", NS)
+    ET.register_namespace("xsi", "http://www.w3.org/2001/XMLSchema-instance")
+    tree = ET.parse(metadata)
+    components = tree.getroot().find(Q + "components")
+    assert components is not None
+    for row in rows:
+        attrs = {k: row[k] for k in ("group", "version")}
+        attrs["name"] = row["module"]
+        matches = [e for e in components.findall(Q + "component")
+                   if all(e.get(k) == v for k, v in attrs.items())]
+        if len(matches) > 1:
+            raise ValueError("Duplicate baseline component")
+        component = matches[0] if matches else ET.SubElement(components, Q + "component", attrs)
+        if any(e.get("name") == row["artifact"] for e in component.findall(Q + "artifact")):
+            raise ValueError("Candidate artifact already approved")
+        artifact = ET.SubElement(component, Q + "artifact", {"name": row["artifact"]})
+        ET.SubElement(artifact, Q + "sha256", {"value": row["candidate_sha256"],
+                      "origin": "Run 73 publisher match; CI synthetic test only"})
+    tree.write(metadata, encoding="utf-8", xml_declaration=True)
+    delta = compare(backup, metadata)
+    expected = {(r["group"], r["module"], r["version"], r["artifact"], r["candidate_sha256"]) for r in rows}
+    actual = {(r["group"], r["module"], r["version"], r["artifact"], r["sha256"][0]) for r in delta}
+    if len(rows) != 8 or len(delta) != 8 or actual != expected:
+        raise ValueError("Unexpected verification metadata changes")
+
+    build_path = Path("core/data/build.gradle.kts")
+    build = build_path.read_text()
+    anchor = "    androidTestImplementation(libs.coroutines.android)"
+    assert build.count(anchor) == 1 and "sqlcipher-android" not in build
+    build_path.write_text(build.replace(anchor, anchor +
+        '\n    androidTestImplementation("net.zetetic:sqlcipher-android:4.22.0")'), encoding="utf-8")
+    target = Path("core/data/src/androidTest/java/cz/banger/fit/data/EncryptedJournalCandidateTest.kt")
+    if target.exists():
+        raise ValueError("Test fixture target already exists")
+    shutil.copyfile("tools/sqlcipher-candidate/fixtures/EncryptedJournalCandidateTest.kt", target)
+    print("Staged exactly eight separately verified artifacts and a test-only dependency in disposable checkout.")
+
+if __name__ == "__main__":
+    main()
