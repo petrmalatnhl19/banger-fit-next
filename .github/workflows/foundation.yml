@@ -721,6 +721,14 @@ jobs:
             done
           done
           git diff --exit-code
+      - name: Recheck all eight candidate files from publisher and query OSV
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/reports/sqlcipher-candidate
+          python3 tools/sqlcipher-candidate/verify_publisher.py docs/audits/07d/run71-unreviewed.tsv \
+            "$out/unreviewed-delta.json" "$out/publisher-osv-report.json"
       - name: Retain unreviewed candidate graph and checksums
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
