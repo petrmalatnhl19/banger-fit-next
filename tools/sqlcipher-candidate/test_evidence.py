@@ -26,6 +26,9 @@ expected = {
     "JournalFileStateCandidateTest": {
         "absentAndOrphanAndMainArtifactsAreDistinct", "missingParentOrWrongObjectTypesAreUnknownNotFresh",
     },
+    "JournalEnvelopeStoreCandidateTest": {
+        "freshEnvelopeAuthenticatesAndCannotBeReplaced", "corruptAndPartialEnvelopeEvidenceIsPreserved",
+    },
     "JournalInitializationMarkerCandidateTest": {
         "markerTransitionsAreDurableAcrossNewInstancesAndCannotRegress",
         "malformedAndRecoveryArtifactsArePreservedWithoutAutomaticRepair",
