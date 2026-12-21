@@ -9,7 +9,8 @@ Inspect under a single exclusive writer lock before opening Room. Treat an unrea
 | Database artifacts | Envelope | Keystore alias | Initialization record | Decision |
 |---|---|---|---|---|
 | absent | absent | absent | absent | Eligible for explicit first-time initialization only |
-| present | valid and authenticated | usable | ready | Attempt authenticated database open; reject any failure |
+| main file present | valid and authenticated | usable | ready | Attempt authenticated database open; reject any failure |
+| orphan sidecars only | any | any | any | Stop; never allow Room to create a replacement main file |
 | absent | valid and authenticated | usable | ready | Stop; possible database loss |
 | any | any | any | pending | Stop; interrupted initialization requires explicit recovery review |
 | present | missing, corrupt or unauthenticated | any | any | Stop, preserve all artifacts |
