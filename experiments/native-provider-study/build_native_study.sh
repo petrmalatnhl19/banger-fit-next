@@ -11,6 +11,8 @@ work=$(cd -- "$1" && pwd)
 jobs="${BANGER_BUILD_JOBS:-4}"
 [[ "$jobs" =~ ^[1-8]$ ]] || { echo "Invalid job count" >&2; exit 2; }
 export LC_ALL=C TZ=UTC
+# Timestamp of VERSION.dat in the signed, hash-pinned OpenSSL 3.5.10 release archive.
+export SOURCE_DATE_EPOCH=1796135111
 # This is a fixed, reviewed input cache, not a mutable binary dependency store.
 fetch() {
   local url="$1" name="$2" hash="$3" temp
