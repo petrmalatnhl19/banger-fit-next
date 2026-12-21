@@ -62,6 +62,7 @@ def main():
         "KeyLifecycleCoordinatorCandidateTest.kt",
         "JournalExclusiveLockCandidate.kt",
         "JournalExclusiveLockCandidateTest.kt",
+        "JournalCrossProcessCandidateTest.kt",
         "JournalFileStateCandidate.kt",
         "JournalFileStateCandidateTest.kt",
         "JournalInitializationMarkerCandidate.kt",
@@ -79,7 +80,27 @@ def main():
         if any(len(line) > 120 for line in source.read_text(encoding="utf-8").splitlines()):
             raise ValueError(f"Fixture exceeds line length limit: {name}")
         shutil.copyfile(source, target)
-    print("Staged ten verified artifacts, one test-only dependency and nine synthetic test fixtures and integrated candidate sources.")
+    # A non-exported disposable debug service is needed to exercise real OS process death.
+    debug = Path("core/data/src/debug")
+    peer = debug / "java/cz/banger/fit/data/JournalLockProbeService.kt"
+    manifest = debug / "AndroidManifest.xml"
+    if peer.exists() or manifest.exists():
+        raise ValueError("Unexpected pre-existing debug process fixture")
+    source = Path("tools/sqlcipher-candidate/fixtures/JournalLockProbeService.kt")
+    if any(len(line) > 120 for line in source.read_text(encoding="utf-8").splitlines()):
+        raise ValueError("Peer fixture exceeds line length limit")
+    peer.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, peer)
+    manifest.write_text(
+        '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '  <application>\n'
+        '    <service android:name="cz.banger.fit.data.JournalLockProbeService"\n'
+        '        android:exported="false" android:process=":journal_probe" />\n'
+        '  </application>\n'
+        '</manifest>\n',
+        encoding="utf-8",
+    )
+    print("Staged ten reviewed artifacts, synthetic tests and a non-exported debug-only peer process.")
 
 if __name__ == "__main__":
     main()
