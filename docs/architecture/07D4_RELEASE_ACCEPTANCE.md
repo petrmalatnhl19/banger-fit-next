@@ -8,7 +8,7 @@ Scope: isolated synthetic journal only. No production integration while a gate r
 | Baseline and dependency integrity | Run 86: 90 static tests, strict preflight for 18 configurations, 23 Android tests | PASS for tested commit |
 | Integrated journal | Run 87: compilation and all 28 Android tests successful; envelope, initialization, reopen, missing alias and pending marker | PASS for tested commit |
 | Preservation on corruption | Run 90: read-only preflight rejected synthetic header and page corruption and unexpected WAL while retaining evidence. Remaining: full writable Room corruption handling and recovery policy | PARTIAL PASS |
-| Crash and concurrency | Separate process lock exclusion and abrupt process termination around pending, envelope and ready transitions; confirm no automatic regeneration | Open |
+| Crash and concurrency | Run 91: independent process lock exclusion and actual abrupt process termination released OS lock. Pending/envelope/ready transition death and restart behavior still require evidence | PARTIAL PASS |
 | Android 16 KiB | Static native ELF alignment, APK packaging, runtime on confirmed 16384-byte Android system image | Open |
 | Native provenance | Run 79: CVE-2026-146431 source patch not present at identified vendor location; require patched reviewed artifact or independently reviewed non-applicability evidence | HOLD |
 | Distribution | Collect exact version/license notices including native dependencies and document inclusion in release | Open |
