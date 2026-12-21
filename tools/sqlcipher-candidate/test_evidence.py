@@ -41,6 +41,7 @@ expected = {
         "missingAfterSuccessfulPreflightDoesNotRecreate",
         "existingVersionZeroIsNeverTreatedAsFreshDatabase",
         "nativeWritableCorruptionHandlerPreservesMalformedSchema",
+        "ordinarySqlErrorDoesNotTriggerRecoveryOrLoseRecords",
     },
     "JournalEnvelopeStoreCandidateTest": {
         "freshEnvelopeAuthenticatesAndCannotBeReplaced", "corruptAndPartialEnvelopeEvidenceIsPreserved",
