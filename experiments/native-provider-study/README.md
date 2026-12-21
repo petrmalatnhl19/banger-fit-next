@@ -18,6 +18,8 @@ The guard validates exact file identity, extracts the 30 default defines, reject
 
 **Actual verification on 2026-12-21:** Python 3.12.16; 12/12 local unit tests passed using the retrieved pinned upstream file; all 30 single-flag deletion cases were rejected in one parameterized test. CLI generation and verification succeeded. Existing Android run 99 baseline remains 128/128 for its original configuration only; these local guard tests are separate, not a new Android run.
 
-## Next gate
+## Native build result
 
-The exact OpenSSL 3.5.10 source archive and detached signature have now been independently verified (see [source verification](source-verification.md)); the offline authentication guard passed 7 local tests. Before compiling: recheck current advisories, run both guards on exact build inputs, and confirm available SDK/NDK and no-cost execution resources. Then reproduce the provider-only flags in the actual native build graph, first for an isolated x86_64 synthetic candidate. This pre-build check does not prove a linked provider, binary compatibility, or Android runtime safety. No build was launched. See [feasibility assessment](../../docs/audits/07d/openssl-source-feasibility.md) and [provider decision](../../docs/architecture/07D4_NATIVE_PROVIDER_DECISION.md).
+The exact OpenSSL 3.5.10 source archive and detached signature have been independently verified (see [source verification](source-verification.md)); the offline authentication guard passed 7 local tests. A verified official NDK installation and the first isolated Android x86_64 static libcrypto build and link smoke check now passed, see [actual build evidence](x86_64-build-evidence.md). This is not a SQLCipher candidate or Android runtime approval. The previous Android test baseline remains unchanged.
+
+Next: prepare pinned upstream SQLCipher core and JNI sources for isolated integration with the static archive. Maintain exact flag parity and validate the actual linked provider. The unsupported exploratory NDK, build warnings, reproducibility, all ABIs, Android runtime tests and independent review remain open; production HOLD unchanged.
