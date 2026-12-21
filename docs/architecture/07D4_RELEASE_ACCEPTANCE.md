@@ -1,0 +1,21 @@
+# 07D4 — release acceptance (2026-12-21)
+
+Scope: isolated synthetic journal only. No production integration while a gate remains open. Do not start a parallel UI phase or add paid services. CI remains budget gated.
+
+## Sequential gates
+| Gate | Evidence / condition | Status |
+|---|---|---|
+| Baseline and dependency integrity | Run 86: 90 static tests, strict preflight for 18 configurations, 23 Android tests | PASS for tested commit |
+| Integrated journal | Run 87: compile and runtime evidence for envelope, initialization, reopen, missing alias and pending marker | Running |
+| Preservation on corruption | Verify non-destructive handling of corrupt DB/header, wrong key and orphan sidecars; require byte preservation in negative tests; inspect actual Room/SQLCipher callback behavior; no destructive migration or reset | Open |
+| Crash and concurrency | Separate process lock exclusion and abrupt process termination around pending, envelope and ready transitions; confirm no automatic regeneration | Open |
+| Android 16 KiB | Static native ELF alignment, APK packaging, runtime on confirmed 16384-byte Android system image | Open |
+| Native provenance | Run 79: CVE-2026-146431 source patch not present at identified vendor location; require patched reviewed artifact or independently reviewed non-applicability evidence | HOLD |
+| Distribution | Collect exact version/license notices including native dependencies and document inclusion in release | Open |
+| Shipping wiring | Only after all above: audited production integration, migration/recovery and end-to-end regression | Not started |
+
+## Android 16 KiB evidence
+Official Android guide: https://developer.android.com/guide/practices/page-sizes . Use real APKs from isolated candidate checkout. Validate all 64-bit ELF LOAD alignment (at least 0x4000, aligned virtual/file offsets) and APK ZIP alignment via SDK zipalign -c -P 16 -v 4. Require the candidate native library to be present in the inspected APK(s), not a vacuous pass on an APK without native libraries. For runtime, use an official compatible 16 KiB system image, verify `adb shell getconf PAGE_SIZE` returns 16384, then execute the same positive instrumented test evidence, with no fallback to a 4 KiB image or compatibility mode declared as 16 KiB support. Retain image identity, page size, alignment reports, APK hashes, and test XML. A successful synthetic test APK is not a production APK packaging approval.
+
+## Vendor recheck
+Official source README still identifies 4.22.0 (https://github.com/sqlcipher/sqlcipher-android/blob/master/README.md); current core changelog lists 4.22.0 (https://github.com/sqlcipher/sqlcipher/blob/master/CHANGELOG.md). Debian confirms the ECDSA timing vulnerability (https://security-tracker.debian.org/tracker/CVE-2026-146431). No verified newer patched official artifact established in this recheck. This is not a claim that the vulnerability is exploitable through the app; the HOLD disposition from run 79 remains unchanged. Recheck official vendor releases and exact provider revision before approving any replacement.
