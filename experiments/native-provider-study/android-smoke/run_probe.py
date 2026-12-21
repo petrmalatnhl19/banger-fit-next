@@ -16,8 +16,12 @@ PACKAGE = "cz.banger.providerstudy"
 def checked_adb(adb: str, serial: str, *args: str, timeout: int = 30) -> str:
     result = subprocess.run(
         [adb, "-s", serial, *args],
-        capture_output=True, text=True, timeout=timeout, check=True,
+        capture_output=True, text=True, timeout=timeout, check=False,
     )
+    if result.returncode:
+        # Only synthetic diagnostic commands; bound output to aid triage.
+        raise ValueError(f"ADB {args[0]} exited {result.returncode}: "
+                         f"stdout={result.stdout[-1000:]!r} stderr={result.stderr[-1000:]!r}")
     return result.stdout.strip()
 
 
@@ -39,12 +43,18 @@ def run(adb: str, serial: str, apk: Path, expected_digest: str, output: Path) ->
         (("shell", "getprop", "pm.16kb.app_compat.disabled"), "true"),
     ]
     for command, expected in checks:
-        if checked_adb(adb, serial, *command) != expected:
-            raise ValueError(f"Emulator preflight failed: {' '.join(command)}")
+        actual = checked_adb(adb, serial, *command)
+        if actual != expected:
+            raise ValueError(f"Emulator preflight failed: {' '.join(command)} => {actual!r}")
+    print("PASS: verified isolated x86_64 emulator, 16384-byte pages, compatibility mode off", flush=True)
     if f"package:{PACKAGE}" in checked_adb(adb, serial, "shell", "pm", "list", "packages", PACKAGE).splitlines():
         raise ValueError("Probe package already exists; refuse to overwrite")
-    if checked_adb(adb, serial, "install", str(apk.resolve()), timeout=90) != "Success":
-        raise ValueError("Diagnostic APK installation not confirmed")
+    install_output = checked_adb(adb, serial, "install", str(apk.resolve()), timeout=90)
+    if install_output.splitlines() not in (["Success"], ["Performing Streamed Install", "Success"]):
+        raise ValueError(f"Diagnostic APK installation not confirmed: {install_output[-1000:]!r}")
+    packages = checked_adb(adb, serial, "shell", "pm", "list", "packages", PACKAGE)
+    if f"package:{PACKAGE}" not in packages.splitlines():
+        raise ValueError("Package manager did not confirm the diagnostic package")
     try:
         transcript = checked_adb(adb, serial, "shell", "am", "instrument", "-w",
                                  f"{PACKAGE}/.ProviderSmoke", timeout=120)
