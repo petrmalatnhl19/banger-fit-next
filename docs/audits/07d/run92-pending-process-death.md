@@ -1,0 +1,4 @@
+# Run 92 — durable pending process death
+2026-12-21. Tested b7d2ee80a2d89a75ae3958d3274e272cde91a469, job 156656740068. https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50765993832
+PASS: 90 static tests, strict preflight 18 configurations, build and 32 named Android API35 tests (122 total). A separate peer persisted the actual candidate PENDING marker; upon abrupt termination the coordinator rejected initialization and retained the marker without creating an alias, envelope or database. Artifact 17422892096, workflow ZIP SHA256 c7593707f9bddd019abc20d6783afa874507b91faa380e0638cb8b6eb3b92574.
+Next: shared wrapped key creation source and real peer termination after envelope creation or READY marker. READY scenario prepares verified database before the peer persists final marker. Not yet executed. Neither a full physical power-loss guarantee nor production approval. Native provider HOLD unchanged.
