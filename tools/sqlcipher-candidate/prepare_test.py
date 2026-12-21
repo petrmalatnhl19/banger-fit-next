@@ -68,6 +68,7 @@ def main():
         "JournalInitializationMarkerCandidateTest.kt",
         "JournalEnvelopeStoreCandidate.kt",
         "JournalEnvelopeStoreCandidateTest.kt",
+        "JournalReadOnlyPreflightCandidate.kt",
         "JournalIntegratedBackendCandidate.kt",
         "JournalIntegratedBackendCandidateTest.kt",
     ):
