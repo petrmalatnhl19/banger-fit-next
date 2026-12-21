@@ -1,11 +1,11 @@
 package cz.banger.fit.data
 
 import android.util.AtomicFile
+import cz.banger.fit.data.JournalFileStateCandidate.Kind
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.LinkOption
-import cz.banger.fit.data.JournalFileStateCandidate.Kind
 
 /**
  * Candidate marker in a verified private directory. Caller must hold journal ownership.
