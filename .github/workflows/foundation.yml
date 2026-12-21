@@ -18,6 +18,7 @@ on:
           - ksp-publisher-probe
           - sqlcipher-publisher-probe
           - sqlcipher-native-audit
+          - sqlcipher-16kb
         default: foundation
 permissions:
   contents: read
@@ -740,7 +741,7 @@ jobs:
           retention-days: 7
 
   sqlcipher_synthetic_integration:
-    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'room-integration' && github.ref == 'refs/heads/engineering/07d-sqlcipher-candidate' }}
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && (inputs.mode == 'room-integration' || inputs.mode == 'sqlcipher-16kb') && github.ref == 'refs/heads/engineering/07d-sqlcipher-candidate' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -776,7 +777,19 @@ jobs:
         run: |
           ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache :core:data:assembleDebug :core:data:assembleDebugAndroidTest :detektFoundation --stacktrace
           test -s core/data/schemas/cz.banger.fit.data.JournalDatabase/1.json
+      - name: Verify actual 16KB candidate APK and ELF alignment
+        if: inputs.mode == 'sqlcipher-16kb'
+        shell: bash
+        run: |
+          set -euo pipefail
+          zipalign="$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          test -x "$zipalign"
+          mapfile -t apks < <(find core/data/build/outputs/apk -type f -name '*.apk' | sort)
+          test "${#apks[@]}" -gt 0
+          python3 tools/sqlcipher-candidate/check_16kb_apks.py "$zipalign" "${apks[@]}" | tee build/reports/dependency-audit/16kb-apk-alignment.txt
       - name: Prepare Android emulator
+        env:
+          PAGE_MODE: ${{ inputs.mode }}
         shell: bash
         run: |
           set -euo pipefail
@@ -790,14 +803,24 @@ jobs:
           fi
           test -x "$sdk_bin/sdkmanager"
           test -x "$sdk_bin/avdmanager"
-          "$sdk_bin/sdkmanager" --install "emulator" "system-images;android-35;google_apis;x86_64"
+          image="system-images;android-35;google_apis;x86_64"
+          if [[ "$PAGE_MODE" == sqlcipher-16kb ]]; then
+            image="system-images;android-35;google_apis_ps16k;x86_64"
+            "$sdk_bin/sdkmanager" --list --channel=3 > build/reports/dependency-audit/16kb-sdk-inventory.txt
+            grep -F "$image" build/reports/dependency-audit/16kb-sdk-inventory.txt
+            "$sdk_bin/sdkmanager" --install "emulator"
+            "$sdk_bin/sdkmanager" --install --channel=3 "$image"
+            printf '%s\n' "$image" > build/reports/dependency-audit/16kb-image.txt
+          else
+            "$sdk_bin/sdkmanager" --install "emulator" "$image"
+          fi
           # Both command-line tools must use the same test-only AVD directory.
           export ANDROID_USER_HOME="$RUNNER_TEMP/banger-room-android"
           export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
           export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           printf '%s\n' "ANDROID_USER_HOME=$ANDROID_USER_HOME" "ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME" "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
-          "$sdk_bin/avdmanager" create avd --force --name room-api35 --package "system-images;android-35;google_apis;x86_64" --path "$ANDROID_AVD_HOME/room-api35.avd" <<< no
+          "$sdk_bin/avdmanager" create avd --force --name room-api35 --package "$image" --path "$ANDROID_AVD_HOME/room-api35.avd" <<< no
           test -s "$ANDROID_AVD_HOME/room-api35.ini"
           test -s "$ANDROID_AVD_HOME/room-api35.avd/config.ini"
           avds=$("$ANDROID_HOME/emulator/emulator" -list-avds)
@@ -806,6 +829,8 @@ jobs:
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Boot emulator and run synthetic Room persistence tests
+        env:
+          PAGE_MODE: ${{ inputs.mode }}
         shell: bash
         run: |
           set -euo pipefail
@@ -831,6 +856,18 @@ jobs:
             fi
             sleep 5
           done
+          if [[ "$PAGE_MODE" == sqlcipher-16kb ]]; then
+            adb root
+            adb wait-for-device
+            pages=$(adb shell getconf PAGE_SIZE | tr -d '\r')
+            test "$pages" = 16384
+            adb shell setprop bionic.linker.16kb.app_compat.enabled false
+            adb shell setprop pm.16kb.app_compat.disabled true
+            linker=$(adb shell getprop bionic.linker.16kb.app_compat.enabled | tr -d '\r')
+            pm=$(adb shell getprop pm.16kb.app_compat.disabled | tr -d '\r')
+            test "$linker" = false && test "$pm" = true
+            printf 'PAGE_SIZE=%s\nlinker_compat=%s\npm_compat_disabled=%s\n' "$pages" "$linker" "$pm" | tee build/reports/dependency-audit/16kb-runtime.txt
+          fi
           adb shell input keyevent 82
           ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache :core:data:connectedDebugAndroidTest --stacktrace
           python3 tools/quality/room_test_evidence.py
