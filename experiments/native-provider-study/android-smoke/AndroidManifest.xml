@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cz.banger.providerstudy" android:versionCode="1" android:versionName="0.1-study">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
+    <application android:label="Banger Provider Study" android:debuggable="true" android:extractNativeLibs="false" android:allowBackup="false" />
+    <instrumentation android:name=".ProviderSmoke" android:targetPackage="cz.banger.providerstudy" android:label="Synthetic provider smoke test" />
+</manifest>
