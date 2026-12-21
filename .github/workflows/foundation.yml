@@ -865,7 +865,8 @@ jobs:
             adb shell setprop pm.16kb.app_compat.disabled true
             linker=$(adb shell getprop bionic.linker.16kb.app_compat.enabled | tr -d '\r')
             pm=$(adb shell getprop pm.16kb.app_compat.disabled | tr -d '\r')
-            test "$linker" = false && test "$pm" = true
+            test "$linker" = false
+            test "$pm" = true
             printf 'PAGE_SIZE=%s\nlinker_compat=%s\npm_compat_disabled=%s\n' "$pages" "$linker" "$pm" | tee build/reports/dependency-audit/16kb-runtime.txt
           fi
           adb shell input keyevent 82
