@@ -53,7 +53,7 @@ class JournalExclusiveLockCandidateTest {
         var completed = false
         try {
             try {
-                lock.exclusive {
+                lock.exclusive<Unit> {
                     throw IOException("Synthetic callback failure")
                 }
                 fail("Callback failure was swallowed")
