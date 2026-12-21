@@ -38,6 +38,8 @@ expected = {
         "interruptedPendingMarkerBlocksAutomaticRetry",
         "damagedHeaderAndPageAreRejectedWithoutChangingEvidence",
         "unexpectedWalIsPreservedBeforeAnyDatabaseOpen",
+        "missingAfterSuccessfulPreflightDoesNotRecreate",
+        "existingVersionZeroIsNeverTreatedAsFreshDatabase",
     },
     "JournalEnvelopeStoreCandidateTest": {
         "freshEnvelopeAuthenticatesAndCannotBeReplaced", "corruptAndPartialEnvelopeEvidenceIsPreserved",
