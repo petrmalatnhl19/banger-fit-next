@@ -1135,6 +1135,24 @@ jobs:
           mapfile -t apks < <(find core/data/build/outputs/apk/androidTest -type f -name '*.apk')
           test "${#apks[@]}" -eq 1
           python3 experiments/native-provider-study/room-bridge/check_apk_identity.py --apk "${apks[0]}" --native "$RUNNER_TEMP/provider-native/out/libs/x86_64/libsqlcipher.so" --evidence build/reports/dependency-audit/provider-apk.json
+      - name: Retain native provenance and reclaim isolated build space
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/reports/dependency-audit/native-build
+          mkdir "$out"
+          for file in native-sha256.txt elf.txt provider-flags.txt; do
+            test -s "$RUNNER_TEMP/provider-native/$file"
+            cp "$RUNNER_TEMP/provider-native/$file" "$out/"
+          done
+          test -n "$RUNNER_TEMP"
+          for name in provider-native provider-inputs; do
+            dir="$RUNNER_TEMP/$name"
+            test -d "$dir" && test ! -L "$dir"
+            du -sh "$dir"
+          done
+          rm -rf -- "$RUNNER_TEMP/provider-native" "$RUNNER_TEMP/provider-inputs"
+          df -h "$RUNNER_TEMP"
       - name: Prepare Android emulator
         env:
           PAGE_MODE: sqlcipher-16kb
