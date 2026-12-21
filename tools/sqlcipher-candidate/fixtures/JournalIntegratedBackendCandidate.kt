@@ -1,6 +1,7 @@
 package cz.banger.fit.data
 
 import android.content.Context
+import android.database.sqlite.SQLiteException
 import androidx.room.Room
 import java.io.File
 import java.security.KeyStore
@@ -16,6 +17,7 @@ internal class JournalIntegratedBackendCandidate(
     private val context: Context,
     directory: File,
     private val alias: String,
+    private val afterPreflight: () -> Unit = {},
 ) : KeyLifecycleBackend {
     private val databaseFile = File(directory, "journal.db")
     private val marker = JournalInitializationMarkerCandidate(File(directory, "initialization.marker"))
@@ -95,12 +97,23 @@ internal class JournalIntegratedBackendCandidate(
                     probeSecret.fill(0)
                 }
             }
+            val existingFactory = if (verifyExisting) {
+                afterPreflight()
+                JournalExistingOpenFactoryCandidate(databaseFile, secret)
+            } else {
+                null
+            }
             System.loadLibrary("sqlcipher")
             val database = Room.databaseBuilder(context, JournalDatabase::class.java, databaseFile.absolutePath)
-                .openHelperFactory(SupportOpenHelperFactory(secret))
+                .openHelperFactory(existingFactory ?: SupportOpenHelperFactory(secret))
                 .build()
             return try {
                 block(database)
+            } catch (failure: SQLiteException) {
+                if (existingFactory?.corruptionObserved == true) {
+                    throw JournalRecoveryRequiredException(failure)
+                }
+                throw failure
             } finally {
                 database.close()
             }
