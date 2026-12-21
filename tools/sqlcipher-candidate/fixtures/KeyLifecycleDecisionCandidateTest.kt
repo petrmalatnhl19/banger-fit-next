@@ -29,21 +29,23 @@ class KeyLifecycleDecisionCandidateTest {
         else -> Decision.HOLD
     }
 
+    private fun snapshots(): List<Snapshot> = Database.entries.flatMap { database ->
+        Envelope.entries.flatMap { envelope -> aliasRecordStates(database, envelope) }
+    }
+
+    private fun aliasRecordStates(database: Database, envelope: Envelope): List<Snapshot> =
+        Alias.entries.flatMap { alias ->
+            Record.entries.map { record -> Snapshot(database, envelope, alias, record) }
+        }
+
     @Test
     fun onlyTwoCompleteStatesAreEligibleAcrossAllCombinations() {
         val counts = Decision.entries.associateWith { 0 }.toMutableMap()
-        for (database in Database.entries) {
-            for (envelope in Envelope.entries) {
-                for (alias in Alias.entries) {
-                    for (record in Record.entries) {
-                        val state = Snapshot(database, envelope, alias, record)
-                        val decision = classify(state)
-                        counts[decision] = counts.getValue(decision) + 1
-                        if (record == Record.PENDING || database == Database.ORPHAN_ARTIFACTS) {
-                            assertEquals(Decision.HOLD, decision)
-                        }
-                    }
-                }
+        for (state in snapshots()) {
+            val decision = classify(state)
+            counts[decision] = counts.getValue(decision) + 1
+            if (state.record == Record.PENDING || state.database == Database.ORPHAN_ARTIFACTS) {
+                assertEquals(Decision.HOLD, decision)
             }
         }
         assertEquals(1, counts.getValue(Decision.ELIGIBLE_FRESH))
