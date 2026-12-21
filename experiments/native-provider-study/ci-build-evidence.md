@@ -135,3 +135,18 @@ Commit 6a95aef09104b3f105bfe0de55f446a5ab3cb49b adds a direct binary input guard
 - Reclaimed only another duplicate generated r25c extraction under rebuild-ci-native after verifying archive and all five recorded artifacts; retained other toolchain copies and evidence.
 
 Commit 3b9a52f9253388c5638eb6aba22e7b6afca411b2 changes only branch-isolated existing manual sqlcipher-16kb job to explicit x86_64 r30 native build and packaging, adds nine native ELF tests to preflight, preserving all prior emulator/disk/runtime gates, timeout, approvals and original other jobs. Local YAML parse and bash syntax for every step passed; no new runner type or paid resources. Dispatch after verifying zero paid budget and included usage. ARM64 actual runtime, supported toolchain reproducibility and Room integration remain pending; production HOLD unchanged.
+
+
+## Run 105 — 2026-12-21 (r30 x86_64 16 KiB runtime PASS)
+
+Run 50880701607 / job 157051268208, checkout 0a58aca8a907985a29cf7f89ecad8e7b491c4dda. All diagnostic job steps completed successfully; 31 android-smoke and 9 native guard tests passed. Actual logs verify signed OpenSSL release, NDK r30 revision 30.0.16248370 and API 23 support, all 30 reviewed flags, real ELF/link audit, exact native input APK trace and signature/alignment. Verified isolated official image with 16384-byte pages and compatibility mode off; exact package installed, instrumentation completed and diagnostic package removed.
+```
+cipher_version=4.22.0 community
+page_size=16384
+provider=openssl
+provider_version=OpenSSL 3.5.10 1 Dec 2026
+result=PASS
+INSTRUMENTATION_CODE: -1
+```
+Actual CI hashes: libcrypto.a fcb6276caa498d91f125d7936c6e50265a36598ba5700a10c6c174a4b7f876dc; sqlite3.c 0f8237c71c862d8d57fbc93cfda5e275d19b5f40730b01290737cd86a133d319; sqlite3.h 7112a45d5602ab2c4e2905b4ca64999fbc27a878a86b46d19251d078ad36eee6; libsqlcipher.so 36ea7e4810ad62efb905303e930b6f7616b66c11483c26616ad329ade397a67e; map f213ecbf0d746a3e5a4c4dff8ad8a66ae945867a387214a4eca62f0b0cc6128e; APK 2a92675f494edaa55dd5b380c5cc81d0755c26aba6f8f3186ef32050dceba78b.
+Local r30 OpenSSL and SQLite inputs match CI exactly; SO differs (local a86ce2e...); cross-host repeatability remains unresolved. Actual runtime PASS applies only to CI artifact and x86_64. ARM64 runtime, Room integration, and production review remain open; no real user data.
