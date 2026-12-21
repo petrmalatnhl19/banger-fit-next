@@ -12,3 +12,16 @@ The new shell scripts build_native_study.sh and android-smoke/build_probe_apk.sh
 On this branch only, existing manually dispatched .github/workflows/foundation.yml now adds job openssl_provider_runtime_study selected by existing sqlcipher-16kb mode, exact experiment branch and existing BANGER_CI_APPROVED variable. Default branch and original candidate workflow remain unchanged; other jobs do not match this branch/mode. Hard 25 minute overall timeout, no push/schedule trigger, no artifact upload, source-to-APK build with exact input validation, real API35 16 KiB official image revision 5, bounded boot, explicit compatibility mode disabled, runtime probe and transcript check. YAML parsed locally, scripts checked and remote content read back. Actual CI runner environment and runtime not yet verified.
 
 Before dispatch recheck account's included usage and zero paid Actions budget. Do not change settings or spend paid resources. Runtime result alone does not close release HOLD; further Room integration, all ABI coverage, supported NDK assessment, reproducible builds, license distribution and independent review remain open.
+
+## Run 100 — 2026-12-21, CI packaging PASS; runtime BLOCKED by runner disk
+
+Workflow run 50815658299 / job 156824877599 on commit f070e327723c7807d878f67e50b345b98a2cc6a8. Actual logs verify 18 mocked guards, signed OpenSSL archive, all 30 flags, actual native link and ELF checks, and signed diagnostic APK packaging. The official image revision 5 installed. The emulator process exited before boot: available 5132.80 MB, requires 7372.80 MB to create userdata. No APK installation or actual runtime test took place; this is infrastructure failure, not proof of provider compatibility or incompatibility.
+
+CI hashes observed in logs:
+```
+2026-12-21T13:55:48.2216316Z d5aae1209e7af6e87791563cf4e39e42bf15e37baa281c3bcf8a016cab55fc33  /home/runner/work/_temp/provider-native/out/libs/x86_64/libsqlcipher.so
+2026-12-21T13:55:48.2250995Z f3a06c9925f554e3fea97808baa8cd9edf7c4fb68e9ac1c45b149f2991eb12a5  /home/runner/work/_temp/provider-native/sqlcipher-link.map
+2026-12-21T13:56:12.9346769Z 735ca3626f26923c6cbb93fadbe413d23222a13b6844399e1d7b08b728852aa7  /home/runner/work/_temp/provider-apk/provider-study-x86_64.apk
+```
+
+Fix commit b2d18d55d041e325e1fc66b7d5edaaac4a85ff8f stages only the verified APK and its digest, verifies the copied bytes, then reclaims only the three named temporary build directories on the isolated runner. After image installation a conservative 9 GiB space check guards emulator startup. Emulator metrics are disabled; failed synthetic instrument transcript is printed if present. Local YAML parse, shell syntax and two synthetic filesystem tests (valid copy and cleanup, invalid digest blocks cleanup) passed. Other workflow jobs are unchanged. Re-dispatch only with existing zero paid budget. Runtime remains pending; production HOLD unchanged.
