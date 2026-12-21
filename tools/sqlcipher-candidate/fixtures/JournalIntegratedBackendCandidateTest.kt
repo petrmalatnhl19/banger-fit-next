@@ -1,6 +1,7 @@
 package cz.banger.fit.data
 
 import android.database.sqlite.SQLiteDatabaseCorruptException
+import android.database.sqlite.SQLiteException
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import cz.banger.fit.domain.ActivityJournalEntry
@@ -239,6 +240,41 @@ class JournalIntegratedBackendCandidateTest {
             assertTrue(failure.cause is SQLiteDatabaseCorruptException)
         }
         assertArrayEquals(checkNotNull(damaged), main.readBytes())
+        assertArrayEquals(wrapped, envelope.readBytes())
+        assertArrayEquals(ready, marker.readBytes())
+        assertTrue(keys.containsAlias(alias))
+    }
+
+    @Test
+    fun ordinarySqlErrorDoesNotTriggerRecoveryOrLoseRecords() = withFixture { directory, alias, keys ->
+        val original = backend(directory, alias)
+        assertEquals(KeyActivation.INITIALIZED, JournalKeyLifecycleCandidate(original).activate(true))
+        val day = LocalDate.of(2026, 1, 1)
+        val entry = ActivityJournalEntry(UUID.randomUUID(), ActivityKind.OTHER, day)
+        original.withVerifiedDatabase { database ->
+            runBlocking { assertTrue(RoomJournalRepository(database.journalDao()).insert(entry)) }
+        }
+        val envelope = File(directory, "journal.envelope")
+        val wrapped = envelope.readBytes()
+        val marker = File(directory, "initialization.marker")
+        val ready = marker.readBytes()
+        try {
+            original.withVerifiedDatabase { database ->
+                database.openHelper.writableDatabase.query("SELECT * FROM synthetic_missing_table").use {
+                    it.moveToFirst()
+                }
+            }
+            fail("Missing table unexpectedly queried")
+        } catch (failure: SQLiteException) {
+            assertFalse(failure is SQLiteDatabaseCorruptException)
+        }
+        val restarted = backend(directory, alias)
+        assertEquals(KeyActivation.EXISTING_VERIFIED, JournalKeyLifecycleCandidate(restarted).activate(false))
+        restarted.withVerifiedDatabase { database ->
+            runBlocking {
+                assertEquals(listOf(entry), RoomJournalRepository(database.journalDao()).listBetween(day, day))
+            }
+        }
         assertArrayEquals(wrapped, envelope.readBytes())
         assertArrayEquals(ready, marker.readBytes())
         assertTrue(keys.containsAlias(alias))
