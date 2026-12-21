@@ -13,9 +13,15 @@ import android.os.Process
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
+import java.nio.file.Files
+import java.security.KeyStore
+import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -66,13 +72,12 @@ class JournalCrossProcessCandidateTest {
         assertTrue("Independent process did not terminate", death.await(15, TimeUnit.SECONDS))
     }
 
-    @Test
-    fun remoteProcessExcludesLocalWriterAndDeathReleasesLock() {
-        val path = File.createTempFile("synthetic-peer-", ".lock", context.noBackupFilesDir)
+    private fun peerIntent(): Intent = Intent().setComponent(
+        ComponentName(context.packageName, "cz.banger.fit.data.JournalLockProbeService"),
+    )
+
+    private fun bindAndTerminate(intent: Intent, path: File) {
         val connection = PeerConnection()
-        val intent = Intent().setComponent(
-            ComponentName(context.packageName, "cz.banger.fit.data.JournalLockProbeService"),
-        ).putExtra("fixture", path.name)
         assertTrue(context.bindService(intent, connection, Context.BIND_AUTO_CREATE))
         try {
             val binder = checkNotNull(connection.connected.poll(15, TimeUnit.SECONDS))
@@ -81,8 +86,39 @@ class JournalCrossProcessCandidateTest {
             // Stop the binding so a replacement service cannot be started for this test.
             context.unbindService(connection)
         }
+    }
+
+    @Test
+    fun remoteProcessExcludesLocalWriterAndDeathReleasesLock() {
+        val path = File.createTempFile("synthetic-peer-", ".lock", context.noBackupFilesDir)
+        bindAndTerminate(peerIntent().putExtra("fixture", path.name), path)
         // Binder death is observed before requesting the lock again.
         JournalExclusiveLockCandidate(path).exclusive { assertTrue(path.isFile) }
         assertTrue(path.delete())
+    }
+
+    @Test
+    fun remoteDeathAfterDurablePendingMarkerBlocksNewKeyAndDatabase() {
+        val directory = Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-integrated-")
+            .toFile().canonicalFile
+        val alias = "banger-fit-synthetic-${UUID.randomUUID()}"
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val marker = File(directory, "initialization.marker")
+        val lock = File(directory, "journal.lock")
+        try {
+            assertFalse(keys.containsAlias(alias))
+            assertFalse(marker.exists())
+            bindAndTerminate(peerIntent().putExtra("pendingDirectory", directory.name), lock)
+            assertArrayEquals(byteArrayOf(1), marker.readBytes())
+            val backend = JournalIntegratedBackendCandidate(context, directory, alias)
+            assertEquals(KeyActivation.RECOVERY_REQUIRED, JournalKeyLifecycleCandidate(backend).activate(true))
+            assertFalse(keys.containsAlias(alias))
+            assertFalse(File(directory, "journal.envelope").exists())
+            assertFalse(File(directory, "journal.db").exists())
+            assertArrayEquals(byteArrayOf(1), marker.readBytes())
+        } finally {
+            if (keys.containsAlias(alias)) keys.deleteEntry(alias)
+            assertTrue(directory.deleteRecursively())
+        }
     }
 }
