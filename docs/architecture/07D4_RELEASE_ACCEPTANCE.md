@@ -6,7 +6,7 @@ Scope: isolated synthetic journal only. No production integration while a gate r
 | Gate | Evidence / condition | Status |
 |---|---|---|
 | Baseline and dependency integrity | Run 86: 90 static tests, strict preflight for 18 configurations, 23 Android tests | PASS for tested commit |
-| Integrated journal | Run 87: compile and runtime evidence for envelope, initialization, reopen, missing alias and pending marker | Running |
+| Integrated journal | Run 87: compilation and all 28 Android tests successful; envelope, initialization, reopen, missing alias and pending marker | PASS for tested commit |
 | Preservation on corruption | Verify non-destructive handling of corrupt DB/header, wrong key and orphan sidecars; require byte preservation in negative tests; inspect actual Room/SQLCipher callback behavior; no destructive migration or reset | Open |
 | Crash and concurrency | Separate process lock exclusion and abrupt process termination around pending, envelope and ready transitions; confirm no automatic regeneration | Open |
 | Android 16 KiB | Static native ELF alignment, APK packaging, runtime on confirmed 16384-byte Android system image | Open |
