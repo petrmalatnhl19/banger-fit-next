@@ -9,6 +9,7 @@ expected = {
     },
     "KeystoreEnvelopeCandidateTest": {
         "randomNonceRoundTripAndAuthenticatedContext", "wrongAndMissingKeyDoNotRegenerate",
+        "atomicEnvelopeRoundTripAndFailedWritePreserveKey", "strictEnvelopeRejectsTruncationTrailingDataAndUnknownVersion",
     },
     "KeyLifecycleDecisionCandidateTest": {
         "onlyTwoCompleteStatesAreEligibleAcrossAllCombinations", "completeStatesDoNotConfuseCreationAndOpen",
