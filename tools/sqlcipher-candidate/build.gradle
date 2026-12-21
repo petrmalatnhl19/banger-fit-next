@@ -1,6 +1,7 @@
 // Download-only comparison. Never load SQLCipher, apply Android plugins or compile app code.
 import org.gradle.api.attributes.Usage
 import org.gradle.api.attributes.Category
+import org.gradle.api.attributes.java.TargetJvmEnvironment
 
 plugins { id 'java-base' }
 
@@ -16,6 +17,10 @@ def probe = { String name ->
 }
 def baseline = probe('roomRuntime')
 def candidate = probe('sqlcipherRuntime')
+// Actual AGP classpath selected this Android target; the JVM-only probe did not.
+def androidVariant = probe('sqliteAndroidRuntime')
+androidVariant.attributes.attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
+    objects.named(TargetJvmEnvironment, TargetJvmEnvironment.ANDROID))
 dependencies {
     [baseline, candidate].each { configuration ->
         add(configuration.name, 'androidx.room:room-runtime-android:2.8.5')
@@ -23,10 +28,12 @@ dependencies {
         add(configuration.name, 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1')
     }
     add(candidate.name, 'net.zetetic:sqlcipher-android:4.22.0')
+    add(androidVariant.name, 'androidx.sqlite:sqlite-android:2.7.0')
+    add(androidVariant.name, 'org.jetbrains.kotlin:kotlin-stdlib:2.5.0')
 }
 tasks.register('resolveSqlcipherCandidate') {
     doLast {
-        [baseline, candidate].each { configuration ->
+        [baseline, candidate, androidVariant].each { configuration ->
             println("=== ${configuration.name} ===")
             configuration.incoming.resolutionResult.allComponents.each { component ->
                 println(component.id.displayName + " | " + component.selectionReason)
