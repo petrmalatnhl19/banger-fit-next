@@ -9,10 +9,18 @@ import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import android.os.Process
+import cz.banger.fit.data.peer.DatabaseState
+import cz.banger.fit.data.peer.EnvelopeState
+import cz.banger.fit.data.peer.InitializationState
+import cz.banger.fit.data.peer.JournalEnvelopeStoreCandidate
+import cz.banger.fit.data.peer.JournalFileStateCandidate
 import cz.banger.fit.data.peer.JournalInitializationMarkerCandidate
+import cz.banger.fit.data.peer.JournalWrappedKeyCandidate
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.channels.FileLock
+import java.security.KeyStore
+import javax.crypto.SecretKey
 
 /** Disposable debug-only peer process. Never installed in the shipping application. */
 class JournalLockProbeService : Service() {
@@ -39,14 +47,42 @@ class JournalLockProbeService : Service() {
             check(descriptor == null)
             held = checkNotNull(file.channel.tryLock())
             descriptor = file
-            pendingDirectory?.let {
-                JournalInitializationMarkerCandidate(File(it, "initialization.marker")).persistPending()
-            }
+            pendingDirectory?.let { persistBoundary(intent, it) }
         } finally {
             if (descriptor !== file) file.close()
         }
         return endpoint.binder
     }
+
+    private fun persistBoundary(intent: Intent, directory: File) {
+        val marker = JournalInitializationMarkerCandidate(File(directory, "initialization.marker"))
+        when (intent.getStringExtra("boundary") ?: "pending") {
+            "pending" -> marker.persistPending()
+            "envelope" -> {
+                check(marker.inspect() == InitializationState.PENDING)
+                val alias = syntheticAlias(intent)
+                val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+                val envelope = JournalEnvelopeStoreCandidate(File(directory, "journal.envelope"), alias)
+                JournalWrappedKeyCandidate(alias, envelope, keys).create()
+            }
+            "ready" -> persistReady(intent, directory, marker)
+            else -> error("Unknown synthetic initialization boundary")
+        }
+    }
+
+    private fun persistReady(intent: Intent, directory: File, marker: JournalInitializationMarkerCandidate) {
+        // The instrumented caller has already created and verified the database under the same lock.
+        val alias = syntheticAlias(intent)
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val key = keys.getKey(alias, null) as? SecretKey
+        val envelope = JournalEnvelopeStoreCandidate(File(directory, "journal.envelope"), alias)
+        check(envelope.inspect(key) == EnvelopeState.AUTHENTICATED)
+        check(JournalFileStateCandidate.inspect(File(directory, "journal.db").toPath()) == DatabaseState.MAIN_PRESENT)
+        marker.persistReady()
+    }
+
+    private fun syntheticAlias(intent: Intent): String =
+        checkNotNull(intent.getStringExtra("alias")).also { require(it.startsWith("banger-fit-synthetic-")) }
 
     private fun standaloneLock(intent: Intent): File {
         val name = checkNotNull(intent.getStringExtra("fixture"))
