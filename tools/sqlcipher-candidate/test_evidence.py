@@ -40,6 +40,7 @@ expected = {
         "unexpectedWalIsPreservedBeforeAnyDatabaseOpen",
         "missingAfterSuccessfulPreflightDoesNotRecreate",
         "existingVersionZeroIsNeverTreatedAsFreshDatabase",
+        "nativeWritableCorruptionHandlerPreservesMalformedSchema",
     },
     "JournalEnvelopeStoreCandidateTest": {
         "freshEnvelopeAuthenticatesAndCannotBeReplaced", "corruptAndPartialEnvelopeEvidenceIsPreserved",
