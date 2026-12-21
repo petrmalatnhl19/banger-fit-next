@@ -69,7 +69,10 @@ class EncryptedJournalCandidateTest {
             File(database.path + "-shm"))
         for (file in files.filter { it.isFile }) {
             val bytes = file.readBytes()
-            assertFalse("Unexpected clear SQLite header", file == database && bytes.take(header.size) == header.toList())
+            assertFalse(
+                "Unexpected clear SQLite header",
+                file == database && bytes.take(header.size) == header.toList(),
+            )
             assertFalse("Synthetic identifier exposed in database storage", bytes.containsBytes(marker))
         }
     }
@@ -136,7 +139,10 @@ class EncryptedJournalCandidateTest {
                     assertFalse("Encrypted page HMAC check returned errors", cursor.moveToFirst())
                 }
                 // Report public component identifiers only, never key or record values.
-                Log.i("BangerCipherCandidate", "cipher=$cipher sqlite=$sqlite provider=$provider version=$providerVersion")
+                Log.i(
+                    "BangerCipherCandidate",
+                    "cipher=$cipher sqlite=$sqlite provider=$provider version=$providerVersion",
+                )
             }
         } finally {
             key.fill(0)
