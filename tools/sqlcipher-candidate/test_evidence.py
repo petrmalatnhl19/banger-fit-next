@@ -30,6 +30,8 @@ expected = {
         "explicitInitializationAndRestartPreserveSyntheticRecord",
         "missingSyntheticKeystoreAliasBlocksRecreationAndPreservesFiles",
         "interruptedPendingMarkerBlocksAutomaticRetry",
+        "damagedHeaderAndPageAreRejectedWithoutChangingEvidence",
+        "unexpectedWalIsPreservedBeforeAnyDatabaseOpen",
     },
     "JournalEnvelopeStoreCandidateTest": {
         "freshEnvelopeAuthenticatesAndCannotBeReplaced", "corruptAndPartialEnvelopeEvidenceIsPreserved",
