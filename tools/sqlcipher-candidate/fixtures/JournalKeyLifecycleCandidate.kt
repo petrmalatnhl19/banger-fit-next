@@ -15,9 +15,19 @@ internal data class KeySnapshot(
 )
 
 internal fun classifyKeySnapshot(state: KeySnapshot): KeyDecision = when (state) {
-    KeySnapshot(DatabaseState.ABSENT, EnvelopeState.ABSENT, AliasState.ABSENT, InitializationState.ABSENT) ->
+    KeySnapshot(
+        DatabaseState.ABSENT,
+        EnvelopeState.ABSENT,
+        AliasState.ABSENT,
+        InitializationState.ABSENT,
+    ) ->
         KeyDecision.ELIGIBLE_FRESH
-    KeySnapshot(DatabaseState.MAIN_PRESENT, EnvelopeState.AUTHENTICATED, AliasState.USABLE, InitializationState.READY) ->
+    KeySnapshot(
+        DatabaseState.MAIN_PRESENT,
+        EnvelopeState.AUTHENTICATED,
+        AliasState.USABLE,
+        InitializationState.READY,
+    ) ->
         KeyDecision.ATTEMPT_EXISTING_OPEN
     else -> KeyDecision.HOLD
 }
