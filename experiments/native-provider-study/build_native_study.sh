@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
-# Isolated x86_64 diagnostic build. No publish, credentials, or app changes.
+# Isolated x86_64 / arm64-v8a diagnostic build. No publish, credentials, or app changes.
 set -euo pipefail
 umask 077
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-[[ $# == 2 ]] || { echo "Usage: $0 NEW_BUILD_DIR INPUT_CACHE" >&2; exit 2; }
+[[ $# == 2 || $# == 3 ]] || { echo "Usage: $0 NEW_BUILD_DIR INPUT_CACHE [x86_64|arm64-v8a]" >&2; exit 2; }
+abi=${3:-x86_64}
+case "$abi" in
+  x86_64) openssl_target=android-x86_64 ;;
+  arm64-v8a) openssl_target=android-arm64 ;;
+  *) echo "Unsupported diagnostic ABI: $abi" >&2; exit 2 ;;
+esac
 mkdir -p -- "$2"
 cache=$(cd -- "$2" && pwd)
 mkdir -- "$1" # intentionally refuse an existing build directory
@@ -40,7 +46,7 @@ tar -xzf "$cache/openssl-3.5.10.tar.gz" -C "$work"
 ssl="$work/openssl-3.5.10"
 (
   cd "$ssl"
-  ./Configure android-x86_64 -D__ANDROID_API__=23 no-shared -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
+  ./Configure "$openssl_target" -D__ANDROID_API__=23 no-shared -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
   make -j"$jobs" build_generated
   make -j"$jobs" libcrypto.a
 ) > "$work/openssl.log" 2>&1 || { tail -60 "$work/openssl.log"; exit 1; }
@@ -67,17 +73,17 @@ fetch_git https://github.com/sqlcipher/sqlcipher.git 9c847bda1c2a24f1fdec6343995
 ) > "$work/amalgamation.log" 2>&1 || { tail -60 "$work/amalgamation.log"; exit 1; }
 vendor="$work/android/sqlcipher/src/main/jni"
 cp "$work/core/sqlite3.c" "$work/core/sqlite3.h" "$vendor/sqlcipher/"
-mkdir -p "$vendor/sqlcipher/android-libs/x86_64" "$vendor/sqlcipher/android-libs/include"
-cp "$ssl/libcrypto.a" "$vendor/sqlcipher/android-libs/x86_64/"
+mkdir -p "$vendor/sqlcipher/android-libs/$abi" "$vendor/sqlcipher/android-libs/include"
+cp "$ssl/libcrypto.a" "$vendor/sqlcipher/android-libs/$abi/"
 cp -a "$ssl/include/." "$vendor/sqlcipher/android-libs/include/"
 python3 "$here/verify_provider_flags.py" "$vendor/sqlcipher/Android.mk" > "$work/provider-flags.txt"
 python3 "$here/verify_provider_flags.py" "$vendor/sqlcipher/Android.mk" --candidate-file "$work/provider-flags.txt"
 export SQLCIPHER_CFLAGS="$(cat "$work/provider-flags.txt")"
 mkdir "$work/out"
-"$ANDROID_NDK_ROOT/ndk-build" -j"$jobs" NDK_PROJECT_PATH="$work/out" APP_BUILD_SCRIPT="$vendor/Android.mk" NDK_APPLICATION_MK="$vendor/Application.mk" APP_ABI=x86_64 APP_PLATFORM=android-23 APP_OPTIM=release NDK_DEBUG=0 "APP_CFLAGS=-ffile-prefix-map=$work=/banger-native-study" "APP_LDFLAGS=-Wl,--exclude-libs,ALL -Wl,-Map,$work/sqlcipher-link.map" V=1 > "$work/sqlcipher.log" 2>&1 || { tail -60 "$work/sqlcipher.log"; exit 1; }
-so="$work/out/libs/x86_64/libsqlcipher.so"
+"$ANDROID_NDK_ROOT/ndk-build" -j"$jobs" NDK_PROJECT_PATH="$work/out" APP_BUILD_SCRIPT="$vendor/Android.mk" NDK_APPLICATION_MK="$vendor/Application.mk" APP_ABI="$abi" APP_PLATFORM=android-23 APP_OPTIM=release NDK_DEBUG=0 "APP_CFLAGS=-ffile-prefix-map=$work=/banger-native-study" "APP_LDFLAGS=-Wl,--exclude-libs,ALL -Wl,-Map,$work/sqlcipher-link.map" V=1 > "$work/sqlcipher.log" 2>&1 || { tail -60 "$work/sqlcipher.log"; exit 1; }
+so="$work/out/libs/$abi/libsqlcipher.so"
 "$bin/llvm-readelf" -h -lW -d "$so" > "$work/elf.txt"
 "$bin/llvm-strings" "$so" > "$work/strings.txt"
-python3 "$here/verify_native_study.py" "$work"
+python3 "$here/verify_native_study.py" "$work" "$abi"
 sha256sum "$ssl/libcrypto.a" "$work/core/sqlite3.c" "$work/core/sqlite3.h" "$so" "$work/sqlcipher-link.map" | tee "$work/native-sha256.txt"
 echo "PASS: diagnostic native artifact and link evidence; not runtime approval"
