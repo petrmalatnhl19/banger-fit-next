@@ -12,6 +12,11 @@ internal class JournalWrappedKeyCandidate(
     private val envelope: JournalEnvelopeStoreCandidate,
     private val keyStore: KeyStore,
 ) {
+    private companion object {
+        const val WRAPPING_KEY_BITS = 256
+        const val DATABASE_SECRET_BYTES = 32
+    }
+
     fun create() {
         check(alias.startsWith("banger-fit-synthetic-"))
         check(!keyStore.containsAlias(alias) && envelope.inspect(null) == EnvelopeState.ABSENT)
@@ -20,7 +25,7 @@ internal class JournalWrappedKeyCandidate(
                 KeyGenParameterSpec.Builder(
                     alias,
                     KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-                ).setKeySize(256)
+                ).setKeySize(WRAPPING_KEY_BITS)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                     .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                     .setRandomizedEncryptionRequired(true)
@@ -29,7 +34,7 @@ internal class JournalWrappedKeyCandidate(
             generateKey()
         }
         check(key.encoded == null)
-        val secret = ByteArray(32).also { SecureRandom().nextBytes(it) }
+        val secret = ByteArray(DATABASE_SECRET_BYTES).also { SecureRandom().nextBytes(it) }
         try {
             envelope.writeFresh(key, secret)
         } finally {
