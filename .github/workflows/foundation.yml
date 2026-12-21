@@ -1064,3 +1064,177 @@ jobs:
             exit 1
           fi
           cat "$RUNNER_TEMP/provider-runtime.txt"
+
+  openssl_room_integration:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'room-integration' && github.ref == 'refs/heads/engineering/07d-openssl-feasibility' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Static architecture gates
+        run: |
+          python3 tools/quality/check.py
+          python3 -m unittest discover -s tools/quality -v
+      - name: Verify pinned Gradle wrapper and reviewed metadata
+        run: |
+          echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          echo 'f387e19f84c17b15514e402b6448428dc7ea026799028279dc8d4d10539897bb  gradle/verification-metadata.xml' | sha256sum --check
+          test -d "$JAVA_HOME_17_X64"
+          test -d "$ANDROID_HOME/platforms/android-36"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          fresh="$RUNNER_TEMP/sqlcipher-integration-cache"
+          test ! -e "$fresh"
+          mkdir "$fresh"
+          echo "GRADLE_USER_HOME=$fresh" >> "$GITHUB_ENV"
+      - name: Test bridge guards and build reviewed native provider
+        shell: bash
+        run: |
+          set -euo pipefail
+          p=experiments/native-provider-study
+          python3 -m unittest discover -s "$p/room-bridge" -v
+          GIT_TERMINAL_PROMPT=0 BANGER_BUILD_JOBS=4 bash "$p/build_native_study.sh" "$RUNNER_TEMP/provider-native" "$RUNNER_TEMP/provider-inputs" x86_64 r30
+      - name: Stage isolated synthetic Room fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://repo.maven.apache.org/maven2/net/zetetic/sqlcipher-android/4.22.0/sqlcipher-android-4.22.0
+          for ext in aar module; do
+            curl --fail --silent --show-error --proto '=https' --max-time 60 "$base.$ext" -o "$RUNNER_TEMP/vendor.$ext"
+          done
+          python3 experiments/native-provider-study/room-bridge/prepare_room_bridge.py --disposable-checkout "$GITHUB_WORKSPACE" --vendor "$RUNNER_TEMP/vendor.aar" --vendor-module "$RUNNER_TEMP/vendor.module" --x86 "$RUNNER_TEMP/provider-native" --evidence "$RUNNER_TEMP/sqlcipher-evidence"
+      - name: Inspect integrated resolved graph in strict mode
+        run: |
+          ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
+          cp build/reports/dependency-audit/inventory.json build/reports/dependency-audit/actual-inventory.json
+          python3 experiments/native-provider-study/room-bridge/check_bridge_graph.py build/reports/dependency-audit/actual-inventory.json build/reports/dependency-audit/public-inventory.json
+          cp build/reports/dependency-audit/public-inventory.json build/reports/dependency-audit/inventory.json
+          python3 tools/quality/dependency_audit.py
+          cp build/reports/dependency-audit/actual-inventory.json build/reports/dependency-audit/inventory.json
+      - name: Verify all data-module classpath artifacts in one pass
+        run: ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/room_artifact_preflight.init.gradle bangerRoomArtifactPreflight --stacktrace
+      - name: Compile isolated Android data module and synthetic tests
+        run: |
+          ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache :core:data:assembleDebug :core:data:assembleDebugAndroidTest :detektFoundation --stacktrace
+          test -s core/data/schemas/cz.banger.fit.data.JournalDatabase/1.json
+      - name: Verify actual 16KB candidate APK and ELF alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          zipalign="$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          test -x "$zipalign"
+          mapfile -t apks < <(find core/data/build/outputs/apk -type f -name '*.apk' | sort)
+          test "${#apks[@]}" -gt 0
+          python3 tools/sqlcipher-candidate/check_16kb_apks.py "$zipalign" "${apks[@]}" | tee build/reports/dependency-audit/16kb-apk-alignment.txt
+      - name: Verify packaged provider identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find core/data/build/outputs/apk/androidTest -type f -name '*.apk')
+          test "${#apks[@]}" -eq 1
+          python3 experiments/native-provider-study/room-bridge/check_apk_identity.py --apk "${apks[0]}" --native "$RUNNER_TEMP/provider-native/out/libs/x86_64/libsqlcipher.so" --evidence build/reports/dependency-audit/provider-apk.json
+      - name: Prepare Android emulator
+        env:
+          PAGE_MODE: sqlcipher-16kb
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chown "$USER" /dev/kvm
+          sdk_bin="$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [[ ! -x "$sdk_bin/sdkmanager" || ! -x "$sdk_bin/avdmanager" ]]; then
+            sdkmanager_path=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+            test -n "$sdkmanager_path"
+            sdk_bin=$(dirname "$sdkmanager_path")
+          fi
+          test -x "$sdk_bin/sdkmanager"
+          test -x "$sdk_bin/avdmanager"
+          image="system-images;android-35;google_apis;x86_64"
+          if [[ "$PAGE_MODE" == sqlcipher-16kb ]]; then
+            image="system-images;android-35;google_apis_ps16k;x86_64"
+            "$sdk_bin/sdkmanager" --list --channel=3 > build/reports/dependency-audit/16kb-sdk-inventory.txt
+            grep -F "$image" build/reports/dependency-audit/16kb-sdk-inventory.txt
+            "$sdk_bin/sdkmanager" --install "emulator"
+            "$sdk_bin/sdkmanager" --install --channel=3 "$image"
+            printf '%s\n' "$image" > build/reports/dependency-audit/16kb-image.txt
+          else
+            "$sdk_bin/sdkmanager" --install "emulator" "$image"
+          fi
+          # Both command-line tools must use the same test-only AVD directory.
+          export ANDROID_USER_HOME="$RUNNER_TEMP/banger-room-android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf '%s\n' "ANDROID_USER_HOME=$ANDROID_USER_HOME" "ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME" "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          "$sdk_bin/avdmanager" create avd --force --name room-api35 --package "$image" --path "$ANDROID_AVD_HOME/room-api35.avd" <<< no
+          test -s "$ANDROID_AVD_HOME/room-api35.ini"
+          test -s "$ANDROID_AVD_HOME/room-api35.avd/config.ini"
+          avds=$("$ANDROID_HOME/emulator/emulator" -list-avds)
+          printf '%s\n' "$avds"
+          grep -Fxq room-api35 <<< "$avds"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot emulator and run synthetic Room persistence tests
+        env:
+          PAGE_MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$ANDROID_AVD_HOME/room-api35.ini"
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd room-api35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/banger-room-emulator.log 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          deadline=$((SECONDS + 300))
+          while :; do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo "Emulator exited before Android boot completed" >&2
+              tail -100 /tmp/banger-room-emulator.log >&2
+              exit 1
+            fi
+            boot=$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+            if [[ "$boot" == 1 ]]; then break; fi
+            if (( SECONDS >= deadline )); then
+              echo "Android boot timed out" >&2
+              adb devices -l || true
+              tail -100 /tmp/banger-room-emulator.log >&2
+              exit 124
+            fi
+            sleep 5
+          done
+          if [[ "$PAGE_MODE" == sqlcipher-16kb ]]; then
+            adb root
+            adb wait-for-device
+            pages=$(adb shell getconf PAGE_SIZE | tr -d '\r')
+            test "$pages" = 16384
+            adb shell setprop bionic.linker.16kb.app_compat.enabled false
+            adb shell setprop pm.16kb.app_compat.disabled true
+            linker=$(adb shell getprop bionic.linker.16kb.app_compat.enabled | tr -d '\r')
+            pm=$(adb shell getprop pm.16kb.app_compat.disabled | tr -d '\r')
+            test "$linker" = false
+            test "$pm" = true
+            printf 'PAGE_SIZE=%s\nlinker_compat=%s\npm_compat_disabled=%s\n' "$pages" "$linker" "$pm" | tee build/reports/dependency-audit/16kb-runtime.txt
+          fi
+          adb shell input keyevent 82
+          ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache :core:data:connectedDebugAndroidTest --stacktrace
+          python3 tools/quality/room_test_evidence.py
+          python3 tools/sqlcipher-candidate/test_evidence.py
+          adb logcat -d -s BangerCipherCandidate:I '*:S' | tee build/reports/dependency-audit/sqlcipher-native-identity.txt
+          grep -q 'cipher=4.22.0' build/reports/dependency-audit/sqlcipher-native-identity.txt
+      - name: Retain graph, schema and synthetic test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: openssl-room-integration-evidence
+          path: |
+            build/reports/dependency-audit/
+            core/data/schemas/
+            core/data/build/outputs/androidTest-results/connected/
+            /tmp/banger-room-emulator.log
+            ${{ runner.temp }}/sqlcipher-evidence/
+            build/reports/dependency-verification/
+          if-no-files-found: warn
+          retention-days: 7
+
