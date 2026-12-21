@@ -666,3 +666,66 @@ jobs:
           path: evidence/
           retention-days: 7
           if-no-files-found: error
+
+  sqlcipher_dependency_candidate:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'sqlcipher-publisher-probe' && github.ref == 'refs/heads/engineering/07d-sqlcipher-candidate' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify pinned tools and candidate reviewer
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          echo 'f387e19f84c17b15514e402b6448428dc7ea026799028279dc8d4d10539897bb  gradle/verification-metadata.xml' | sha256sum --check
+          test -x gradlew
+          test -d "$JAVA_HOME_17_X64"
+          python3 -m unittest discover -s tools/room-candidate -v
+      - name: Compare isolated candidate artifacts without executing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export GRADLE_USER_HOME="$RUNNER_TEMP/sqlcipher-candidate-cache"
+          probe="$RUNNER_TEMP/sqlcipher-candidate-project"
+          out="$GITHUB_WORKSPACE/build/reports/sqlcipher-candidate"
+          test ! -e "$GRADLE_USER_HOME"
+          test ! -e "$probe"
+          mkdir -p "$probe/gradle" "$out"
+          cp tools/sqlcipher-candidate/{settings.gradle,build.gradle} "$probe/"
+          cp gradle/verification-metadata.xml "$probe/gradle/"
+          ./gradlew -p "$probe" --no-daemon --no-build-cache --no-configuration-cache \
+            --write-verification-metadata sha256 resolveSqlcipherCandidate --console=plain | tee "$out/resolution.txt"
+          cp "$probe/gradle/verification-metadata.xml" "$out/candidate-verification-metadata.xml"
+          python3 tools/room-candidate/review_delta.py gradle/verification-metadata.xml \
+            "$out/candidate-verification-metadata.xml" "$out/unreviewed-delta.json"
+          # Independently compare cached SQLCipher files against the publisher probe.
+          cache="$GRADLE_USER_HOME/caches/modules-2/files-2.1/net.zetetic/sqlcipher-android/4.22.0"
+          test -d "$cache"
+          for entry in \
+            aar:a3e7a7b853436fb00114b27e3e61724b1fe8dc67a03cdc24f62047d235839615 \
+            pom:9d7cdb5cadf7bd4819e5c2f6334ac24f63a3e01cca0f13c17b7bec071f6e5ff1 \
+            module:7634ae62e88890e7d1050c32f8b696e13138981414900c32141efe471d13d8d7; do
+            ext="${entry%%:*}"
+            expected="${entry#*:}"
+            mapfile -t files < <(find "$cache" -type f -name "sqlcipher-android-4.22.0.$ext")
+            if [[ "$ext" == aar ]]; then test "${#files[@]}" -ge 1; fi
+            if [[ "${#files[@]}" == 0 ]]; then
+              echo "$ext not cached by Gradle" | tee -a "$out/publisher-hash-check.txt"
+            fi
+            for file in "${files[@]}"; do
+              printf '%s  %s\n' "$expected" "$file" | sha256sum --check | tee -a "$out/publisher-hash-check.txt"
+            done
+          done
+          git diff --exit-code
+      - name: Retain unreviewed candidate graph and checksums
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sqlcipher-candidate-unreviewed
+          path: build/reports/sqlcipher-candidate/
+          if-no-files-found: warn
+          retention-days: 7
