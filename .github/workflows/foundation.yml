@@ -721,7 +721,7 @@ jobs:
             done
           done
           git diff --exit-code
-      - name: Recheck all eight candidate files from publisher and query OSV
+      - name: Recheck ten candidate files from publisher and query OSV
         timeout-minutes: 5
         shell: bash
         run: |
