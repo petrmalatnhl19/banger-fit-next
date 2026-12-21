@@ -1,0 +1,91 @@
+package cz.banger.fit.data
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import cz.banger.fit.domain.ActivityJournalEntry
+import cz.banger.fit.domain.ActivityKind
+import java.io.File
+import java.nio.file.Files
+import java.security.KeyStore
+import java.time.LocalDate
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class JournalIntegratedBackendCandidateTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    private fun withFixture(block: (File, String, KeyStore) -> Unit) {
+        val directory = Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-integrated-")
+            .toFile().canonicalFile
+        val alias = "banger-fit-synthetic-${UUID.randomUUID()}"
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        try {
+            check(!keys.containsAlias(alias))
+            block(directory, alias, keys)
+        } finally {
+            if (keys.containsAlias(alias)) keys.deleteEntry(alias)
+            assertTrue(directory.deleteRecursively())
+        }
+    }
+
+    private fun backend(directory: File, alias: String) =
+        JournalIntegratedBackendCandidate(context, directory, alias)
+
+    @Test
+    fun explicitInitializationAndRestartPreserveSyntheticRecord() = withFixture { directory, alias, keys ->
+        val original = backend(directory, alias)
+        val coordinator = JournalKeyLifecycleCandidate(original)
+        assertEquals(KeyActivation.NOT_INITIALIZED, coordinator.activate(false))
+        assertFalse(keys.containsAlias(alias))
+        assertFalse(File(directory, "journal.db").exists())
+        assertEquals(KeyActivation.INITIALIZED, coordinator.activate(true))
+        val encoded = File(directory, "journal.envelope").readBytes()
+        val day = LocalDate.of(2026, 1, 1)
+        val entry = ActivityJournalEntry(UUID.randomUUID(), ActivityKind.OTHER, day)
+        original.withVerifiedDatabase { database ->
+            runBlocking { assertTrue(RoomJournalRepository(database.journalDao()).insert(entry)) }
+        }
+
+        val reopened = backend(directory, alias)
+        assertEquals(KeyActivation.EXISTING_VERIFIED, JournalKeyLifecycleCandidate(reopened).activate(true))
+        reopened.withVerifiedDatabase { database ->
+            runBlocking {
+                assertEquals(listOf(entry), RoomJournalRepository(database.journalDao()).listBetween(day, day))
+            }
+        }
+        assertArrayEquals(encoded, File(directory, "journal.envelope").readBytes())
+        assertTrue(keys.containsAlias(alias))
+    }
+
+    @Test
+    fun missingSyntheticKeystoreAliasBlocksRecreationAndPreservesFiles() = withFixture { directory, alias, keys ->
+        val coordinator = JournalKeyLifecycleCandidate(backend(directory, alias))
+        assertEquals(KeyActivation.INITIALIZED, coordinator.activate(true))
+        val names = listOf("journal.db", "journal.envelope", "initialization.marker")
+        val before = names.associateWith { File(directory, it).readBytes() }
+        keys.deleteEntry(alias)
+        val restarted = JournalKeyLifecycleCandidate(backend(directory, alias))
+        assertEquals(KeyActivation.RECOVERY_REQUIRED, restarted.activate(true))
+        assertFalse(keys.containsAlias(alias))
+        before.forEach { (name, bytes) -> assertArrayEquals(bytes, File(directory, name).readBytes()) }
+    }
+
+    @Test
+    fun interruptedPendingMarkerBlocksAutomaticRetry() = withFixture { directory, alias, keys ->
+        val original = backend(directory, alias)
+        original.exclusive { original.persistPending() }
+        val restarted = JournalKeyLifecycleCandidate(backend(directory, alias))
+        assertEquals(KeyActivation.RECOVERY_REQUIRED, restarted.activate(true))
+        assertFalse(keys.containsAlias(alias))
+        assertFalse(File(directory, "journal.envelope").exists())
+        assertFalse(File(directory, "journal.db").exists())
+        assertArrayEquals(byteArrayOf(1), File(directory, "initialization.marker").readBytes())
+    }
+}
