@@ -35,3 +35,20 @@ Run 50836308909, job 156896429349, tested commit 85312a4c8f1ce94582e2634e2dc926a
 Run 50837782717, job 156901574141, commit 498805ed96ccef536e0fa08440362947c18b4273. All build, package, scratch recovery and image setup steps passed. The emulator started, boot completed and run_probe.py reached installation after verifying all six preflight conditions including 16384 page size and both compat properties. The script reported "Diagnostic APK installation not confirmed" after a zero-exit ADB install command. Its exact stdout was not logged; the most plausible cause is the standard two-line streamed-install success response, which the previous strict single-line comparison rejected. Actual installation and instrumentation not proven; no runtime provider PASS yet.
 
 Commits b7d0fcdb76a98dfad299806a6297d2967396db4d and ae0324f2a176d78a73024a784d978106a2015c90 support only exact single-line success or exact known streamed-install success transcript, require independent exact package manager registration, and show bounded diagnostics on nonzero exit or unknown output. Added tests for normal multiline response, ambiguous responses, missing exact package identity, and nonzero ADB failure. All 22 mocked runner/verifier tests passed locally. No checks for signatures, hash, simulator, 16 KiB or runtime provider were removed. Production HOLD remains.
+
+## Run 103 — 2026-12-21, verified x86_64 16 KiB runtime PASS
+
+Run 50859102873, job 156975895332, tested commit da11a84d808541fb81aad6cdb424bae70700cfa8. All job steps succeeded; actual log confirmed 22 mocked guard tests, exact source signature, all 30 flags, actual ELF + linker evidence, APK signature/alignment, and official image revision 5. Real isolated emulator preflight explicitly passed 16384-byte pages with compatibility mode disabled. The exact diagnostic package installed, executed and was removed. Source ProviderSmoke.java (blob 4303a92028dde376e8a0d30e0b4535f2bc236a2b) checks encrypted file header, correct-key reopen and record recovery, wrong-key rejection, byte-for-byte preservation following wrong key, subsequent correct-key recovery. Overall PASS and instrumentation code -1 observed, not inferred from job status alone.
+
+```
+2026-12-21T17:39:11.2800772Z INSTRUMENTATION_RESULT: cipher_version=4.22.0 community
+2026-12-21T17:39:11.2817074Z INSTRUMENTATION_RESULT: page_size=16384
+2026-12-21T17:39:11.2833910Z INSTRUMENTATION_RESULT: provider=openssl
+2026-12-21T17:39:11.2847423Z INSTRUMENTATION_RESULT: provider_version=OpenSSL 3.5.10 1 Dec 2026
+2026-12-21T17:39:11.2853920Z INSTRUMENTATION_RESULT: result=PASS
+2026-12-21T17:39:11.2873726Z INSTRUMENTATION_CODE: -1
+```
+
+Run-specific SHA256: libcrypto.a 3598476932762fc9171f3d049ce5b43f23fc022ff9fe6966830723ba76f150c1; libsqlcipher.so 45f2b6e3acf33b3f79f5d201c579ddc3b1817a675f94e736b60a28f0135f0cad; map f3a06c9925f554e3fea97808baa8cd9edf7c4fb68e9ac1c45b149f2991eb12a5; APK 0d40ca0412e81437aafe41946071b8caea1b3d51595a285767d4879010acee4b. The unsigned underlying binary may differ between builds; the one tested was generated in this run and validated with its own hash. No release artifact or signing credential published.
+
+Decision: positive feasibility evidence for OpenSSL provider on x86_64, not full production approval. Remaining gates in order: pin build timestamp and compare independent native rebuilds, assess supported NDK and arm64-v8a with exact native flags and ABI inspection, validate actual Room module using reviewed provider and synthetic migrations/persistence/wrong-key cases, review dependency provenance, current security advisories and redistribution/license obligations, device coverage and independent release review. Preserve existing production HOLD until all required gates pass. No changes to main, release app, or user data.
