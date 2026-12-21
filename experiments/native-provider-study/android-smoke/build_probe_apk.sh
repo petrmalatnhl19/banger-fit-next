@@ -3,11 +3,19 @@
 set -euo pipefail
 umask 077
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-[[ $# == 3 || $# == 4 ]] || { echo "Usage: $0 NATIVE_BUILD_DIR NEW_PACKAGE_DIR INPUT_CACHE [x86_64|arm64-v8a]" >&2; exit 2; }
+[[ $# -ge 3 && $# -le 5 ]] || { echo "Usage: $0 NATIVE_BUILD_DIR NEW_PACKAGE_DIR INPUT_CACHE [x86_64|arm64-v8a] [instrumentation|manual]" >&2; exit 2; }
 abi=${4:-x86_64}
 case "$abi" in
   x86_64|arm64-v8a) ;;
   *) echo "Unsupported diagnostic ABI: $abi" >&2; exit 2 ;;
+esac
+mode=${5:-instrumentation}
+case "$mode" in
+  instrumentation) manifest=AndroidManifest.xml; package=cz.banger.providerstudy; apk_name="provider-study-$abi.apk" ;;
+  manual)
+    [[ "$abi" == arm64-v8a ]] || { echo "Manual diagnostic requires ARM64" >&2; exit 2; }
+    manifest=ManualAndroidManifest.xml; package=cz.banger.providerstudy.manual; apk_name="BANGER-FIT-ARM64-DIAGNOSTIC.apk" ;;
+  *) echo "Unsupported diagnostic mode: $mode" >&2; exit 2 ;;
 esac
 native_work=$(cd -- "$1" && pwd)
 python3 "$here/../verify_native_study.py" "$native_work" "$abi"
@@ -62,10 +70,10 @@ with zipfile.ZipFile(cache/'vendor-sqlcipher.aar') as src, zipfile.ZipFile(work/
 with zipfile.ZipFile(cache/'sqlite-android.aar') as z:
     (work/'sqlite-classes.jar').write_bytes(z.read('classes.jar'))
 PY
-javac --release 8 -cp "$android:$work/sqlcipher-classes.jar:$work/sqlite-classes.jar:$cache/kotlin-stdlib.jar:$cache/annotation-jvm.jar" -d "$work/classes" "$here/ProviderSmoke.java"
+javac -encoding UTF-8 --release 8 -cp "$android:$work/sqlcipher-classes.jar:$work/sqlite-classes.jar:$cache/kotlin-stdlib.jar:$cache/annotation-jvm.jar" -d "$work/classes" "$here/ProviderSmoke.java" "$here/SyntheticProviderProbe.java" "$here/ManualProbeActivity.java"
 jar cf "$work/probe.jar" -C "$work/classes" .
 "$bt/d8" --release --min-api 26 --lib "$android" --output "$work/dex" "$work/probe.jar" "$work/sqlcipher-classes.jar" "$work/sqlite-classes.jar" "$cache/kotlin-stdlib.jar" "$cache/annotation-jvm.jar"
-"$bt/aapt2" link -I "$android" --manifest "$here/AndroidManifest.xml" -o "$work/base.apk"
+"$bt/aapt2" link -I "$android" --manifest "$here/$manifest" -o "$work/base.apk"
 python3 -I - "$work" "$so" "$abi" <<'PY'
 from pathlib import Path
 import sys, zipfile
@@ -80,13 +88,13 @@ PY
 "$bt/zipalign" -P 16 -f 4 "$work/unaligned.apk" "$work/aligned.apk"
 # Throwaway local diagnostic signing identity, not a production credential.
 keytool -genkeypair -keystore "$work/local-probe-only.p12" -storetype PKCS12 -storepass android -alias localprobe -keyalg RSA -keysize 2048 -validity 365 -dname 'CN=Local Synthetic Provider Study' >/dev/null 2>&1
-"$bt/apksigner" sign --ks "$work/local-probe-only.p12" --ks-pass pass:android --key-pass pass:android --ks-key-alias localprobe --out "$work/provider-study-$abi.apk" "$work/aligned.apk"
-"$bt/apksigner" verify --verbose "$work/provider-study-$abi.apk"
-"$bt/zipalign" -c -P 16 -v 4 "$work/provider-study-$abi.apk"
-"$bt/aapt" dump permissions "$work/provider-study-$abi.apk" > "$work/permissions.txt"
-grep -Fx 'package: cz.banger.providerstudy' "$work/permissions.txt"
+"$bt/apksigner" sign --ks "$work/local-probe-only.p12" --ks-pass pass:android --key-pass pass:android --ks-key-alias localprobe --out "$work/$apk_name" "$work/aligned.apk"
+"$bt/apksigner" verify --verbose "$work/$apk_name"
+"$bt/zipalign" -c -P 16 -v 4 "$work/$apk_name"
+"$bt/aapt" dump permissions "$work/$apk_name" > "$work/permissions.txt"
+grep -Fx "package: $package" "$work/permissions.txt"
 ! grep -q 'uses-permission' "$work/permissions.txt"
-python3 -I - "$work/provider-study-$abi.apk" "$so" "$abi" "$expected_so_sha" <<'PY'
+python3 -I - "$work/$apk_name" "$so" "$abi" "$expected_so_sha" <<'PY'
 from pathlib import Path
 import sys, zipfile
 import hashlib
@@ -102,5 +110,5 @@ with zipfile.ZipFile(apk) as z:
     assert hashlib.sha256(z.read(libs[0])).hexdigest() == expected_sha
     assert 'classes.dex' in z.namelist()
 PY
-sha256sum "$work/provider-study-$abi.apk" | tee "$work/apk-sha256.txt"
+sha256sum "$work/$apk_name" | tee "$work/apk-sha256.txt"
 echo "PASS: $abi diagnostic APK packaging, exact native digest, not runtime"
