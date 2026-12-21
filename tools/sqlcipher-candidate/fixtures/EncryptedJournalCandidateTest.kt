@@ -65,7 +65,8 @@ class EncryptedJournalCandidateTest {
         assertTrue(database.isFile && database.length() > 0)
         val header = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
         val marker = id.toString().toByteArray(Charsets.UTF_8)
-        val files = listOf(database, File(database.path + "-wal"), File(database.path + "-journal"))
+        val files = listOf(database, File(database.path + "-wal"), File(database.path + "-journal"),
+            File(database.path + "-shm"))
         for (file in files.filter { it.isFile }) {
             val bytes = file.readBytes()
             assertFalse("Unexpected clear SQLite header", file == database && bytes.take(header.size) == header.toList())
