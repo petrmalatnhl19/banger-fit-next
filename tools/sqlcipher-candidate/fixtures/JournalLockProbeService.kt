@@ -9,6 +9,7 @@ import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import android.os.Process
+import cz.banger.fit.data.peer.JournalInitializationMarkerCandidate
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.channels.FileLock
@@ -31,17 +32,35 @@ class JournalLockProbeService : Service() {
 
     override fun onBind(intent: Intent): IBinder {
         check(Application.getProcessName().endsWith(":journal_probe"))
-        val name = checkNotNull(intent.getStringExtra("fixture"))
-        require(name.startsWith("synthetic-peer-") && name.endsWith(".lock") && File(name).name == name)
-        val file = RandomAccessFile(File(noBackupFilesDir, name), "rw")
+        val pendingDirectory = pendingDirectory(intent)
+        val path = pendingDirectory?.let { File(it, "journal.lock") } ?: standaloneLock(intent)
+        val file = RandomAccessFile(path, "rw")
         try {
             check(descriptor == null)
             held = checkNotNull(file.channel.tryLock())
             descriptor = file
+            pendingDirectory?.let {
+                JournalInitializationMarkerCandidate(File(it, "initialization.marker")).persistPending()
+            }
         } finally {
             if (descriptor !== file) file.close()
         }
         return endpoint.binder
+    }
+
+    private fun standaloneLock(intent: Intent): File {
+        val name = checkNotNull(intent.getStringExtra("fixture"))
+        require(name.startsWith("synthetic-peer-") && name.endsWith(".lock") && File(name).name == name)
+        return File(noBackupFilesDir, name)
+    }
+
+    private fun pendingDirectory(intent: Intent): File? {
+        val name = intent.getStringExtra("pendingDirectory") ?: return null
+        require(name.startsWith("synthetic-integrated-") && File(name).name == name)
+        val root = noBackupFilesDir.canonicalFile
+        val directory = File(root, name)
+        require(directory.canonicalFile == directory && directory.isDirectory)
+        return directory
     }
 
     override fun onDestroy() {
