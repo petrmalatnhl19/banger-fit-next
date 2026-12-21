@@ -1028,11 +1028,12 @@ jobs:
           printf '%s\n' "ANDROID_USER_HOME=$ANDROID_USER_HOME" "ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME" "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           "$sdk_bin/avdmanager" create avd --name provider-api35 --package "$image" --path "$ANDROID_AVD_HOME/provider-api35.avd" <<< no
           test -s "$ANDROID_AVD_HOME/provider-api35.ini"
-          # Default emulator userdata requires ~7.2 GiB; reserve 9 GiB for boot overhead.
+          # Run 100 measured the emulator's own minimum at 7372.80 MiB (6 GiB + 20%).
+          # Reserve 8 GiB; retain the emulator's own protection and unchanged userdata size.
           df -h "$ANDROID_AVD_HOME"
           free_kib=$(df -Pk "$ANDROID_AVD_HOME" | awk 'END {print $4}')
           [[ "$free_kib" =~ ^[0-9]+$ ]]
-          (( free_kib >= 9 * 1024 * 1024 )) || { echo "Insufficient disk space for 16 KiB emulator"; exit 1; }
+          (( free_kib >= 8 * 1024 * 1024 )) || { echo "Insufficient disk space for 16 KiB emulator"; exit 1; }
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Run exact synthetic provider probe on real 16 KiB image
         shell: bash
