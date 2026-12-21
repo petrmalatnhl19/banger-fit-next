@@ -21,6 +21,7 @@ expected = {
     },
     "JournalCrossProcessCandidateTest": {
         "remoteProcessExcludesLocalWriterAndDeathReleasesLock",
+        "remoteDeathAfterDurablePendingMarkerBlocksNewKeyAndDatabase",
     },
     "JournalExclusiveLockCandidateTest": {
         "competingWriterIsRejectedAndLaterObtainsLock", "callbackFailureReleasesLockWithoutRemovingFile",
