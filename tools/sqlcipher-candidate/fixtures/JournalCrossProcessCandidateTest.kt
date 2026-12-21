@@ -121,4 +121,60 @@ class JournalCrossProcessCandidateTest {
             assertTrue(directory.deleteRecursively())
         }
     }
+
+    private fun withIntegratedFixture(block: (File, String, KeyStore, JournalIntegratedBackendCandidate) -> Unit) {
+        val directory = Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-integrated-")
+            .toFile().canonicalFile
+        val alias = "banger-fit-synthetic-${UUID.randomUUID()}"
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        try {
+            check(!keys.containsAlias(alias))
+            block(directory, alias, keys, JournalIntegratedBackendCandidate(context, directory, alias))
+        } finally {
+            if (keys.containsAlias(alias)) keys.deleteEntry(alias)
+            assertTrue(directory.deleteRecursively())
+        }
+    }
+
+    private fun boundaryIntent(directory: File, alias: String, boundary: String): Intent =
+        peerIntent().putExtra("pendingDirectory", directory.name).putExtra("alias", alias)
+            .putExtra("boundary", boundary)
+
+    @Test
+    fun remoteDeathAfterWrappingKeyPreservesEnvelopeAndBlocksInitialization() =
+        withIntegratedFixture { directory, alias, keys, backend ->
+            backend.exclusive { backend.persistPending() }
+            val lock = File(directory, "journal.lock")
+            bindAndTerminate(boundaryIntent(directory, alias, "envelope"), lock)
+            val envelope = File(directory, "journal.envelope")
+            val encoded = envelope.readBytes()
+            assertTrue(keys.containsAlias(alias))
+            val restarted = JournalIntegratedBackendCandidate(context, directory, alias)
+            assertEquals(KeyActivation.RECOVERY_REQUIRED, JournalKeyLifecycleCandidate(restarted).activate(true))
+            assertEquals(EnvelopeState.AUTHENTICATED, restarted.exclusive { restarted.snapshot().envelope })
+            assertArrayEquals(encoded, envelope.readBytes())
+            assertArrayEquals(byteArrayOf(1), File(directory, "initialization.marker").readBytes())
+            assertFalse(File(directory, "journal.db").exists())
+        }
+
+    @Test
+    fun remoteDeathAfterReadyMarkerReopensExistingVerifiedDatabase() =
+        withIntegratedFixture { directory, alias, keys, backend ->
+            backend.exclusive {
+                backend.persistPending()
+                backend.createAndVerifyWrappedKey()
+                backend.initializeAndVerifyDatabase()
+            }
+            val envelope = File(directory, "journal.envelope")
+            val main = File(directory, "journal.db")
+            val encoded = envelope.readBytes()
+            val databaseBytes = main.readBytes()
+            bindAndTerminate(boundaryIntent(directory, alias, "ready"), File(directory, "journal.lock"))
+            assertArrayEquals(byteArrayOf(2), File(directory, "initialization.marker").readBytes())
+            assertArrayEquals(databaseBytes, main.readBytes())
+            val restarted = JournalIntegratedBackendCandidate(context, directory, alias)
+            assertEquals(KeyActivation.EXISTING_VERIFIED, JournalKeyLifecycleCandidate(restarted).activate(true))
+            assertTrue(keys.containsAlias(alias))
+            assertArrayEquals(encoded, envelope.readBytes())
+        }
 }
