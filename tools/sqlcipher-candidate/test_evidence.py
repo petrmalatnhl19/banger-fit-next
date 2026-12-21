@@ -1,4 +1,4 @@
-"""Require execution evidence for both encrypted Room and Android Keystore tests."""
+"""Require execution evidence for all synthetic Android security tests."""
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -9,6 +9,9 @@ expected = {
     },
     "KeystoreEnvelopeCandidateTest": {
         "randomNonceRoundTripAndAuthenticatedContext", "wrongAndMissingKeyDoNotRegenerate",
+    },
+    "KeyLifecycleDecisionCandidateTest": {
+        "onlyTwoCompleteStatesAreEligibleAcrossAllCombinations", "completeStatesDoNotConfuseCreationAndOpen",
     },
 }
 passed = {name: set() for name in expected}
