@@ -31,15 +31,15 @@ internal object JournalFileStateCandidate {
     }
 
     fun inspect(main: Path): DatabaseState {
-        val parent = main.parent ?: return DatabaseState.UNKNOWN
-        if (kind(parent) != Kind.DIRECTORY) return DatabaseState.UNKNOWN
+        val parent = main.parent
+        if (parent == null || kind(parent) != Kind.DIRECTORY) return DatabaseState.UNKNOWN
         val primary = kind(main)
         val sidecars = listOf("-wal", "-shm", "-journal").map { suffix ->
             kind(main.resolveSibling(main.fileName.toString() + suffix))
         }
         val allowed = setOf(Kind.ABSENT, Kind.REGULAR)
-        if (primary !in allowed || sidecars.any { it !in allowed }) return DatabaseState.UNKNOWN
         return when {
+            primary !in allowed || sidecars.any { it !in allowed } -> DatabaseState.UNKNOWN
             primary == Kind.REGULAR -> DatabaseState.MAIN_PRESENT
             sidecars.any { it == Kind.REGULAR } -> DatabaseState.ORPHAN_ARTIFACTS
             else -> DatabaseState.ABSENT
