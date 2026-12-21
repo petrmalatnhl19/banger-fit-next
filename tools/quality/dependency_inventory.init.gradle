@@ -34,6 +34,14 @@ gradle.projectsEvaluated {
                 result.allDependencies.each { dep ->
                     if (dep instanceof UnresolvedDependencyResult) {
                         unresolved.add([scope: scope, requested: dep.attempted.displayName])
+                        // Preserve the actual resolution cause without changing fail-closed behavior.
+                        if (dep.attempted.displayName.startsWith('local.synthetic:sqlcipher-openssl-room-study:')) {
+                            def cause = dep.failure
+                            for (int depth = 0; cause != null && depth < 8; depth++) {
+                                logger.error("Synthetic Room resolution failure [${scope}]: ${cause.class.simpleName}: ${cause.message}")
+                                cause = cause.cause
+                            }
+                        }
                     }
                 }
                 configurations.add([scope: scope, modules: count])
