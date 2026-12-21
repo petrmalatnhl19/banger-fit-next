@@ -8,64 +8,43 @@ import org.junit.Test
  * An eligible decision never authenticates a key, opens a DB or authorizes creation.
  */
 class KeyLifecycleDecisionCandidateTest {
-    private enum class Database { ABSENT, MAIN_PRESENT, ORPHAN_ARTIFACTS, UNKNOWN }
-    private enum class Envelope { ABSENT, AUTHENTICATED, INVALID_OR_PARTIAL, UNKNOWN }
-    private enum class Alias { ABSENT, USABLE, UNUSABLE, UNKNOWN }
-    private enum class Record { ABSENT, PENDING, READY, UNKNOWN }
-    private enum class Decision { ELIGIBLE_FRESH, ATTEMPT_EXISTING_OPEN, HOLD }
-
-    private data class Snapshot(
-        val database: Database,
-        val envelope: Envelope,
-        val alias: Alias,
-        val record: Record,
-    )
-
-    private fun classify(state: Snapshot): Decision = when (state) {
-        Snapshot(Database.ABSENT, Envelope.ABSENT, Alias.ABSENT, Record.ABSENT) ->
-            Decision.ELIGIBLE_FRESH
-        Snapshot(Database.MAIN_PRESENT, Envelope.AUTHENTICATED, Alias.USABLE, Record.READY) ->
-            Decision.ATTEMPT_EXISTING_OPEN
-        else -> Decision.HOLD
+    private fun snapshots(): List<KeySnapshot> = DatabaseState.entries.flatMap { database ->
+        EnvelopeState.entries.flatMap { envelope -> aliasRecordStates(database, envelope) }
     }
 
-    private fun snapshots(): List<Snapshot> = Database.entries.flatMap { database ->
-        Envelope.entries.flatMap { envelope -> aliasRecordStates(database, envelope) }
-    }
-
-    private fun aliasRecordStates(database: Database, envelope: Envelope): List<Snapshot> =
-        Alias.entries.flatMap { alias ->
-            Record.entries.map { record -> Snapshot(database, envelope, alias, record) }
+    private fun aliasRecordStates(database: DatabaseState, envelope: EnvelopeState): List<KeySnapshot> =
+        AliasState.entries.flatMap { alias ->
+            InitializationState.entries.map { record -> KeySnapshot(database, envelope, alias, record) }
         }
 
     @Test
     fun onlyTwoCompleteStatesAreEligibleAcrossAllCombinations() {
-        val counts = Decision.entries.associateWith { 0 }.toMutableMap()
+        val counts = KeyDecision.entries.associateWith { 0 }.toMutableMap()
         for (state in snapshots()) {
-            val decision = classify(state)
+            val decision = classifyKeySnapshot(state)
             counts[decision] = counts.getValue(decision) + 1
-            if (state.record == Record.PENDING || state.database == Database.ORPHAN_ARTIFACTS) {
-                assertEquals(Decision.HOLD, decision)
+            if (state.record == InitializationState.PENDING || state.database == DatabaseState.ORPHAN_ARTIFACTS) {
+                assertEquals(KeyDecision.HOLD, decision)
             }
         }
-        assertEquals(1, counts.getValue(Decision.ELIGIBLE_FRESH))
-        assertEquals(1, counts.getValue(Decision.ATTEMPT_EXISTING_OPEN))
-        assertEquals(254, counts.getValue(Decision.HOLD))
+        assertEquals(1, counts.getValue(KeyDecision.ELIGIBLE_FRESH))
+        assertEquals(1, counts.getValue(KeyDecision.ATTEMPT_EXISTING_OPEN))
+        assertEquals(254, counts.getValue(KeyDecision.HOLD))
     }
 
     @Test
     fun completeStatesDoNotConfuseCreationAndOpen() {
         assertEquals(
-            Decision.ELIGIBLE_FRESH,
-            classify(Snapshot(Database.ABSENT, Envelope.ABSENT, Alias.ABSENT, Record.ABSENT)),
+            KeyDecision.ELIGIBLE_FRESH,
+            classifyKeySnapshot(KeySnapshot(DatabaseState.ABSENT, EnvelopeState.ABSENT, AliasState.ABSENT, InitializationState.ABSENT)),
         )
         assertEquals(
-            Decision.ATTEMPT_EXISTING_OPEN,
-            classify(Snapshot(Database.MAIN_PRESENT, Envelope.AUTHENTICATED, Alias.USABLE, Record.READY)),
+            KeyDecision.ATTEMPT_EXISTING_OPEN,
+            classifyKeySnapshot(KeySnapshot(DatabaseState.MAIN_PRESENT, EnvelopeState.AUTHENTICATED, AliasState.USABLE, InitializationState.READY)),
         )
         assertEquals(
-            Decision.HOLD,
-            classify(Snapshot(Database.ORPHAN_ARTIFACTS, Envelope.AUTHENTICATED, Alias.USABLE, Record.READY)),
+            KeyDecision.HOLD,
+            classifyKeySnapshot(KeySnapshot(DatabaseState.ORPHAN_ARTIFACTS, EnvelopeState.AUTHENTICATED, AliasState.USABLE, InitializationState.READY)),
         )
     }
 }
