@@ -26,6 +26,10 @@ expected = {
     "JournalFileStateCandidateTest": {
         "absentAndOrphanAndMainArtifactsAreDistinct", "missingParentOrWrongObjectTypesAreUnknownNotFresh",
     },
+    "JournalInitializationMarkerCandidateTest": {
+        "markerTransitionsAreDurableAcrossNewInstancesAndCannotRegress",
+        "malformedAndRecoveryArtifactsArePreservedWithoutAutomaticRepair",
+    },
 }
 passed = {name: set() for name in expected}
 for report in root.rglob("TEST-*.xml"):
