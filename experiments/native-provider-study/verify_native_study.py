@@ -4,7 +4,12 @@ import re
 import sys
 
 
-def verify(work: Path) -> None:
+MACHINES = {"x86_64": "Advanced Micro Devices X86-64", "arm64-v8a": "AArch64"}
+
+
+def verify(work: Path, abi: str = "x86_64") -> None:
+    if abi not in MACHINES:
+        raise ValueError("Unsupported diagnostic ABI")
     log = (work / "sqlcipher.log").read_text()
     flags = (work / "provider-flags.txt").read_text().split()
     if len(flags) != 30 or flags.count("-DSQLCIPHER_CRYPTO_OPENSSL") != 1:
@@ -21,7 +26,7 @@ def verify(work: Path) -> None:
     if not all(token in link_map for token in ("sqlcipher_openssl_setup", "sqlcipher_openssl_get_provider_name", "libcrypto.a(")):
         raise ValueError("Missing linked OpenSSL evidence")
     elf = (work / "elf.txt").read_text()
-    if not re.search(r"Class:\s+ELF64", elf) or "Advanced Micro Devices X86-64" not in elf:
+    if not re.search(r"Class:\s+ELF64", elf) or not re.search(r"^\s*Machine:\s+" + re.escape(MACHINES[abi]) + r"\s*$", elf, re.M):
         raise ValueError("Unexpected native architecture")
     loads = [line.split() for line in elf.splitlines() if line.strip().startswith("LOAD ")]
     if not loads or any(int(row[-1], 16) < 0x4000 or (int(row[1], 16) - int(row[2], 16)) % 0x4000 for row in loads):
@@ -32,12 +37,14 @@ def verify(work: Path) -> None:
     strings = (work / "strings.txt").read_text(errors="replace").splitlines()
     if "OpenSSL 3.5.10 1 Dec 2026" not in strings or "openssl" not in strings:
         raise ValueError("Missing exact OpenSSL version/provider strings")
-    print("PASS: native flags, linker map, x86_64 ELF alignment and dependency inventory")
+    print(f"PASS: native flags, linker map, {abi} ELF alignment and dependency inventory")
 
 
 if __name__ == "__main__":
     try:
-        verify(Path(sys.argv[1]))
+        if len(sys.argv) not in (2, 3):
+            raise ValueError("Usage: verify_native_study.py BUILD_DIR [ABI]")
+        verify(Path(sys.argv[1]), sys.argv[2] if len(sys.argv) == 3 else "x86_64")
     except (OSError, ValueError, IndexError) as error:
         print(f"BLOCKED: {error}", file=sys.stderr)
         sys.exit(1)
