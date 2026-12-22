@@ -43,6 +43,9 @@ expected = {
         "nativeWritableCorruptionHandlerPreservesMalformedSchema",
         "ordinarySqlErrorDoesNotTriggerRecoveryOrLoseRecords",
     },
+    "JournalTransactionAdmissionCandidateTest": {
+        "staleUnknownAndDuplicateWritesPreserveCommittedRow",
+    },
     "JournalEnvelopeStoreCandidateTest": {
         "freshEnvelopeAuthenticatesAndCannotBeReplaced", "corruptAndPartialEnvelopeEvidenceIsPreserved",
     },
