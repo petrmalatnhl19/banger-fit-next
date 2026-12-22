@@ -5,7 +5,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.nio.file.Files
 import java.security.KeyStore
 import java.util.UUID
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -14,7 +17,8 @@ class JournalTransactionAdmissionCandidateTest {
     @Test
     fun staleUnknownAndDuplicateWritesPreserveCommittedRow() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val directory = Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-integrated-").toFile().canonicalFile
+        val directory = Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-integrated-")
+            .toFile().canonicalFile
         val alias = "banger-fit-synthetic-${UUID.randomUUID()}"
         val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         try {
