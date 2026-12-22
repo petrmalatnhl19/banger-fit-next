@@ -36,6 +36,13 @@ class MetadataTests(unittest.TestCase):
             self.assertEqual(variant["files"][0]["sha256"], repo.digest(b"synthetic-aar"))
             self.assertEqual(variant["files"][0]["url"], repo.STEM + ".aar")
 
+    def test_format_version_is_first_even_if_source_order_differs(self):
+        raw = json.dumps(self.source, sort_keys=True).encode()
+        with patch.object(repo, "MODULE_SHA", repo.digest(raw)):
+            result = repo.replacement_module(raw, b"synthetic-aar")
+        self.assertEqual(next(iter(json.loads(result))), "formatVersion")
+        self.assertEqual(json.loads(result)["formatVersion"], "1.1")
+
     def test_wrong_module_hash(self):
         with self.assertRaisesRegex(ValueError, "identity mismatch"):
             repo.replacement_module(json.dumps(self.source).encode(), b"aar")
