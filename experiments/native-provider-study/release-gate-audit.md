@@ -1,0 +1,51 @@
+# 07D5 — Native provider release-gate audit
+
+Date: 2026-12-22. Scope: isolated synthetic database provider study only. Production remains HOLD. No changes to application behavior, dependencies, security policy or release configuration. This is a technical evidence inventory, not a legal opinion or independent security review.
+
+## Verified baseline
+
+- Run 115 (51006571994): ARM64 native output and 16 KiB ELF/APK alignment PASS; downloaded native payload independently compared byte-for-byte against local JNI output. Actual ARM64 16 KiB execution NOT_RUN.
+- Run 116 (51008658848): 90 architecture checks, 52 bridge checks, 38 Android Room tests PASS; API 35 x86_64 page size 16384, both compatibility gates disabled. Locally rebuilt x86_64 SHA256 equals CI-recorded packaged native SHA256. APK was not uploaded in run 116; no independent byte comparison of its payload.
+- Physical ARM64 standalone 4 KiB diagnostic observed PASS in prior screenshot; not integrated Room or 16 KiB evidence.
+- Run 116 public dependency inventory contains 338 packages, no unresolved entries. Its OSV snapshot has no known findings; neither this nor passing tests substitutes for an independent security audit.
+- See ci-build-evidence.md for exact hashes, commits, scope and earlier evidence.
+
+## Source/license evidence inventory
+
+The following local file bytes were verified directly against the retained pinned Git commits or downloaded pinned source/toolchain archives. License identifiers below describe the observed text, not a compliance determination.
+
+| Component | Origin / version | Evidence path | SHA256 |
+| --- | --- | --- | --- |
+| SQLCipher Android wrapper | commit 3645fc3dd799365fffa611a16132887f479a0631 | LICENSE (three-clause BSD-style text) | 09e4af560ce2e3c9c2aa6b564e35947b03db7d1ae345f22a32793ed46542cc14 |
+| SQLCipher core | commit 9c847bda1c2a24f1fdec634399529253163766fc | LICENSE.md and identical LICENSE.txt (three-clause BSD-style text) | 2a2826f6acf46fa650730cf42cbb22a642be33a7ef119c9c4f4bf6daf3bef48e |
+| OpenSSL | 3.5.10, already reviewed source archive | LICENSE.txt (Apache 2.0) | 7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a |
+| Android NDK | r30, 30.0.16248370 | NOTICE | a3c12eee897f63991da71464b690433a15d0d74a508ce0e275436279bdcaff58 |
+| Android NDK toolchain | r30, 30.0.16248370 | NOTICE.toolchain | 6b8633011d874b75629180e60de13ebfd546a10e56dc7d0380a35f6609f30617 |
+
+Git object IDs for the wrapper LICENSE and core LICENSE.md/LICENSE.txt are 7167addca133ce72d9cb791929d2e168d9204bc2 and 3f71443161b6ff424ca4f335e910469f46ed4c44 respectively. Nine inspected wrapper C++ translation units retain Apache license references; several have Android Open Source Project copyright headers. Do not rely solely on the top-level SQLCipher license.
+
+Both reviewed native link maps report archive members from libcrypto.a, libc++_static.a, libc++abi.a, libunwind.a and the architecture-specific libclang_rt.builtins-*-android.a. Both retained ELF outputs dynamically require only libdl.so, liblog.so, libc.so and libm.so. Therefore static runtime and compiler-library notices must be explicitly classified, not inferred from dynamic NEEDED entries. NDK-wide notice files contain mixed toolchain licenses; distinguish linked components from tools used only to build. No conclusion that an entire toolchain license applies to the app is made here.
+
+## Packaging finding: OPEN (distribution blocker)
+
+Observed exact local input vendor-sqlcipher.aar SHA256 a3e7a7b853436fb00114b27e3e61724b1fe8dc67a03cdc24f62047d235839615. Neither outer vendor AAR nor nested classes.jar contained entry names matching license, notice or copyright. The prior local diagnostic-arm64-v8a.aar likewise had no such entry names. Its classes.jar matches the vendor's exact SHA256 5645a25ec54673d6593603d75ab19fd8db3ac9c4a3d83c74b28009b4bb3973d8. This does not establish that no attribution appears anywhere in documentation/resources, nor determine packaging of a future production APK. It identifies an actual missing standalone notice artifact in inspected archives.
+
+Observed sqlite-android.aar SHA256 61694731fb7108d40e2b9ffbb72af21f8b3de33b4af304130cc62f42fa5e001d contains META-INF/androidx/sqlite/sqlite/LICENSE.txt. This single file does not establish complete distribution compliance.
+
+Run 116 public inventory includes app releaseRuntimeClasspath (88 resolved modules) and core:data releaseRuntimeClasspath (21 modules); counts overlap and must not be added as unique shipped dependencies. The inventory includes test/build dependencies and a synthetic provider substitution; it is not a production software bill of materials. Reconcile eventual actual release APK/AAB contents and static link membership with notices before distribution.
+
+## Release gate register
+
+| Gate | State | Acceptance criterion / next action |
+| --- | --- | --- |
+| Reviewed native inputs and isolated build | PASS (study) | Preserve pinned source hashes, toolchain and flags. |
+| Cross-host native output reproducibility | PASS (study scope) | ARM64 direct byte comparison, x86_64 exact recorded digest; fresh full independent build and APK signing reproducibility not inferred. |
+| x86_64 16 KiB Room runtime | PASS (study) | Exact corrected artifact, 38/38; do not rerun without material change. |
+| ARM64 16 KiB Room runtime | OPEN | Compatible ARM64 device/emulator, actual page size and disabled compatibility; execute same integrated test suite on identified APK. Do not purchase hardware or CI capacity without approval. |
+| Source/license evidence | PARTIAL | Complete linked-component and embedded-third-party inventory, including upstream notices for AOSP/JNI sources and NDK runtime archives. |
+| Distribution notice package | OPEN | Create release-specific attribution/notice bundle from reviewed originals; ensure it survives final packaging and is available to recipients; validate legal obligations separately. |
+| Runtime dependency SBOM | OPEN | Derive actual release artifact inventory, identify exact versions/digests, static and dynamic native components, and license provenance; distinguish build/test-only inputs. |
+| Native independent security review | OPEN | Separate qualified review of provider substitution, native source/flags, crypto configuration, dependency/advisory assessment and build provenance; no self-certification. |
+| Recovery/release approval | OPEN | Review synthetic recovery, migration and key lifecycle coverage versus documented acceptance criteria; verify applicable release device coverage; record approval or explicitly retain HOLD. |
+
+Next engineering task: prepare reviewable machine-readable inventory and notice-packaging plan, with tests that fail closed on missing expected notices in the eventual distribution candidate. Do not insert test-only provider into production or mark license review or independent review complete. No additional CI run needed for this audit.
