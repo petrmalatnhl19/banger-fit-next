@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "scope": "retained-native-link-map-review-only",
+  "production": "HOLD",
+  "ndk_revision": "30.0.16248370",
+  "ndk_archive_sha256": "753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2",
+  "notice_evidence": [
+    {
+      "path": "NOTICE",
+      "sha256": "a3c12eee897f63991da71464b690433a15d0d74a508ce0e275436279bdcaff58"
+    },
+    {
+      "path": "NOTICE.toolchain",
+      "sha256": "6b8633011d874b75629180e60de13ebfd546a10e56dc7d0380a35f6609f30617"
+    },
+    {
+      "path": "toolchains/llvm/prebuilt/linux-x86_64/NOTICE",
+      "sha256": "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1"
+    },
+    {
+      "path": "toolchains/llvm/prebuilt/linux-x86_64/sysroot/NOTICE",
+      "sha256": "0ed879a95b81b7d73beb4bc8ca5d1899ce5e3d65cedecbb9b642fc34d00005e8"
+    }
+  ],
+  "abis": [
+    {
+      "abi": "arm64-v8a",
+      "link_map_sha256": "bd9d63b86fd8ce14ff64c95b0e8ed7afba43d11398e11d375ab730bbd3905807",
+      "archives": [
+        {
+          "archive": "libc++_static.a",
+          "origin": "NDK r30 pinned archive",
+          "relative_path": "toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_static.a",
+          "archive_sha256": "71fa8618e087652c7798bd33439cee372c697a049b48c5dfede1378af28cb9ce",
+          "referenced_member_count": 3,
+          "archive_unique_member_count": 54,
+          "referenced_members_sha256": "68417b2d9df5b51f9aac2ff9fbbcf1789406262a4b38dcb3f45c7ec768d36e98",
+          "notice_review_sources": [
+            "toolchains/llvm/prebuilt/linux-x86_64/NOTICE",
+            "NOTICE.toolchain",
+            "toolchains/llvm/prebuilt/linux-x86_64/sysroot/NOTICE"
+          ],
+          "attribution_status": "REVIEW_REQUIRED"
+        },
+        {
+          "archive": "libc++abi.a",
+          "origin": "NDK r30 pinned archive",
+          "relative_path": "toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++abi.a",
+          "archive_sha256": "6d5ae293f3b3952b75a88e478cd2056ceb8f7ca9ea2acb94685119e09cf7038a",
+          "referenced_member_count": 14,
+          "archive_unique_member_count": 18,
+          "referenced_members_sha256": "90de101573d2afae982a427f2f43537f5edc29a0ad6166af7e6062772f848004",
+          "notice_review_sources": [
+            "toolchains/llvm/prebuilt/linux-x86_64/NOTICE",
+            "NOTICE.toolchain",
+            "toolchains/llvm/prebuilt/linux-x86_64/sysroot/NOTICE"
+          ],
+          "attribution_status": "REVIEW_REQUIRED"
+        },
+        {
+          "archive": "libunwind.a",
+          "origin": "NDK r30 pinned archive",
+          "relative_path": "toolchains/llvm/prebuilt/linux-x86_64/lib/clang/21/lib/linux/aarch64/libunwind.a",
+          "archive_sha256": "bfbe474acf75b59fd2f19f0b7210588aa662410d5d8d0996812fe50e9e0143ab",
+          "referenced_member_count": 4,
+          "archive_unique_member_count": 9,
+          "referenced_members_sha256": "2a3c37c5c1ff35e3baf7599810ddcbac151bdfe99f398d0c363077046bad1859",
+          "notice_review_sources": [
+            "toolchains/llvm/prebuilt/linux-x86_64/NOTICE",
+            "NOTICE.toolchain"
+          ],
+          "attribution_status": "REVIEW_REQUIRED"
+        },
+        {
+          "archive": "libclang_rt.builtins-aarch64-android.a",
+          "origin": "NDK r30 pinned archive",
+          "relative_path": "toolchains/llvm/prebuilt/linux-x86_64/lib/clang/21/lib/linux/libclang_rt.builtins-aarch64-android.a",
+          "archive_sha256": "7e900bcdd0bb6f05824fd7e96c9309ee9c47c22751a1b3c98242d1f4902e4632",
+          "referenced_member_count": 12,
+          "archive_unique_member_count": 287,
+          "referenced_members_sha256": "29392add56a0dd0da3e376960f48c3f4d182b84c870498e329c71cc808a896a5",
+          "notice_review_sources": [
+            "toolchains/llvm/prebuilt/linux-x86_64/NOTICE",
+            "NOTICE.toolchain"
+          ],
+          "attribution_status": "REVIEW_REQUIRED"
+        },
+        {
+          "archive": "libcrypto.a",
+          "origin": "previously built OpenSSL 3.5.10",
+          "relative_path": "android/sqlcipher/src/main/jni/sqlcipher/android-libs/arm64-v8a/libcrypto.a",
+          "archive_sha256": "d7bd28b756a8affe34ad814699d42f45a522e5b371d9a50482ad8752fc05d071",
+          "referenced_member_count": 819,
+          "archive_unique_member_count": 1012,
+          "referenced_members_sha256": "1e506ea1e35564876f8ff5fc35713d71c4c5e171312b241fc9777372f81265cd",
+          "notice_review_sources": [
+            "openssl/LICENSE.txt (notice-inventory.json)"
+          ],
+          "attribution_status": "REVIEW_REQUIRED"
+        }
+      ]
+    },
+    {
+      "abi": "x86_64",
+      "link_map_sha256": "1326337cf215fe27e7b59856297b6dd1d297217596e7bb4d2013c72f64f42e15",
+      "archives": [
+        {
+          "archive": "libc++_static.a",
+          "origin": "NDK r30 pinned archive",
+          "relative_path": "toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_static.a",
+          "archive_sha256": "52a38e8c35a819c2d814b6927a26f31a177d2fbbed10e6688a41f3ddb78f3150",
+          "referenced_member_count": 3,
+          "archive_unique_member_count": 54,
+          "referenced_members_sha256": "68417b2d9df5b51f9aac2ff9fbbcf1789406262a4b38dcb3f45c7ec768d36e98",
+          "notice_review_sources": [
+            "toolchains/llvm/prebuilt/linux-x86_64/NOTICE",
+            "NOTICE.toolchain",
+            "toolchains/llvm/prebuilt/linux-x86_64/sysroot/NOTICE"
+          ],
+          "attribution_status": "REVIEW_REQUIRED"
+        },
+        {
+          "archive": "libc++abi.a",
+          "origin": "NDK r30 pinned archive",
+          "relative_path": "toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++abi.a",
+          "archive_sha256": "b80475a1cd6e5586d1c6a6ffcdf1b7ebc1a3dbef714830e7f4b2c3484ead8150",
+          "referenced_member_count": 14,
+          "archive_unique_member_count": 18,
+          "referenced_members_sha256": "90de101573d2afae982a427f2f43537f5edc29a0ad6166af7e6062772f848004",
+          "notice_review_sources": [
+            "toolchains/llvm/prebuilt/linux-x86_64/NOTICE",
+            "NOTICE.toolchain",
+            "toolchains/llvm/prebuilt/linux-x86_64/sysroot/NOTICE"
+          ],
+          "attribution_status": "REVIEW_REQUIRED"
+        },
+        {
+          "archive": "libclang_rt.builtins-x86_64-android.a",
+          "origin": "NDK r30 pinned archive",
+          "relative_path": "toolchains/llvm/prebuilt/linux-x86_64/lib/clang/21/lib/linux/libclang_rt.builtins-x86_64-android.a",
+          "archive_sha256": "651d6f27f75e448e744231ff09a6727525612f4f887f708ca4b5d77f3cec45a3",
+          "referenced_member_count": 1,
+          "archive_unique_member_count": 158,
+          "referenced_members_sha256": "f358d396b7b472d7d298c9c896220467ae673f4d7ae6d1c1295c99737c3b6183",
+          "notice_review_sources": [
+            "toolchains/llvm/prebuilt/linux-x86_64/NOTICE",
+            "NOTICE.toolchain"
+          ],
+          "attribution_status": "REVIEW_REQUIRED"
+        },
+        {
+          "archive": "libunwind.a",
+          "origin": "NDK r30 pinned archive",
+          "relative_path": "toolchains/llvm/prebuilt/linux-x86_64/lib/clang/21/lib/linux/x86_64/libunwind.a",
+          "archive_sha256": "e310290bd80569adc4c8450216ffff87d828688b8bd0eee9791c6ceb9aa9a68b",
+          "referenced_member_count": 4,
+          "archive_unique_member_count": 9,
+          "referenced_members_sha256": "2a3c37c5c1ff35e3baf7599810ddcbac151bdfe99f398d0c363077046bad1859",
+          "notice_review_sources": [
+            "toolchains/llvm/prebuilt/linux-x86_64/NOTICE",
+            "NOTICE.toolchain"
+          ],
+          "attribution_status": "REVIEW_REQUIRED"
+        },
+        {
+          "archive": "libcrypto.a",
+          "origin": "previously built OpenSSL 3.5.10",
+          "relative_path": "android/sqlcipher/src/main/jni/sqlcipher/android-libs/x86_64/libcrypto.a",
+          "archive_sha256": "fcb6276caa498d91f125d7936c6e50265a36598ba5700a10c6c174a4b7f876dc",
+          "referenced_member_count": 829,
+          "archive_unique_member_count": 1021,
+          "referenced_members_sha256": "f8cdf50a2d19a8ec69bef181d64cb51a1f8ec55e1761ce7a8c9950fff37c263a",
+          "notice_review_sources": [
+            "openssl/LICENSE.txt (notice-inventory.json)"
+          ],
+          "attribution_status": "REVIEW_REQUIRED"
+        }
+      ]
+    }
+  ],
+  "open_gates": [
+    "per-member license attribution",
+    "linked-versus-build-tool license classification",
+    "embedded source notices",
+    "independent distribution review"
+  ]
+}
