@@ -9,7 +9,16 @@ data class KeyRecoveryEvidence(
     val snapshot: Snapshot?, val retirementAuthorized: Boolean,
     val newDatabaseVerified: Boolean, val durableEvidenceVerified: Boolean
 )
-fun keyDecision(e: KeyRecoveryEvidence): KeyDecision {
+fun keyDecision(e: KeyRecoveryEvidence): KeyDecision = evaluateKeyPolicy(e, false)
+
+fun boundKeyDecision(expected: RecoveryIdentity, input: KeyRecoveryEvidence, evidence: List<BoundEvidence>): KeyDecision {
+    if (expected.transaction.isBlank() || expected.old != input.old || expected.replacement != input.replacement) return KeyDecision.HOLD
+    if (evidence.any { it.identity != expected || !it.verified } || evidence.groupBy { it.purpose }.any { it.value.size != 1 }) return KeyDecision.HOLD
+    val complete = evidence.map { it.purpose }.toSet() == EvidencePurpose.values().toSet()
+    return evaluateKeyPolicy(input, complete)
+}
+
+private fun evaluateKeyPolicy(e: KeyRecoveryEvidence, boundApproval: Boolean): KeyDecision {
     if (e.old.generation < 0 || e.replacement.generation <= e.old.generation ||
         e.old.identity.isBlank() || e.replacement.identity.isBlank() ||
         e.old.identity == e.replacement.identity ||
@@ -18,7 +27,7 @@ fun keyDecision(e: KeyRecoveryEvidence): KeyDecision {
         return KeyDecision.HOLD
     return when (classify(e.snapshot)) {
         Decision.REVIEW_REQUIRED, Decision.POST_SWITCH_REVIEW -> KeyDecision.RETAIN_PAIR
-        Decision.RESTORED_CANDIDATE -> if (e.retirementAuthorized && e.newDatabaseVerified && e.durableEvidenceVerified)
+        Decision.RESTORED_CANDIDATE -> if (boundApproval)
             KeyDecision.RETIREMENT_REVIEW else KeyDecision.RETAIN_PAIR
         else -> KeyDecision.HOLD
     }
