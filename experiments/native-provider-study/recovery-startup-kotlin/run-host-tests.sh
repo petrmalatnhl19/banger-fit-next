@@ -4,8 +4,8 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 for tool in kotlinc java timeout; do command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }; done
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
-sources=(RecoveryClassifier.kt ClassifierTest.kt GenerationGate.kt GenerationGateTest.kt RecoveryCoordinator.kt CoordinatorTest.kt KeyLifecycle.kt KeyLifecycleTest.kt TransactionEvidence.kt TransactionEvidenceTest.kt JournalRecord.kt JournalRecordTest.kt JournalCodec.kt JournalCodecTest.kt JournalAuthenticator.kt JournalAuthenticatorTest.kt)
-tests=(ClassifierTestKt GenerationGateTestKt CoordinatorTestKt KeyLifecycleTestKt TransactionEvidenceTestKt JournalRecordTestKt JournalCodecTestKt JournalAuthenticatorTestKt)
+sources=(RecoveryClassifier.kt ClassifierTest.kt GenerationGate.kt GenerationGateTest.kt RecoveryCoordinator.kt CoordinatorTest.kt KeyLifecycle.kt KeyLifecycleTest.kt TransactionEvidence.kt TransactionEvidenceTest.kt JournalRecord.kt JournalRecordTest.kt JournalCodec.kt JournalCodecTest.kt JournalAuthenticator.kt JournalAuthenticatorTest.kt JournalFileStore.kt JournalFileStoreTest.kt)
+tests=(ClassifierTestKt GenerationGateTestKt CoordinatorTestKt KeyLifecycleTestKt TransactionEvidenceTestKt JournalRecordTestKt JournalCodecTestKt JournalAuthenticatorTestKt JournalFileStoreTestKt)
 kotlinc -version
 java -version
 timeout 120 kotlinc "${sources[@]}" -include-runtime -d "$tmp/tests.jar"
