@@ -8,22 +8,17 @@ internal class JournalTransactionAdmissionCandidate(
     // Invoke on an IO worker. No suspension or database handle escape.
     fun insert(expected: Long, row: JournalRow): Boolean {
         require(expected >= 0)
-        return backend.withVerifiedDatabase { database ->
-            if (verifiedGeneration() != expected) {
-                false
-            } else {
-                val connection = database.openHelper.writableDatabase
-                connection.beginTransaction()
-                try {
-                    connection.execSQL(
-                        "INSERT INTO activity_journal (entry_id, kind, day_epoch) VALUES (?, ?, ?)",
-                        arrayOf<Any>(row.id, row.kind, row.dayEpoch),
-                    )
-                    connection.setTransactionSuccessful()
-                } finally {
-                    connection.endTransaction()
-                }
-                true
+        return backend.withAdmittedDatabase({ verifiedGeneration() == expected }) { database ->
+            val connection = database.openHelper.writableDatabase
+            connection.beginTransaction()
+            try {
+                connection.execSQL(
+                    "INSERT INTO activity_journal (entry_id, kind, day_epoch) VALUES (?, ?, ?)",
+                    arrayOf<Any>(row.id, row.kind, row.dayEpoch),
+                )
+                connection.setTransactionSuccessful()
+            } finally {
+                connection.endTransaction()
             }
         }
     }
