@@ -1,3 +1,7 @@
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -29,5 +33,37 @@ fun main() {
     check(runCatching { adapter.commit(1) { error("failure") } }.isFailure)
     check(adapter.commit(1) { writes++ })
     check(writes == 3)
-    println("PASS: shared owner write admission")
+    verifyConcurrentSwitch()
+    println("PASS: shared owner write admission and concurrent switch")
+}
+
+private fun verifyConcurrentSwitch() {
+    val owner = TestWriteOwner()
+    val adapter = RecoveryWriteAdmission(owner)
+    val entered = CountDownLatch(1)
+    val release = CountDownLatch(1)
+    val attempting = CountDownLatch(1)
+    val writer = FutureTask {
+        adapter.commit(0) {
+            entered.countDown()
+            check(release.await(3, TimeUnit.SECONDS))
+        }
+    }
+    val switcher = FutureTask {
+        attempting.countDown()
+        owner.switchTo(1)
+    }
+    thread(isDaemon = true) { writer.run() }
+    try {
+        check(entered.await(3, TimeUnit.SECONDS))
+        thread(isDaemon = true) { switcher.run() }
+        check(attempting.await(3, TimeUnit.SECONDS))
+        check(!switcher.isDone)
+    } finally {
+        release.countDown()
+    }
+    check(writer.get(3, TimeUnit.SECONDS))
+    switcher.get(3, TimeUnit.SECONDS)
+    check(!adapter.commit(0) { error("stale after switch") })
+    check(adapter.commit(1) {})
 }
