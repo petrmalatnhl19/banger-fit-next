@@ -1,0 +1,69 @@
+import unittest
+import verify_arm64_transcript as verifier
+
+
+def bundle(case, current, code):
+    cls, test = case
+    return '\n'.join((f'INSTRUMENTATION_STATUS: class={cls}',
+                      f'INSTRUMENTATION_STATUS: test={test}',
+                      f'INSTRUMENTATION_STATUS: current={current}',
+                      'INSTRUMENTATION_STATUS: numtests=38',
+                      f'INSTRUMENTATION_STATUS_CODE: {code}')) + '\n'
+
+
+class TranscriptTests(unittest.TestCase):
+    def setUp(self):
+        self.expected = verifier.expected_matrix()
+        self.cases = sorted(self.expected)
+        self.text = ''.join(bundle(case, i, 1) + bundle(case, i, 0)
+                            for i, case in enumerate(self.cases, 1)) + 'INSTRUMENTATION_CODE: -1\n'
+
+    def test_exact_matrix_passes(self):
+        result = verifier.verify(self.text, self.expected)
+        self.assertEqual(result['tests_passed'], 38)
+        self.assertEqual(result['device_identity'], 'NOT_VERIFIED_BY_THIS_TOOL')
+        self.assertEqual(result['apk_identity'], 'NOT_VERIFIED_BY_THIS_TOOL')
+
+    def test_missing_case(self):
+        text = self.text.replace(bundle(self.cases[-1], 38, 1) + bundle(self.cases[-1], 38, 0), '')
+        with self.assertRaisesRegex(ValueError, 'Incomplete'):
+            verifier.verify(text, self.expected)
+
+    def test_failure_skip_and_unknown_code(self):
+        for code in (-2, -3, -4, 2):
+            with self.subTest(code=code), self.assertRaisesRegex(ValueError, 'failed, skipped'):
+                verifier.verify(self.text.replace('STATUS_CODE: 0', f'STATUS_CODE: {code}', 1), self.expected)
+
+    def test_duplicate_test(self):
+        with self.assertRaises(ValueError):
+            verifier.verify(self.text.replace('INSTRUMENTATION_CODE: -1',
+                            bundle(self.cases[0], 1, 1) + bundle(self.cases[0], 1, 0) + 'INSTRUMENTATION_CODE: -1'),
+                            self.expected)
+
+    def test_wrong_reported_count(self):
+        with self.assertRaisesRegex(ValueError, 'reported test count'):
+            verifier.verify(self.text.replace('numtests=38', 'numtests=37', 1), self.expected)
+
+    def test_unexpected_identity(self):
+        with self.assertRaisesRegex(ValueError, 'Unexpected test identity'):
+            verifier.verify(self.text.replace(self.cases[0][1], 'unrelatedTest', 1), self.expected)
+
+    def test_final_result_required(self):
+        for ending in ('', 'INSTRUMENTATION_CODE: 0', 'INSTRUMENTATION_CODE: -1\nINSTRUMENTATION_CODE: -1'):
+            with self.subTest(ending=ending), self.assertRaises(ValueError):
+                verifier.verify(self.text.replace('INSTRUMENTATION_CODE: -1', ending), self.expected)
+
+    def test_incomplete_or_duplicate_status_bundle(self):
+        for replacement in ('', 'INSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: current=1\n'):
+            with self.subTest(replacement=replacement), self.assertRaises(ValueError):
+                verifier.verify(self.text.replace('INSTRUMENTATION_STATUS: current=1\n', replacement, 1), self.expected)
+
+    def test_explicit_error_rejected(self):
+        for line in ('INSTRUMENTATION_FAILED: failed', 'INSTRUMENTATION_ABORTED: aborted',
+                     'INSTRUMENTATION_RESULT: shortMsg=crash'):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                verifier.verify(self.text + line, self.expected)
+
+    def test_test_after_final_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Status after final'):
+            verifier.verify(self.text + bundle(self.cases[0], 1, 1), self.expected)
