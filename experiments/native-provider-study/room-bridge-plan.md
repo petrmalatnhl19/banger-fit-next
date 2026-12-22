@@ -1,6 +1,6 @@
 # 07D4 — isolated provider replacement bridge (2026-12-21)
 
-Status: preparatory plan only, production HOLD unchanged. No source wiring or dependency changes in this checkpoint.
+Status (2026-12-22): isolated x86_64 Room + OpenSSL integration PASS, run 113. Production HOLD unchanged. Historical preparation checkpoints below describe their original state.
 
 ## Revalidated baseline
 
@@ -37,3 +37,18 @@ Executed successfully on a fresh partial checkout assembled from the actual bran
 Commits 093ee91e6ad50ffc6712628d13307f8e830215d9 and dc5d1d805d5058504d6ada6890cc642659ca9f4a add dependency graph isolation guard and six mocked graph tests (18 total bridge tests passed). Guard requires the single expected synthetic provider exactly in data debug androidTest compile/runtime, vendor provider absent, SQLite Android 2.7.0 selected. A separate public advisory input retains upstream vendor Java wrapper coordinate rather than treating unpublished local name as clean. Real resolved graph and advisory scan not executed. Native provider review remains separate.
 
 Next: wire isolated, budget-gated CI mode with actual native build, stage, Gradle strict verification and real graph guard, APK identity/alignment and runtime assertion. Do not mark integration passed until existing 38 Android test results are observed. No paid resources, merge, or production wiring.
+
+
+## Verified integration checkpoint (2026-12-22)
+
+**PASS (x86_64 synthetic test-only, not production release).** [Foundation run 113](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50976879218), job 157375419827, tested commit acb312ee8a3225b27293ae38587eba6a6ca46bdf. All executed job steps passed. No merge or changes to the production app. The existing budget approval remains enforced.
+
+- Run 111 diagnosed Gradle metadata ordering (formatVersion must be first). Commits f5c20e817635d4359aec951c95be0a5084b48c52 and 398680c639142b1e5dc36f9a026c7f9e91eed4fd fixed serialization and added regression coverage. Run 112 passed strict graph, compile, APK alignment and identity; emulator preparation stopped. Run 113 added disposable runner disk reclamation and explicit diagnostics; 14,334,672 KiB free before emulator boot versus the unchanged 8,388,608 KiB minimum.
+- 90 static tests and 27 bridge tests passed. Exact reviewed OpenSSL 3.5.10 source digest and signature, all 30 native defines, linker map, native dependencies and ELF checks passed.
+- Resolved inventory: 338 Maven versions, 61 configurations; expected local synthetic coordinate only in the two test classpaths, vendor provider absent, SQLite Android 2.7.0. Strict artifact preflight passed all 18 data configurations. OSV reported 0 affected versions in the public Maven scan; this does not certify the native source or unpublished artifact.
+- Test APK SHA256: f63d8517d84f09480b33a6a5524752153146c1305bc051a7e66d2c007dfc9fc5. Exact packaged lib/x86_64/libsqlcipher.so SHA256: 36ea7e4810ad62efb905303e930b6f7616b66c11483c26616ad329ade397a67e, identical to the native build and run 112. APK/ELF alignment passed. Repeated same-digest observation is not independent cross-host reproducibility certification.
+- Actual Android API 35 x86_64 image revision 5, PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true. Runtime identity: SQLCipher 4.22.0 Community, SQLite 3.55.0, provider openssl, OpenSSL 3.5.10.
+- All 38 distinct named instrumentation cases passed, zero failures, errors or skips. XML evidence independently downloaded and checked against artifact digest, and both existing exact-name evidence gates passed. Group counts: RoomJournalRepositoryTest 5; EncryptedJournalCandidateTest 2; KeystoreEnvelopeCandidateTest 4; KeyLifecycleDecisionCandidateTest 2; KeyLifecycleCoordinatorCandidateTest 3; JournalCrossProcessCandidateTest 4; JournalExclusiveLockCandidateTest 3; JournalFileStateCandidateTest 2; JournalIntegratedBackendCandidateTest 9; JournalEnvelopeStoreCandidateTest 2; JournalInitializationMarkerCandidateTest 2. Generated JournalDatabase schema v1 present.
+- [Evidence ZIP](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50976879218/artifacts/17513298686), artifact ID 17513298686, size 379582 bytes, SHA256 0321e613f35e84e794d5a3d9f53393073f0fdbe3be236901c02695482cd2c083; downloaded bytes matched and ZIP CRC validated. Retention expires 2026-12-29; this checkpoint is the durable summary, not a replacement for raw evidence.
+
+Decision: close the x86_64 integration feasibility experiment only. Next bounded gate: determine a reliable no-cost ARM64 16 KiB runtime target; require actual PAGE_SIZE=16384 and compatibility disabled, matching native library identity, and repeat the synthetic Room test matrix on ARM64. Do not equate the earlier physical ARM64 4 KiB probe or x86_64 result with this gate. Cross-host native reproducibility, independent native provenance/advisory review, license/NOTICE audit and recovery integration remain open production blockers. No main merge, real data migration, release, or paid service.
