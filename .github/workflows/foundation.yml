@@ -15,6 +15,7 @@ on:
           - unused-code
           - room-candidate
           - room-integration
+          - room-arm64-build
           - ksp-publisher-probe
           - sqlcipher-publisher-probe
           - sqlcipher-native-audit
@@ -1066,9 +1067,11 @@ jobs:
           cat "$RUNNER_TEMP/provider-runtime.txt"
 
   openssl_room_integration:
-    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'room-integration' && github.ref == 'refs/heads/engineering/07d-openssl-feasibility' }}
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && (inputs.mode == 'room-integration' || inputs.mode == 'room-arm64-build') && github.ref == 'refs/heads/engineering/07d-openssl-feasibility' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      STUDY_ABI: ${{ inputs.mode == 'room-arm64-build' && 'arm64-v8a' || 'x86_64' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -1109,7 +1112,7 @@ jobs:
           set -euo pipefail
           p=experiments/native-provider-study
           python3 -m unittest discover -s "$p/room-bridge" -v
-          GIT_TERMINAL_PROMPT=0 BANGER_BUILD_JOBS=4 bash "$p/build_native_study.sh" "$RUNNER_TEMP/provider-native" "$RUNNER_TEMP/provider-inputs" x86_64 r30
+          GIT_TERMINAL_PROMPT=0 BANGER_BUILD_JOBS=4 bash "$p/build_native_study.sh" "$RUNNER_TEMP/provider-native" "$RUNNER_TEMP/provider-inputs" "$STUDY_ABI" r30
       - name: Stage isolated synthetic Room fixture
         shell: bash
         run: |
@@ -1118,7 +1121,12 @@ jobs:
           for ext in aar module; do
             curl --fail --silent --show-error --proto '=https' --max-time 60 "$base.$ext" -o "$RUNNER_TEMP/vendor.$ext"
           done
-          python3 experiments/native-provider-study/room-bridge/prepare_room_bridge.py --disposable-checkout "$GITHUB_WORKSPACE" --vendor "$RUNNER_TEMP/vendor.aar" --vendor-module "$RUNNER_TEMP/vendor.module" --x86 "$RUNNER_TEMP/provider-native" --evidence "$RUNNER_TEMP/sqlcipher-evidence"
+          case "$STUDY_ABI" in
+            x86_64) native_option=--x86 ;;
+            arm64-v8a) native_option=--arm64 ;;
+            *) exit 1 ;;
+          esac
+          python3 experiments/native-provider-study/room-bridge/prepare_room_bridge.py --disposable-checkout "$GITHUB_WORKSPACE" --vendor "$RUNNER_TEMP/vendor.aar" --vendor-module "$RUNNER_TEMP/vendor.module" "$native_option" "$RUNNER_TEMP/provider-native" --evidence "$RUNNER_TEMP/sqlcipher-evidence"
       - name: Inspect integrated resolved graph in strict mode
         run: |
           ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
@@ -1141,14 +1149,14 @@ jobs:
           test -x "$zipalign"
           mapfile -t apks < <(find core/data/build/outputs/apk -type f -name '*.apk' | sort)
           test "${#apks[@]}" -gt 0
-          python3 experiments/native-provider-study/room-bridge/check_bridge_alignment.py "$zipalign" "${apks[@]}" | tee build/reports/dependency-audit/16kb-apk-alignment.txt
+          python3 experiments/native-provider-study/room-bridge/check_bridge_alignment.py --abi "$STUDY_ABI" "$zipalign" "${apks[@]}" | tee build/reports/dependency-audit/16kb-apk-alignment.txt
       - name: Verify packaged provider identity
         shell: bash
         run: |
           set -euo pipefail
           mapfile -t apks < <(find core/data/build/outputs/apk/androidTest -type f -name '*.apk')
           test "${#apks[@]}" -eq 1
-          python3 experiments/native-provider-study/room-bridge/check_apk_identity.py --apk "${apks[0]}" --native "$RUNNER_TEMP/provider-native/out/libs/x86_64/libsqlcipher.so" --evidence build/reports/dependency-audit/provider-apk.json
+          python3 experiments/native-provider-study/room-bridge/check_apk_identity.py --abi "$STUDY_ABI" --apk "${apks[0]}" --native "$RUNNER_TEMP/provider-native/out/libs/$STUDY_ABI/libsqlcipher.so" --evidence build/reports/dependency-audit/provider-apk.json
       - name: Retain native provenance and reclaim isolated build space
         shell: bash
         run: |
@@ -1168,6 +1176,7 @@ jobs:
           rm -rf -- "$RUNNER_TEMP/provider-native" "$RUNNER_TEMP/provider-inputs"
           df -h "$RUNNER_TEMP"
       - name: Prepare Android emulator
+        if: inputs.mode == 'room-integration'
         env:
           PAGE_MODE: sqlcipher-16kb
         shell: bash
@@ -1216,6 +1225,7 @@ jobs:
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Boot emulator and run synthetic Room persistence tests
+        if: inputs.mode == 'room-integration'
         env:
           PAGE_MODE: sqlcipher-16kb
         shell: bash
@@ -1262,11 +1272,25 @@ jobs:
           python3 tools/sqlcipher-candidate/test_evidence.py
           adb logcat -d -s BangerCipherCandidate:I '*:S' | tee build/reports/dependency-audit/sqlcipher-native-identity.txt
           grep -q 'cipher=4.22.0' build/reports/dependency-audit/sqlcipher-native-identity.txt
+      - name: Record ARM64 build-only scope
+        if: inputs.mode == 'room-arm64-build'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'ABI=arm64-v8a' 'RUNTIME=NOT_RUN' 'DATABASE_TESTS=NOT_RUN' 'PRODUCTION=HOLD' | tee build/reports/dependency-audit/arm64-build-only.txt
+      - name: Retain ARM64 test APK (not a release)
+        if: inputs.mode == 'room-arm64-build'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arm64-room-instrumentation-build-only
+          path: core/data/build/outputs/apk/androidTest/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
       - name: Retain graph, schema and synthetic test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: openssl-room-integration-evidence
+          name: ${{ inputs.mode == 'room-arm64-build' && 'openssl-room-arm64-build-evidence' || 'openssl-room-integration-evidence' }}
           path: |
             build/reports/dependency-audit/
             core/data/schemas/

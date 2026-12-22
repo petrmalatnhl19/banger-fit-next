@@ -7,6 +7,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
+from stage_provider import ABIS
 from stage_test_repository import build_repository, GROUP, MODULE, VERSION, COORDINATE, STEM
 
 SETTINGS_SHA = "3ab691f869115bc82c94ed150611b931c371f4ed9b4bafe60346c520c2f134f7"
@@ -60,15 +61,18 @@ def add_pins(metadata, pins):
     tree.write(metadata, encoding="utf-8", xml_declaration=True)
 
 
-def prepare(root, vendor, vendor_module, x86, evidence):
+def prepare(root, vendor, vendor_module, native, evidence, *, abi="x86_64"):
+    if abi not in ABIS:
+        raise ValueError("Unexpected native ABI selection")
     root, evidence = root.resolve(), evidence.resolve()
     check_baseline(root)
     if evidence.exists():
         raise ValueError("Evidence directory must be new")
     repo = root / LOCAL_DIR
-    build_repository(vendor.resolve(), vendor_module.resolve(), x86.resolve(), repo)
+    build_repository(vendor.resolve(), vendor_module.resolve(), native.resolve(), repo, abi=abi)
     details = json.loads((repo / "repository-evidence.json").read_text())
-    if details["coordinate"] != COORDINATE or details["scope"] != "synthetic-test-only":
+    if (details["coordinate"] != COORDINATE or details["scope"] != "synthetic-test-only"
+            or details["abi"] != abi):
         raise ValueError("Unexpected generated repository identity")
     base = repo / "maven" / GROUP.replace(".", "/") / MODULE / VERSION
     pins = details["pins"]
@@ -113,7 +117,11 @@ def prepare(root, vendor, vendor_module, x86, evidence):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ("disposable-checkout", "vendor", "vendor-module", "x86", "evidence"):
+    for name in ("disposable-checkout", "vendor", "vendor-module", "evidence"):
         p.add_argument("--" + name, required=True, type=Path)
+    native = p.add_mutually_exclusive_group(required=True)
+    native.add_argument("--x86", type=Path)
+    native.add_argument("--arm64", type=Path)
     args = p.parse_args()
-    prepare(args.disposable_checkout, args.vendor, args.vendor_module, args.x86, args.evidence)
+    prepare(args.disposable_checkout, args.vendor, args.vendor_module, args.arm64 or args.x86, args.evidence,
+            abi="arm64-v8a" if args.arm64 else "x86_64")

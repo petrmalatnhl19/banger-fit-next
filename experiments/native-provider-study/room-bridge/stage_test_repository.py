@@ -1,4 +1,4 @@
-"""Build a private, disposable Gradle metadata repository for the x86 Room study."""
+"""Build a private, disposable Gradle metadata repository for a single-ABI Room study."""
 import argparse
 import copy
 import hashlib
@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import sys
 
-from stage_provider import AAR_NAME, VENDOR_SHA, digest, stage
+from stage_provider import ABIS, AAR_NAME, VENDOR_SHA, digest, stage
 
 MODULE_SHA = "7634ae62e88890e7d1050c32f8b696e13138981414900c32141efe471d13d8d7"
 GROUP = "local.synthetic"
@@ -45,13 +45,15 @@ def replacement_module(raw, aar):
     return (json.dumps(ordered, indent=2) + "\n").encode()
 
 
-def build_repository(vendor, vendor_module, x86, output):
+def build_repository(vendor, vendor_module, native, output, *, abi="x86_64"):
+    if abi not in ABIS:
+        raise ValueError("Unexpected native ABI selection")
     raw = vendor_module.read_bytes()
     if digest(raw) != MODULE_SHA:
         raise ValueError("Vendor Gradle metadata identity mismatch")
     output.mkdir(mode=0o700, parents=False, exist_ok=False)
     staged = output / "staged"
-    stage(vendor, staged, {"x86_64": x86})
+    stage(vendor, staged, {abi: native})
     aar = (staged / AAR_NAME).read_bytes()
     module = replacement_module(raw, aar)
     repo = output / "maven" / GROUP.replace(".", "/") / MODULE / VERSION
@@ -59,7 +61,7 @@ def build_repository(vendor, vendor_module, x86, output):
     (repo / (STEM + ".aar")).write_bytes(aar)
     (repo / (STEM + ".module")).write_bytes(module)
     pins = {STEM + ".aar": digest(aar), STEM + ".module": digest(module)}
-    evidence = {"coordinate": COORDINATE, "scope": "synthetic-test-only",
+    evidence = {"coordinate": COORDINATE, "scope": "synthetic-test-only", "abi": abi,
                 "vendor_module_sha256": MODULE_SHA, "pins": pins}
     (output / "repository-evidence.json").write_text(json.dumps(evidence, sort_keys=True, indent=2) + "\n")
     print(json.dumps(evidence, sort_keys=True))
@@ -67,10 +69,14 @@ def build_repository(vendor, vendor_module, x86, output):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ("vendor", "vendor-module", "x86", "output"):
+    for name in ("vendor", "vendor-module", "output"):
         p.add_argument("--" + name, type=Path, required=True)
+    native = p.add_mutually_exclusive_group(required=True)
+    native.add_argument("--x86", type=Path)
+    native.add_argument("--arm64", type=Path)
     args = p.parse_args()
     try:
-        build_repository(args.vendor, args.vendor_module, args.x86, args.output)
+        build_repository(args.vendor, args.vendor_module, args.arm64 or args.x86, args.output,
+                         abi="arm64-v8a" if args.arm64 else "x86_64")
     except (OSError, ValueError, KeyError) as error:
         sys.exit(f"BLOCKED: {error}")
