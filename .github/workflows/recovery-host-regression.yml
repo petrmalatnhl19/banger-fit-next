@@ -1,0 +1,23 @@
+name: Recovery host regression
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - engineering/07d-openssl-feasibility
+    paths:
+      - 'experiments/native-provider-study/recovery-startup-kotlin/**'
+      - '.github/workflows/recovery-host-regression.yml'
+permissions:
+  contents: read
+jobs:
+  host-regression:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/engineering/07d6-backup-recovery-study'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run host regression
+        shell: bash
+        run: bash experiments/native-provider-study/recovery-startup-kotlin/run-host-tests.sh
