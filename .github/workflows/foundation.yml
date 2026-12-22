@@ -1073,6 +1073,20 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Reserve disk space on disposable Android CI runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          df -h "$RUNNER_TEMP"
+          # This Android-only job does not use preinstalled .NET, Haskell or Boost.
+          # Reclaim only fixed, unrelated SDK directories on the ephemeral runner.
+          for dir in /usr/share/dotnet /opt/ghc /usr/local/share/boost; do
+            if [[ -d "$dir" && ! -L "$dir" ]]; then
+              sudo du -sh "$dir"
+              sudo rm -rf -- "$dir"
+            fi
+          done
+          df -h "$RUNNER_TEMP"
       - name: Static architecture gates
         run: |
           python3 tools/quality/check.py
@@ -1191,7 +1205,9 @@ jobs:
           grep -E '^Pkg.Revision[[:space:]]*=[[:space:]]*5$' "$props"
           free_kib=$(df -Pk "$ANDROID_AVD_HOME" | awk 'END {print $4}')
           [[ "$free_kib" =~ ^[0-9]+$ ]]
-          (( free_kib >= 8 * 1024 * 1024 ))
+          df -h "$ANDROID_AVD_HOME"
+          printf 'AVD free space: %s KiB; required: %s KiB\n' "$free_kib" "$((8 * 1024 * 1024))"
+          (( free_kib >= 8 * 1024 * 1024 )) || { echo "Insufficient disk space for 16 KiB emulator" >&2; exit 1; }
           test -s "$ANDROID_AVD_HOME/room-api35.ini"
           test -s "$ANDROID_AVD_HOME/room-api35.avd/config.ini"
           avds=$("$ANDROID_HOME/emulator/emulator" -list-avds)
