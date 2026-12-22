@@ -63,3 +63,10 @@ Implemented single-ABI selection for isolated repository staging, fixture prepar
 New manual mode room-arm64-build on the same approved branch uses the existing x86 Linux cross-compiler, strict dependency graph, artifact preflight, compile, native APK identity and alignment gates. It retains only the test APK and evidence in short-lived CI artifacts. The emulator and all instrumented tests are explicitly skipped in build-only mode and evidence records RUNTIME=NOT_RUN, DATABASE_TESTS=NOT_RUN, PRODUCTION=HOLD. YAML/Bash syntax verified locally; no actual build or runtime result claimed. The original room-integration mode still selects x86_64 and retains the original runtime gates. No production changes, paid resources or main merge.
 
 Next: manually dispatch room-arm64-build only with zero paid budget. On successful build, seek a verified ARM64 16 KiB physical device or native emulator host that is already available without extra cost. Require actual ARM64 execution, PAGE_SIZE=16384, compatibility disabled without weakening device security and all 38 named synthetic tests. Keep production HOLD.
+
+
+### Read-only ARM64 runtime target preflight
+
+Added check_arm64_target.py and seven mocked tests (7/7 local PASS). The tool requires an explicit ADB serial and a new evidence path; reads only the kernel architecture, Android ABI, boot state, PAGE_SIZE and the two compatibility properties. It never roots, installs, changes a property or modifies a device. Rejects 4 KiB, x86_64, absent/unknown properties, failed ADB reads and existing evidence. Evidence is created only on PASS, excludes the device serial and labels runtime tests NOT_RUN. Explicit compatibility properties must be verified, not assumed from absent values. No physical target has passed this preflight yet.
+
+Build-only run 114 is separate. Once a compatible dedicated target is available, this preflight can be invoked locally against that target before any synthetic instrumentation installation. Passing it is not production approval or proof of a database test.
