@@ -1,4 +1,6 @@
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 fun main() {
     val gate = GenerationGate(0)
@@ -13,11 +15,17 @@ fun main() {
     check(runCatching { GenerationGate(-1) }.isFailure)
     val entered = CountDownLatch(1)
     val release = CountDownLatch(1)
-    val writer = thread { check(gate.write(1) { entered.countDown(); release.await() }) }
-    entered.await()
-    val switcher = thread { check(gate.advance(1)) }
-    release.countDown()
-    writer.join(); switcher.join()
+    val writer = FutureTask<Unit> {
+        check(gate.write(1) { entered.countDown(); check(release.await(3, TimeUnit.SECONDS)) })
+    }
+    val switcher = FutureTask<Unit> { check(gate.advance(1)) }
+    thread(isDaemon=true) { writer.run() }
+    try {
+        check(entered.await(3, TimeUnit.SECONDS))
+        thread(isDaemon=true) { switcher.run() }
+    } finally { release.countDown() }
+    writer.get(3, TimeUnit.SECONDS)
+    switcher.get(3, TimeUnit.SECONDS)
     check(gate.current() == 2L)
     check(!gate.write(1) { error("stale") })
     println("PASS: generation gate assertions")
