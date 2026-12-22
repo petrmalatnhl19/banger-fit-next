@@ -17,6 +17,7 @@ private class TestWriteOwner : RecoveryWriteOwner {
         return generation
     }
     fun switchTo(value: Long?) = exclusive { generation = value }
+    fun queued(worker: Thread): Boolean = lock.hasQueuedThread(worker)
 }
 fun main() {
     val owner = TestWriteOwner()
@@ -56,8 +57,11 @@ private fun verifyConcurrentSwitch() {
     thread(isDaemon = true) { writer.run() }
     try {
         check(entered.await(3, TimeUnit.SECONDS))
-        thread(isDaemon = true) { switcher.run() }
+        val switchingThread = thread(isDaemon = true) { switcher.run() }
         check(attempting.await(3, TimeUnit.SECONDS))
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2)
+        while (!owner.queued(switchingThread) && System.nanoTime() < deadline) Thread.yield()
+        check(owner.queued(switchingThread)) { "switcher did not queue behind writer" }
         check(!switcher.isDone)
     } finally {
         release.countDown()
