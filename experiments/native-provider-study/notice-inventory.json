@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "state": "partial-study-only",
+  "archive_prefix": "assets/third_party_notices/",
+  "entries": [
+    {
+      "path": "sqlcipher-android/LICENSE",
+      "origin": "sqlcipher/sqlcipher-android@3645fc3dd799365fffa611a16132887f479a0631:LICENSE",
+      "sha256": "09e4af560ce2e3c9c2aa6b564e35947b03db7d1ae345f22a32793ed46542cc14"
+    },
+    {
+      "path": "sqlcipher-core/LICENSE.md",
+      "origin": "sqlcipher/sqlcipher@9c847bda1c2a24f1fdec634399529253163766fc:LICENSE.md",
+      "sha256": "2a2826f6acf46fa650730cf42cbb22a642be33a7ef119c9c4f4bf6daf3bef48e"
+    },
+    {
+      "path": "openssl/LICENSE.txt",
+      "origin": "OpenSSL 3.5.10 signed source archive:LICENSE.txt",
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+    },
+    {
+      "path": "android-ndk/NOTICE",
+      "origin": "Android NDK r30 pinned Linux archive:NOTICE",
+      "sha256": "a3c12eee897f63991da71464b690433a15d0d74a508ce0e275436279bdcaff58"
+    },
+    {
+      "path": "android-ndk/NOTICE.toolchain",
+      "origin": "Android NDK r30 pinned Linux archive:NOTICE.toolchain",
+      "sha256": "6b8633011d874b75629180e60de13ebfd546a10e56dc7d0380a35f6609f30617"
+    }
+  ],
+  "open_gates": [
+    "linked-runtime-license-classification",
+    "embedded-third-party-source-notices",
+    "actual-release-dependency-inventory",
+    "distribution-and-legal-review",
+    "independent-security-review"
+  ]
+}
