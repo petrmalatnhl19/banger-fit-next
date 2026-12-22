@@ -40,7 +40,9 @@ def replacement_module(raw, aar):
             raise ValueError("Vendor library variant points at an unexpected artifact")
         variant["files"] = [{"name": STEM + ".aar", "url": STEM + ".aar", "size": len(aar),
                              "sha256": digest(aar), "sha512": hashlib.sha512(aar).hexdigest()}]
-    return (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
+    # Gradle requires formatVersion to be the first top-level property.
+    ordered = {"formatVersion": result.pop("formatVersion"), **result}
+    return (json.dumps(ordered, indent=2) + "\n").encode()
 
 
 def build_repository(vendor, vendor_module, x86, output):
