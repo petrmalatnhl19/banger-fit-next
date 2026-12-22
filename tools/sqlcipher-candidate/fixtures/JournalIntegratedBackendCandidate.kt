@@ -86,6 +86,17 @@ internal class JournalIntegratedBackendCandidate(
         withDatabase(verifyExisting = true, block = block)
     }
 
+    // Reject stale or unknown generations before constructing a lazy Room instance.
+    fun withAdmittedDatabase(admit: () -> Boolean, block: (JournalDatabase) -> Unit): Boolean = exclusive {
+        if (!admit()) {
+            false
+        } else {
+            check(classifyKeySnapshot(snapshot()) == KeyDecision.ATTEMPT_EXISTING_OPEN)
+            withDatabase(verifyExisting = true, block = block)
+            true
+        }
+    }
+
     private fun <T> withDatabase(verifyExisting: Boolean, block: (JournalDatabase) -> T): T {
         val secret = envelope.load(checkNotNull(existingKey()))
         try {
