@@ -18,11 +18,15 @@ sealed class JournalRead {
 }
 
 class JournalFileStore(private val directory: Path, private val auth: JournalAuthenticator) {
+    private companion object {
+        const val MAX_ENVELOPE = 452
+        const val READ_LIMIT = MAX_ENVELOPE + 1
+    }
     private val target = directory.resolve("recovery.journal")
 
     private fun readBytes(): ByteArray =
         FileChannel.open(target, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS).use { channel ->
-            val buffer = ByteBuffer.allocate(453)
+            val buffer = ByteBuffer.allocate(READ_LIMIT)
             while (buffer.hasRemaining()) {
                 val n = channel.read(buffer)
                 if (n < 0) break
@@ -33,7 +37,7 @@ class JournalFileStore(private val directory: Path, private val auth: JournalAut
 
     fun read(): JournalRead = try {
         val bytes = readBytes()
-        if (bytes.size > 452) JournalRead.Invalid
+        if (bytes.size > MAX_ENVELOPE) JournalRead.Invalid
         else auth.open(bytes)?.let { JournalRead.Present(it) } ?: JournalRead.Invalid
     } catch (_: NoSuchFileException) {
         if (Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) JournalRead.Absent else JournalRead.Unavailable
