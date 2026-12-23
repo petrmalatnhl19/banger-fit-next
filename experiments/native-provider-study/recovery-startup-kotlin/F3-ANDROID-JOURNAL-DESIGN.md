@@ -11,3 +11,7 @@ Run 51299847975 at 5538a5457bd0f11ba35ef1cc3eff8686a8508c9a was in progress when
 ## Verified Android key evidence
 
 Run 51299847975, job 158471828651, completed SUCCESS at 5538a5457bd0f11ba35ef1cc3eff8686a8508c9a. Actual logs show PAGE_SIZE=16384 and JournalAuthenticationKeyCandidateTest executed successfully (1 named case); the 40-case evidence matrix passed. Dedicated key and authentication primitive verified on x86_64 Android. No durable journal or ARM64 runtime acceptance implied.
+
+## Shared source quality regression
+
+Android run 51303044398, job 158482678523, failed detektFoundation with 17 weighted findings before instrumentation. Refactored RecoveryClassifier, KeyLifecycle, JournalRecord and JournalCodec without weakening quality configuration. Host run 51305091830, job 158489626656, at head 3934ef9c5cba776af649cecde097610053e45274 completed SUCCESS; actual logs confirm all 15 host programs, 8820 classifier combinations plus null and 280 generation combinations plus invalid sequence. Android Detekt and instrumentation remain pending at the refactored head.
