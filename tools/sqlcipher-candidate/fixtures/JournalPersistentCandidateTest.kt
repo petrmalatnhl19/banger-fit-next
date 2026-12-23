@@ -12,6 +12,8 @@ import java.io.File
 import java.nio.file.Files
 import java.security.KeyStore
 import java.util.UUID
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,6 +23,25 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class JournalPersistentCandidateTest {
+    private fun assertBusy(owner: JournalExclusiveLockCandidate, journal: JournalPersistentCandidate) {
+        val executor = Executors.newSingleThreadExecutor()
+        try {
+            owner.exclusive {
+                val result = executor.submit<Boolean> {
+                    try {
+                        journal.read()
+                        false
+                    } catch (_: JournalBusyException) {
+                        true
+                    }
+                }
+                assertTrue(result.get(5, TimeUnit.SECONDS))
+            }
+        } finally {
+            executor.shutdownNow()
+        }
+    }
+
     @Test
     fun persistentJournalRejectsUnauthorizedAndDamagedState() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -48,6 +69,7 @@ class JournalPersistentCandidateTest {
             assertEquals(JournalRead.Present(intent), reopened.read())
             assertFalse(reopened.append(intent))
             assertTrue(reopened.append(switched))
+            assertBusy(owner, reopened)
             assertEquals(JournalRead.Present(switched), journal.read())
             val target = File(directory, "recovery.journal")
             val damaged = target.readBytes().apply { this[0] = (this[0].toInt() xor 1).toByte() }
