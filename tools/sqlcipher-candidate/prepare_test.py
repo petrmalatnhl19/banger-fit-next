@@ -87,6 +87,19 @@ def main():
         if any(len(line) > 120 for line in source.read_text(encoding="utf-8").splitlines()):
             raise ValueError(f"Fixture exceeds line length limit: {name}")
         shutil.copyfile(source, target)
+    # Reuse the canonical host implementation, isolated from Android fixture names.
+    shared = Path("core/data/src/androidTest/java/cz/banger/fit/data/recoveryshared")
+    shared.mkdir(exist_ok=False)
+    for name in (
+        "RecoveryClassifier.kt", "KeyLifecycle.kt", "TransactionEvidence.kt",
+        "JournalRecord.kt", "JournalCodec.kt", "JournalAuthenticator.kt",
+    ):
+        original = (Path("experiments/native-provider-study/recovery-startup-kotlin") / name).read_text(
+            encoding="utf-8"
+        )
+        if any(line.strip().startswith("package ") for line in original.splitlines()):
+            raise ValueError(f"Unexpected package in shared recovery source: {name}")
+        (shared / name).write_text("package cz.banger.fit.data.recoveryshared\n\n" + original, encoding="utf-8")
     # A non-exported disposable debug service is needed to exercise real OS process death.
     debug = Path("core/data/src/debug")
     peer = debug / "java/cz/banger/fit/data/JournalLockProbeService.kt"
