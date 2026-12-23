@@ -35,6 +35,7 @@ import javax.crypto.SecretKey
 class JournalLockProbeService : Service() {
     private var descriptor: RandomAccessFile? = null
     private var held: FileLock? = null
+    private var interruptedWrite: (() -> Unit)? = null
 
     private val endpoint = Messenger(Handler(Looper.getMainLooper()) { message ->
         check(Application.getProcessName().endsWith(":journal_probe"))
@@ -42,6 +43,7 @@ class JournalLockProbeService : Service() {
         when (message.what) {
             1 -> message.replyTo.send(Message.obtain(null, 1, Process.myPid(), 0))
             2 -> Process.killProcess(Process.myPid())
+            3 -> checkNotNull(interruptedWrite).invoke()
             else -> error("Unknown synthetic lock probe command")
         }
         true
@@ -76,7 +78,9 @@ class JournalLockProbeService : Service() {
             }
             "ready" -> persistReady(intent, directory, marker)
             "recovery-intent" -> persistRecoveryIntent(intent, directory)
-            "recovery-interrupted" -> persistRecoveryIntent(intent, directory, interrupt = true)
+            "recovery-interrupted" -> {
+                interruptedWrite = { persistRecoveryIntent(intent, directory, interrupt = true) }
+            }
             else -> error("Unknown synthetic initialization boundary")
         }
     }
@@ -92,12 +96,18 @@ class JournalLockProbeService : Service() {
                 error("Synthetic process termination returned")
             }
         }
-        check(journal.read() == JournalRead.Absent)
         val identity = RecoveryIdentity(
             "synthetic-peer", KeyBinding(1, "old", KeyPurpose.DATABASE),
             KeyBinding(2, "new", KeyPurpose.DATABASE),
         )
-        check(journal.write(JournalRecord(identity, 0, Phase.INTENT)))
+        val first = JournalRecord(identity, 0, Phase.INTENT)
+        if (interrupt) {
+            check(journal.read() == JournalRead.Present(first))
+            check(journal.write(JournalRecord(identity, 1, Phase.SWITCHED)))
+        } else {
+            check(journal.read() == JournalRead.Absent)
+            check(journal.write(first))
+        }
     }
 
     private fun persistReady(intent: Intent, directory: File, marker: JournalInitializationMarkerCandidate) {
