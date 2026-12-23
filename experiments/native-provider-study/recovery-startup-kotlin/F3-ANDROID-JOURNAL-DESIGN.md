@@ -1,0 +1,9 @@
+# F3 Android authenticated journal integration boundary
+
+Reuse BFJ1 canonical codec and HMAC domain BANGER-FIT/JOURNAL/V1 followed by NUL. The existing host codec, record validation and authenticator are the reference; do not introduce a second wire format. Payload bounds are 39..420 bytes, tag 32 bytes, envelope 71..452 bytes. Authenticate before decoding. Reject trailing bytes, noncanonical identifiers, invalid transitions and missing or unusable keys.
+
+Android journal authentication uses a dedicated non-exportable HMAC-SHA256 key, distinct from the AES database wrapping key. Creation is explicit only after fresh-state authorization under the shared lock. Missing expected key or journal is HOLD, never automatic recreation. Existing synthetic key fixture is not yet a durable lifecycle coordinator.
+
+Next implementation: stage a reviewed shared codec and its minimal dependencies into disposable Android test sources, then verify canonical byte equivalence and authenticated round trip using the Android Keystore key. Do not copy the host codec into a separately maintained implementation. File persistence and restart evidence follow under the same owner. No independent rollback anchor is established by HMAC.
+
+Run 51299847975 at 5538a5457bd0f11ba35ef1cc3eff8686a8508c9a was in progress when this design was recorded. No new Android PASS claimed. No production wiring.
