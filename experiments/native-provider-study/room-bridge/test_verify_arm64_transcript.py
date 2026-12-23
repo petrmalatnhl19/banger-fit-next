@@ -7,7 +7,7 @@ def bundle(case, current, code):
     return '\n'.join((f'INSTRUMENTATION_STATUS: class={cls}',
                       f'INSTRUMENTATION_STATUS: test={test}',
                       f'INSTRUMENTATION_STATUS: current={current}',
-                      'INSTRUMENTATION_STATUS: numtests=41',
+                      'INSTRUMENTATION_STATUS: numtests=42',
                       f'INSTRUMENTATION_STATUS_CODE: {code}')) + '\n'
 
 
@@ -20,12 +20,12 @@ class TranscriptTests(unittest.TestCase):
 
     def test_exact_matrix_passes(self):
         result = verifier.verify(self.text, self.expected)
-        self.assertEqual(result['tests_passed'], 41)
+        self.assertEqual(result['tests_passed'], 42)
         self.assertEqual(result['device_identity'], 'NOT_VERIFIED_BY_THIS_TOOL')
         self.assertEqual(result['apk_identity'], 'NOT_VERIFIED_BY_THIS_TOOL')
 
     def test_missing_case(self):
-        text = self.text.replace(bundle(self.cases[-1], 41, 1) + bundle(self.cases[-1], 41, 0), '')
+        text = self.text.replace(bundle(self.cases[-1], 42, 1) + bundle(self.cases[-1], 42, 0), '')
         with self.assertRaisesRegex(ValueError, 'Incomplete'):
             verifier.verify(text, self.expected)
 
@@ -42,7 +42,7 @@ class TranscriptTests(unittest.TestCase):
 
     def test_wrong_reported_count(self):
         with self.assertRaisesRegex(ValueError, 'reported test count'):
-            verifier.verify(self.text.replace('numtests=41', 'numtests=40', 1), self.expected)
+            verifier.verify(self.text.replace('numtests=42', 'numtests=41', 1), self.expected)
 
     def test_unexpected_identity(self):
         with self.assertRaisesRegex(ValueError, 'Unexpected test identity'):
