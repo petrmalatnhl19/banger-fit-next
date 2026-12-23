@@ -7,3 +7,7 @@ Android journal authentication uses a dedicated non-exportable HMAC-SHA256 key, 
 Next implementation: stage a reviewed shared codec and its minimal dependencies into disposable Android test sources, then verify canonical byte equivalence and authenticated round trip using the Android Keystore key. Do not copy the host codec into a separately maintained implementation. File persistence and restart evidence follow under the same owner. No independent rollback anchor is established by HMAC.
 
 Run 51299847975 at 5538a5457bd0f11ba35ef1cc3eff8686a8508c9a was in progress when this design was recorded. No new Android PASS claimed. No production wiring.
+
+## Verified Android key evidence
+
+Run 51299847975, job 158471828651, completed SUCCESS at 5538a5457bd0f11ba35ef1cc3eff8686a8508c9a. Actual logs show PAGE_SIZE=16384 and JournalAuthenticationKeyCandidateTest executed successfully (1 named case); the 40-case evidence matrix passed. Dedicated key and authentication primitive verified on x86_64 Android. No durable journal or ARM64 runtime acceptance implied.
