@@ -80,6 +80,7 @@ def main():
         "JournalAuthenticationCandidate.kt",
         "JournalAuthenticationKeyCandidateTest.kt",
         "JournalPersistentCandidate.kt",
+        "JournalPersistentCandidateTest.kt",
     ):
         source = Path("tools/sqlcipher-candidate/fixtures") / name
         target = Path("core/data/src/androidTest/java/cz/banger/fit/data") / name
