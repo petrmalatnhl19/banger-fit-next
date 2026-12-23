@@ -11,20 +11,33 @@ data class KeyRecoveryEvidence(
 )
 fun keyDecision(e: KeyRecoveryEvidence): KeyDecision = evaluateKeyPolicy(e, false)
 
-fun boundKeyDecision(expected: RecoveryIdentity, input: KeyRecoveryEvidence, evidence: List<BoundEvidence>): KeyDecision {
-    if (expected.transaction.isBlank() || expected.old != input.old || expected.replacement != input.replacement) return KeyDecision.HOLD
-    if (evidence.any { it.identity != expected || !it.verified } || evidence.groupBy { it.purpose }.any { it.value.size != 1 }) return KeyDecision.HOLD
+private fun matchesIdentity(expected: RecoveryIdentity, input: KeyRecoveryEvidence): Boolean =
+    expected.transaction.isNotBlank() && expected.old == input.old && expected.replacement == input.replacement
+
+private fun validEvidence(expected: RecoveryIdentity, evidence: List<BoundEvidence>): Boolean =
+    evidence.none { it.identity != expected || !it.verified } &&
+        evidence.groupBy { it.purpose }.all { it.value.size == 1 }
+
+fun boundKeyDecision(
+    expected: RecoveryIdentity, input: KeyRecoveryEvidence, evidence: List<BoundEvidence>,
+): KeyDecision {
+    if (!matchesIdentity(expected, input) || !validEvidence(expected, evidence)) return KeyDecision.HOLD
     val complete = evidence.map { it.purpose }.toSet() == EvidencePurpose.values().toSet()
     return evaluateKeyPolicy(input, complete)
 }
 
+private fun validKeyPair(e: KeyRecoveryEvidence): Boolean =
+    e.old.generation >= 0 && e.replacement.generation > e.old.generation &&
+        e.old.identity.isNotBlank() && e.replacement.identity.isNotBlank()
+
+private fun verifiedDatabasePair(e: KeyRecoveryEvidence): Boolean =
+    e.old.purpose == KeyPurpose.DATABASE && e.replacement.purpose == KeyPurpose.DATABASE &&
+        e.oldObservation == KeyObservation.VERIFIED && e.newObservation == KeyObservation.VERIFIED
+
 private fun evaluateKeyPolicy(e: KeyRecoveryEvidence, boundApproval: Boolean): KeyDecision {
-    if (e.old.generation < 0 || e.replacement.generation <= e.old.generation ||
-        e.old.identity.isBlank() || e.replacement.identity.isBlank() ||
-        e.old.identity == e.replacement.identity ||
-        e.old.purpose != KeyPurpose.DATABASE || e.replacement.purpose != KeyPurpose.DATABASE ||
-        e.oldObservation != KeyObservation.VERIFIED || e.newObservation != KeyObservation.VERIFIED)
+    if (!validKeyPair(e) || e.old.identity == e.replacement.identity || !verifiedDatabasePair(e)) {
         return KeyDecision.HOLD
+    }
     return when (classify(e.snapshot)) {
         Decision.REVIEW_REQUIRED, Decision.POST_SWITCH_REVIEW -> KeyDecision.RETAIN_PAIR
         Decision.RESTORED_CANDIDATE -> if (boundApproval)
