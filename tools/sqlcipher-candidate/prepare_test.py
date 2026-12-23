@@ -79,6 +79,7 @@ def main():
         "JournalAuthenticationKeyCandidate.kt",
         "JournalAuthenticationCandidate.kt",
         "JournalAuthenticationKeyCandidateTest.kt",
+        "JournalPersistentCandidate.kt",
     ):
         source = Path("tools/sqlcipher-candidate/fixtures") / name
         target = Path("core/data/src/androidTest/java/cz/banger/fit/data") / name
@@ -93,6 +94,7 @@ def main():
     for name in (
         "RecoveryClassifier.kt", "KeyLifecycle.kt", "TransactionEvidence.kt",
         "JournalRecord.kt", "JournalCodec.kt", "JournalAuthenticator.kt",
+        "JournalFileStore.kt",
     ):
         original = (Path("experiments/native-provider-study/recovery-startup-kotlin") / name).read_text(
             encoding="utf-8"
