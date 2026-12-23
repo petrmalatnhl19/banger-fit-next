@@ -14,11 +14,12 @@ internal class JournalPersistentCandidate(
     private val owner: JournalExclusiveLockCandidate,
     private val keys: JournalAuthenticationKeyCandidate,
 ) {
-    private fun existingStore(): JournalFileStore? {
-        if (!Files.isDirectory(directory.toPath(), LinkOption.NOFOLLOW_LINKS)) return null
-        val key = keys.existing() ?: return null
-        return JournalFileStore(directory.toPath(), JournalAuthenticator(key))
-    }
+    private fun existingStore(): JournalFileStore? =
+        if (Files.isDirectory(directory.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+            keys.existing()?.let { JournalFileStore(directory.toPath(), JournalAuthenticator(it)) }
+        } else {
+            null
+        }
 
     fun read(): JournalRead = owner.exclusive {
         existingStore()?.read() ?: JournalRead.Unavailable
