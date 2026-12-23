@@ -24,6 +24,7 @@ expected = {
         "remoteDeathAfterDurablePendingMarkerBlocksNewKeyAndDatabase",
         "remoteDeathAfterWrappingKeyPreservesEnvelopeAndBlocksInitialization",
         "remoteDeathAfterReadyMarkerReopensExistingVerifiedDatabase",
+        "remoteDeathPreservesAuthenticatedRecoveryIntent",
     },
     "JournalExclusiveLockCandidateTest": {
         "competingWriterIsRejectedAndLaterObtainsLock", "callbackFailureReleasesLockWithoutRemovingFile",
