@@ -76,6 +76,9 @@ def main():
         "JournalIntegratedBackendCandidateTest.kt",
         "JournalTransactionAdmissionCandidate.kt",
         "JournalTransactionAdmissionCandidateTest.kt",
+        "JournalAuthenticationKeyCandidate.kt",
+        "JournalAuthenticationCandidate.kt",
+        "JournalAuthenticationKeyCandidateTest.kt",
     ):
         source = Path("tools/sqlcipher-candidate/fixtures") / name
         target = Path("core/data/src/androidTest/java/cz/banger/fit/data") / name
