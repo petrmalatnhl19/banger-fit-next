@@ -35,7 +35,18 @@ class JournalFileStore(private val directory: Path, private val auth: JournalAut
             buffer.array().copyOf(buffer.position())
         }
 
+    private fun hasStagingEvidence(): Boolean =
+        Files.newDirectoryStream(directory, ".journal-*.tmp").use { it.iterator().hasNext() }
+
     fun read(): JournalRead = try {
+        if (hasStagingEvidence()) JournalRead.Unavailable else readTarget()
+    } catch (_: IOException) {
+        JournalRead.Unavailable
+    } catch (_: RuntimeException) {
+        JournalRead.Unavailable
+    }
+
+    private fun readTarget(): JournalRead = try {
         val bytes = readBytes()
         if (bytes.size > MAX_ENVELOPE) JournalRead.Invalid
         else auth.open(bytes)?.let { JournalRead.Present(it) } ?: JournalRead.Invalid
