@@ -76,16 +76,22 @@ class JournalLockProbeService : Service() {
             }
             "ready" -> persistReady(intent, directory, marker)
             "recovery-intent" -> persistRecoveryIntent(intent, directory)
+            "recovery-interrupted" -> persistRecoveryIntent(intent, directory, interrupt = true)
             else -> error("Unknown synthetic initialization boundary")
         }
     }
 
-    private fun persistRecoveryIntent(intent: Intent, directory: File) {
+    private fun persistRecoveryIntent(intent: Intent, directory: File, interrupt: Boolean = false) {
         val alias = syntheticAlias(intent)
         require(alias.startsWith("banger-fit-synthetic-journal-auth-"))
         val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         val key = checkNotNull(JournalAuthenticationKeyCandidate(alias, keys).existing())
-        val journal = JournalFileStore(directory.toPath(), JournalAuthenticator(key))
+        val journal = JournalFileStore(directory.toPath(), JournalAuthenticator(key)) {
+            if (interrupt) {
+                Process.killProcess(Process.myPid())
+                error("Synthetic process termination returned")
+            }
+        }
         check(journal.read() == JournalRead.Absent)
         val identity = RecoveryIdentity(
             "synthetic-peer", KeyBinding(1, "old", KeyPurpose.DATABASE),
