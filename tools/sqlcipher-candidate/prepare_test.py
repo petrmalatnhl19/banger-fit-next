@@ -129,6 +129,24 @@ def main():
         if any(len(line) > 120 for line in relocated.splitlines()):
             raise ValueError(f"Relocated peer fixture exceeds line length limit: {name}")
         (peer_package / name).write_text(relocated, encoding="utf-8")
+    # Stage canonical recovery sources for the independent debug process.
+    peer_shared = peer_package / "recoveryshared"
+    peer_shared.mkdir(exist_ok=False)
+    for source in sorted(shared.glob("*.kt")):
+        relocated = source.read_text(encoding="utf-8").replace(
+            "package cz.banger.fit.data.recoveryshared",
+            "package cz.banger.fit.data.peer.recoveryshared",
+            1,
+        )
+        if any(len(line) > 120 for line in relocated.splitlines()):
+            raise ValueError(f"Relocated recovery source exceeds line length: {source.name}")
+        (peer_shared / source.name).write_text(relocated, encoding="utf-8")
+    name = "JournalAuthenticationKeyCandidate.kt"
+    original = (Path("tools/sqlcipher-candidate/fixtures") / name).read_text(encoding="utf-8")
+    relocated = original.replace("package cz.banger.fit.data", "package cz.banger.fit.data.peer", 1)
+    if any(len(line) > 120 for line in relocated.splitlines()):
+        raise ValueError(f"Relocated peer fixture exceeds line length limit: {name}")
+    (peer_package / name).write_text(relocated, encoding="utf-8")
     manifest.write_text(
         '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
         '  <application>\n'
