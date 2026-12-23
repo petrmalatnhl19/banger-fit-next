@@ -7,7 +7,9 @@ import java.io.DataInputStream
 object JournalCodec {
     private const val MAGIC = 0x42464A31
     private val phases = listOf(Phase.INTENT, Phase.SWITCHED, Phase.DB_VERIFIED, Phase.POLICY_RESET, Phase.COMPLETE)
-    private fun validId(s: String) = s.length in 1..128 && s.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "-_." }
+    private fun validId(s: String) = s.length in 1..128 && s.all {
+        it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "-_."
+    }
     private fun DataOutputStream.id(s: String) {
         require(validId(s))
         writeShort(s.length)
@@ -46,7 +48,7 @@ object JournalCodec {
                 val old = KeyBinding(it.readLong(), it.id(), KeyPurpose.DATABASE)
                 val replacement = KeyBinding(it.readLong(), it.id(), KeyPurpose.DATABASE)
                 val sequence = it.readLong()
-                val phase = phases.getOrNull(it.readUnsignedByte()) ?: return null
+                val phase = requireNotNull(phases.getOrNull(it.readUnsignedByte()))
                 val record = JournalRecord(RecoveryIdentity(transaction, old, replacement), sequence, phase)
                 require(it.read() == -1 && validJournalRecord(record))
                 require(encode(record).contentEquals(bytes))
