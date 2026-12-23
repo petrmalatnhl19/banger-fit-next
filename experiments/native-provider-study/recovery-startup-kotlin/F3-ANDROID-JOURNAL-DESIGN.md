@@ -15,3 +15,7 @@ Run 51299847975, job 158471828651, completed SUCCESS at 5538a5457bd0f11ba35ef1cc
 ## Shared source quality regression
 
 Android run 51303044398, job 158482678523, failed detektFoundation with 17 weighted findings before instrumentation. Refactored RecoveryClassifier, KeyLifecycle, JournalRecord and JournalCodec without weakening quality configuration. Host run 51305091830, job 158489626656, at head 3934ef9c5cba776af649cecde097610053e45274 completed SUCCESS; actual logs confirm all 15 host programs, 8820 classifier combinations plus null and 280 generation combinations plus invalid sequence. Android Detekt and instrumentation remain pending at the refactored head.
+
+## Shared codec Android acceptance
+
+Run 51305322389, job 158490403616, completed SUCCESS at 3e2995e3d2bfbbc7cf76db71ba2acd67cca76d5b. Actual logs show PAGE_SIZE=16384, successful build and JournalAuthenticationKeyCandidateTest (1 case including shared canonical codec round trip, tag equivalence and tamper rejection). The 40-case matrix passed. Detekt gate passed without configuration relaxation. This accepts the bounded shared codec/key prototype only; persistent Android journal, independent anchor and ARM64 runtime remain open.
