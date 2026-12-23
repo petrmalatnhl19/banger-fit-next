@@ -12,6 +12,10 @@ internal class JournalAuthenticationKeyCandidate(
     private val alias: String,
     private val keyStore: KeyStore,
 ) {
+    private companion object {
+        const val KEY_SIZE_BITS = 256
+    }
+
     init {
         require(alias.startsWith("banger-fit-synthetic-journal-auth-"))
     }
@@ -28,7 +32,7 @@ internal class JournalAuthenticationKeyCandidate(
                 KeyGenParameterSpec.Builder(
                     alias,
                     KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY,
-                ).setKeySize(256)
+                ).setKeySize(KEY_SIZE_BITS)
                     .setDigests(KeyProperties.DIGEST_SHA256)
                     .build(),
             )
