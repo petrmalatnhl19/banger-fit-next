@@ -5,6 +5,11 @@ import java.security.GeneralSecurityException
 
 // Host prototype. The caller must supply a dedicated journal authentication key.
 class JournalAuthenticator(private val key: SecretKey) {
+    private companion object {
+        const val MIN_ENVELOPE = 69
+        const val MAX_ENVELOPE = 452
+        const val TAG_LENGTH = 32
+    }
     private val domain = "BANGER-FIT/JOURNAL/V1\u0000".toByteArray(Charsets.US_ASCII)
     private fun tag(payload: ByteArray): ByteArray {
         val mac = Mac.getInstance("HmacSHA256")
@@ -17,10 +22,10 @@ class JournalAuthenticator(private val key: SecretKey) {
         return payload + tag(payload)
     }
     fun open(envelope: ByteArray): JournalRecord? {
-        if (envelope.size !in 69..452) return null
+        if (envelope.size !in MIN_ENVELOPE..MAX_ENVELOPE) return null
         val copy = envelope.copyOf()
-        val payload = copy.copyOfRange(0,copy.size-32)
-        val supplied = copy.copyOfRange(copy.size-32,copy.size)
+        val payload = copy.copyOfRange(0,copy.size - TAG_LENGTH)
+        val supplied = copy.copyOfRange(copy.size - TAG_LENGTH,copy.size)
         return try {
             if (!MessageDigest.isEqual(tag(payload),supplied)) null
             else JournalCodec.decode(payload)
