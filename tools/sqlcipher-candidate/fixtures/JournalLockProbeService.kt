@@ -16,6 +16,15 @@ import cz.banger.fit.data.peer.JournalEnvelopeStoreCandidate
 import cz.banger.fit.data.peer.JournalFileStateCandidate
 import cz.banger.fit.data.peer.JournalInitializationMarkerCandidate
 import cz.banger.fit.data.peer.JournalWrappedKeyCandidate
+import cz.banger.fit.data.peer.JournalAuthenticationKeyCandidate
+import cz.banger.fit.data.peer.recoveryshared.JournalAuthenticator
+import cz.banger.fit.data.peer.recoveryshared.JournalFileStore
+import cz.banger.fit.data.peer.recoveryshared.JournalRead
+import cz.banger.fit.data.peer.recoveryshared.JournalRecord
+import cz.banger.fit.data.peer.recoveryshared.KeyBinding
+import cz.banger.fit.data.peer.recoveryshared.KeyPurpose
+import cz.banger.fit.data.peer.recoveryshared.Phase
+import cz.banger.fit.data.peer.recoveryshared.RecoveryIdentity
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.channels.FileLock
@@ -66,8 +75,23 @@ class JournalLockProbeService : Service() {
                 JournalWrappedKeyCandidate(alias, envelope, keys).create()
             }
             "ready" -> persistReady(intent, directory, marker)
+            "recovery-intent" -> persistRecoveryIntent(intent, directory)
             else -> error("Unknown synthetic initialization boundary")
         }
+    }
+
+    private fun persistRecoveryIntent(intent: Intent, directory: File) {
+        val alias = syntheticAlias(intent)
+        require(alias.startsWith("banger-fit-synthetic-journal-auth-"))
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val key = checkNotNull(JournalAuthenticationKeyCandidate(alias, keys).existing())
+        val journal = JournalFileStore(directory.toPath(), JournalAuthenticator(key))
+        check(journal.read() == JournalRead.Absent)
+        val identity = RecoveryIdentity(
+            "synthetic-peer", KeyBinding(1, "old", KeyPurpose.DATABASE),
+            KeyBinding(2, "new", KeyPurpose.DATABASE),
+        )
+        check(journal.write(JournalRecord(identity, 0, Phase.INTENT)))
     }
 
     private fun persistReady(intent: Intent, directory: File, marker: JournalInitializationMarkerCandidate) {
