@@ -43,6 +43,7 @@ expected = {
         "nativeWritableCorruptionHandlerPreservesMalformedSchema",
         "ordinarySqlErrorDoesNotTriggerRecoveryOrLoseRecords",
     },
+    "JournalAuthenticationKeyCandidateTest": {"dedicatedKeyAuthenticatesAndRejectsTampering"},
     "JournalTransactionAdmissionCandidateTest": {
         "staleUnknownAndDuplicateWritesPreserveCommittedRow",
     },
