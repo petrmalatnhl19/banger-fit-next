@@ -17,7 +17,11 @@ sealed class JournalRead {
     data class Present(val record: JournalRecord) : JournalRead()
 }
 
-class JournalFileStore(private val directory: Path, private val auth: JournalAuthenticator) {
+class JournalFileStore(
+    private val directory: Path,
+    private val auth: JournalAuthenticator,
+    private val afterStagingSync: () -> Unit = {},
+) {
     private companion object {
         const val MAX_ENVELOPE = 452
         const val READ_LIMIT = MAX_ENVELOPE + 1
@@ -95,6 +99,8 @@ class JournalFileStore(private val directory: Path, private val auth: JournalAut
             val staged = Files.createTempFile(directory, ".journal-", ".tmp")
             temp = staged
             writeBytes(staged, bytes)
+            // Synthetic study checkpoint: staged bytes are synced, target not yet replaced.
+            afterStagingSync()
             Files.move(staged, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
             FileChannel.open(directory, StandardOpenOption.READ).use { it.force(true) }
             read() == JournalRead.Present(next)
