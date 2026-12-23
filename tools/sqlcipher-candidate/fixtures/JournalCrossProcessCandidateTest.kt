@@ -12,6 +12,12 @@ import android.os.Messenger
 import android.os.Process
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import cz.banger.fit.data.recoveryshared.JournalRead
+import cz.banger.fit.data.recoveryshared.JournalRecord
+import cz.banger.fit.data.recoveryshared.KeyBinding
+import cz.banger.fit.data.recoveryshared.KeyPurpose
+import cz.banger.fit.data.recoveryshared.Phase
+import cz.banger.fit.data.recoveryshared.RecoveryIdentity
 import java.io.File
 import java.nio.file.Files
 import java.security.KeyStore
@@ -177,4 +183,30 @@ class JournalCrossProcessCandidateTest {
             assertTrue(keys.containsAlias(alias))
             assertArrayEquals(encoded, envelope.readBytes())
         }
+    @Test
+    fun remoteDeathPreservesAuthenticatedRecoveryIntent() {
+        val directory = Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-integrated-")
+            .toFile().canonicalFile
+        val alias = "banger-fit-synthetic-journal-auth-${UUID.randomUUID()}"
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val keys = JournalAuthenticationKeyCandidate(alias, store)
+        val lock = File(directory, "journal.lock")
+        val owner = JournalExclusiveLockCandidate(lock)
+        val journal = JournalPersistentCandidate(directory, owner, keys)
+        val identity = RecoveryIdentity(
+            "synthetic-peer", KeyBinding(1, "old", KeyPurpose.DATABASE),
+            KeyBinding(2, "new", KeyPurpose.DATABASE),
+        )
+        try {
+            owner.exclusive { keys.createFresh() }
+            assertEquals(JournalRead.Absent, journal.read())
+            bindAndTerminate(boundaryIntent(directory, alias, "recovery-intent"), lock)
+            assertEquals(JournalRead.Present(JournalRecord(identity, 0, Phase.INTENT)), journal.read())
+            assertTrue(journal.append(JournalRecord(identity, 1, Phase.SWITCHED)))
+            assertEquals(JournalRead.Present(JournalRecord(identity, 1, Phase.SWITCHED)), journal.read())
+        } finally {
+            if (store.containsAlias(alias)) store.deleteEntry(alias)
+            assertTrue(directory.deleteRecursively())
+        }
+    }
 }
