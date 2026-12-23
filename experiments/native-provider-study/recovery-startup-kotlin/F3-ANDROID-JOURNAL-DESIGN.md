@@ -19,3 +19,7 @@ Android run 51303044398, job 158482678523, failed detektFoundation with 17 weigh
 ## Shared codec Android acceptance
 
 Run 51305322389, job 158490403616, completed SUCCESS at 3e2995e3d2bfbbc7cf76db71ba2acd67cca76d5b. Actual logs show PAGE_SIZE=16384, successful build and JournalAuthenticationKeyCandidateTest (1 case including shared canonical codec round trip, tag equivalence and tamper rejection). The 40-case matrix passed. Detekt gate passed without configuration relaxation. This accepts the bounded shared codec/key prototype only; persistent Android journal, independent anchor and ARM64 runtime remain open.
+
+## Persistent journal prototype acceptance
+
+Host regression 51307853694 passed all 15 programs at ca29044c5230c65b1d9de350d80c949f257441f0. Android run 51403903078 failed Detekt ReturnCount before instrumentation; the adapter was refactored without relaxing quality rules. Run 51405965211, job 158837337044, at b4ceced2af5ef2072c2b3612cf47034a595caaa9 completed SUCCESS. Actual logs show PAGE_SIZE=16384 and JournalPersistentCandidateTest passed within the required 41-case matrix. Coverage includes authorized initial write, reopened instance, transition rejection, concurrent thread rejection, damaged evidence preservation and missing key. This is a synthetic prototype, not production wiring. Instance reopening is not process-death evidence. Independent rollback anchor, interrupted writes, power-loss durability and ARM64 runtime remain open.
