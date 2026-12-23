@@ -12,11 +12,14 @@ private fun validIdentities(id: RecoveryIdentity): Boolean =
 private fun databaseBindings(id: RecoveryIdentity): Boolean =
     id.old.purpose == KeyPurpose.DATABASE && id.replacement.purpose == KeyPurpose.DATABASE
 
+private fun validSequence(record: JournalRecord, index: Int): Boolean =
+    index >= 0 && record.sequence == index.toLong()
+
 fun validJournalRecord(record: JournalRecord): Boolean {
     val id = record.identity
     val index = journalPhases.indexOf(record.phase)
-    return index >= 0 && record.sequence == index.toLong() &&
-        validGenerations(id) && validIdentities(id) && databaseBindings(id)
+    return validSequence(record, index) && validGenerations(id) &&
+        validIdentities(id) && databaseBindings(id)
 }
 
 fun validJournalTransition(previous: JournalRecord?, next: JournalRecord): Boolean =
