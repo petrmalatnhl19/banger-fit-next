@@ -25,6 +25,7 @@ expected = {
         "remoteDeathAfterWrappingKeyPreservesEnvelopeAndBlocksInitialization",
         "remoteDeathAfterReadyMarkerReopensExistingVerifiedDatabase",
         "remoteDeathPreservesAuthenticatedRecoveryIntent",
+        "remoteDeathDuringAuthenticatedWritePreservesEvidence",
     },
     "JournalExclusiveLockCandidateTest": {
         "competingWriterIsRejectedAndLaterObtainsLock", "callbackFailureReleasesLockWithoutRemovingFile",
