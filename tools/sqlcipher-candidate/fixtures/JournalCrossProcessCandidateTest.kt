@@ -66,7 +66,7 @@ class JournalCrossProcessCandidateTest {
         return checkNotNull(replies.poll(15, TimeUnit.SECONDS))
     }
 
-    private fun terminatePeerWhileHoldingLock(binder: IBinder, path: File) {
+    private fun terminatePeerWhileHoldingLock(binder: IBinder, path: File, command: Int = 2) {
         val endpoint = Messenger(binder)
         val pid = remotePid(endpoint)
         assertTrue(pid > 0)
@@ -74,7 +74,7 @@ class JournalCrossProcessCandidateTest {
         assertBlocked(path)
         val death = CountDownLatch(1)
         binder.linkToDeath({ death.countDown() }, 0)
-        endpoint.send(Message.obtain(null, 2))
+        endpoint.send(Message.obtain(null, command))
         assertTrue("Independent process did not terminate", death.await(15, TimeUnit.SECONDS))
     }
 
@@ -82,12 +82,12 @@ class JournalCrossProcessCandidateTest {
         ComponentName(context.packageName, "cz.banger.fit.data.JournalLockProbeService"),
     )
 
-    private fun bindAndTerminate(intent: Intent, path: File) {
+    private fun bindAndTerminate(intent: Intent, path: File, command: Int = 2) {
         val connection = PeerConnection()
         assertTrue(context.bindService(intent, connection, Context.BIND_AUTO_CREATE))
         try {
             val binder = checkNotNull(connection.connected.poll(15, TimeUnit.SECONDS))
-            terminatePeerWhileHoldingLock(binder, path)
+            terminatePeerWhileHoldingLock(binder, path, command)
         } finally {
             // Stop the binding so a replacement service cannot be started for this test.
             context.unbindService(connection)
@@ -204,6 +204,45 @@ class JournalCrossProcessCandidateTest {
             assertEquals(JournalRead.Present(JournalRecord(identity, 0, Phase.INTENT)), journal.read())
             assertTrue(journal.append(JournalRecord(identity, 1, Phase.SWITCHED)))
             assertEquals(JournalRead.Present(JournalRecord(identity, 1, Phase.SWITCHED)), journal.read())
+        } finally {
+            if (store.containsAlias(alias)) store.deleteEntry(alias)
+            assertTrue(directory.deleteRecursively())
+        }
+    }
+
+    @Test
+    fun remoteDeathDuringAuthenticatedWritePreservesEvidence() {
+        val directory = Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-integrated-")
+            .toFile().canonicalFile
+        val alias = "banger-fit-synthetic-journal-auth-${UUID.randomUUID()}"
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val keys = JournalAuthenticationKeyCandidate(alias, store)
+        val lock = File(directory, "journal.lock")
+        val owner = JournalExclusiveLockCandidate(lock)
+        val journal = JournalPersistentCandidate(directory, owner, keys)
+        val identity = RecoveryIdentity(
+            "synthetic-peer", KeyBinding(1, "old", KeyPurpose.DATABASE),
+            KeyBinding(2, "new", KeyPurpose.DATABASE),
+        )
+        val first = JournalRecord(identity, 0, Phase.INTENT)
+        val next = JournalRecord(identity, 1, Phase.SWITCHED)
+        val target = File(directory, "recovery.journal")
+        try {
+            owner.exclusive { keys.createFresh() }
+            assertTrue(journal.append(first))
+            assertEquals(JournalRead.Present(first), journal.read())
+            val original = target.readBytes()
+            bindAndTerminate(boundaryIntent(directory, alias, "recovery-interrupted"), lock, 3)
+            owner.exclusive { assertArrayEquals(original, target.readBytes()) }
+            val staged = checkNotNull(directory.listFiles()).filter {
+                it.name.startsWith(".journal-") && it.name.endsWith(".tmp")
+            }.single()
+            val stagedBytes = staged.readBytes()
+            assertTrue(stagedBytes.isNotEmpty())
+            assertEquals(JournalRead.Unavailable, journal.read())
+            assertFalse(journal.append(next))
+            assertArrayEquals(original, target.readBytes())
+            assertArrayEquals(stagedBytes, staged.readBytes())
         } finally {
             if (store.containsAlias(alias)) store.deleteEntry(alias)
             assertTrue(directory.deleteRecursively())
