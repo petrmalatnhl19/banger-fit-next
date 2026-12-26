@@ -12,6 +12,7 @@ import android.os.Messenger
 import android.os.Process
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import cz.banger.fit.data.recoveryshared.JournalAuthenticator
 import cz.banger.fit.data.recoveryshared.JournalRead
 import cz.banger.fit.data.recoveryshared.JournalRecord
 import cz.banger.fit.data.recoveryshared.KeyBinding
@@ -229,7 +230,9 @@ class JournalCrossProcessCandidateTest {
         val target = File(directory, "recovery.journal")
         try {
             owner.exclusive { keys.createFresh() }
-            assertTrue(journal.append(first))
+            assertEquals(JournalRead.Absent, journal.read())
+            assertFalse(journal.append(first))
+            assertTrue(journal.append(first, initialAuthorized = true))
             assertEquals(JournalRead.Present(first), journal.read())
             val original = target.readBytes()
             bindAndTerminate(boundaryIntent(directory, alias, "recovery-interrupted"), lock, 3)
@@ -238,7 +241,11 @@ class JournalCrossProcessCandidateTest {
                 it.name.startsWith(".journal-") && it.name.endsWith(".tmp")
             }.single()
             val stagedBytes = staged.readBytes()
-            assertTrue(stagedBytes.isNotEmpty())
+            owner.exclusive {
+                val authenticator = JournalAuthenticator(checkNotNull(keys.existing()))
+                assertEquals(first, authenticator.open(original))
+                assertEquals(next, authenticator.open(stagedBytes))
+            }
             assertEquals(JournalRead.Unavailable, journal.read())
             assertFalse(journal.append(next))
             assertArrayEquals(original, target.readBytes())
