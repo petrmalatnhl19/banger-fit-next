@@ -31,6 +31,8 @@ import java.nio.channels.FileLock
 import java.security.KeyStore
 import javax.crypto.SecretKey
 
+private const val COMMAND_INTERRUPT_WRITE = 3
+
 /** Disposable debug-only peer process. Never installed in the shipping application. */
 class JournalLockProbeService : Service() {
     private var descriptor: RandomAccessFile? = null
@@ -43,7 +45,7 @@ class JournalLockProbeService : Service() {
         when (message.what) {
             1 -> message.replyTo.send(Message.obtain(null, 1, Process.myPid(), 0))
             2 -> Process.killProcess(Process.myPid())
-            3 -> checkNotNull(interruptedWrite).invoke()
+            COMMAND_INTERRUPT_WRITE -> checkNotNull(interruptedWrite).invoke()
             else -> error("Unknown synthetic lock probe command")
         }
         true
