@@ -20,11 +20,21 @@ private fun validEvidence(expected: RecoveryIdentity, evidence: List<BoundEviden
 
 fun boundKeyDecision(
     expected: RecoveryIdentity, input: KeyRecoveryEvidence, evidence: List<BoundEvidence>,
+    journal: JournalRead = JournalRead.Unavailable,
+    anchor: AnchorObservation = AnchorObservation.Unavailable,
 ): KeyDecision {
     if (!matchesIdentity(expected, input) || !validEvidence(expected, evidence)) return KeyDecision.HOLD
+    if (!matchesFreshness(expected, input, journal, anchor)) return KeyDecision.HOLD
     val complete = evidence.map { it.purpose }.toSet() == EvidencePurpose.values().toSet()
-    return evaluateKeyPolicy(input, complete)
+    val consistentApproval = input.retirementAuthorized && input.newDatabaseVerified && input.durableEvidenceVerified
+    return evaluateKeyPolicy(input, complete && consistentApproval)
 }
+
+// A matching phase or signed evidence alone cannot establish independently verified freshness.
+private fun matchesFreshness(expected: RecoveryIdentity, input: KeyRecoveryEvidence,
+    journal: JournalRead, anchor: AnchorObservation): Boolean =
+    compareAnchor(journal, anchor) == AnchorDecision.MATCH && journal is JournalRead.Present &&
+        journal.record.identity == expected && journal.record.phase == input.snapshot?.journal
 
 private fun validKeyPair(e: KeyRecoveryEvidence): Boolean =
     e.old.generation >= 0 && e.replacement.generation > e.old.generation &&
