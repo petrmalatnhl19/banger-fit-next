@@ -68,13 +68,14 @@ class JournalGenerationSwitchCandidateTest {
 
     // Real same-directory atomic pointer replacement; caller holds common lock.
     private fun switchPointer(pointer: File, alias: String) {
-        val staging = Files.createTempFile(pointer.parentFile!!.toPath(), ".active-", ".tmp")
+        val parent = checkNotNull(pointer.parentFile).toPath()
+        val staging = Files.createTempFile(parent, ".active-", ".tmp")
         FileOutputStream(staging.toFile()).use {
             it.write(alias.toByteArray(Charsets.US_ASCII))
             it.fd.sync()
         }
         Files.move(staging, pointer.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-        FileChannel.open(pointer.parentFile!!.toPath(), StandardOpenOption.READ).use { it.force(true) }
+        FileChannel.open(parent, StandardOpenOption.READ).use { it.force(true) }
     }
 
     private fun assertDenied(slot: Slot, pointer: File, journal: JournalFileStore, claimed: JournalRecord) {
