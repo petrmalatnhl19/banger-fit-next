@@ -54,6 +54,13 @@ Test `remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent` (73dec064, f3eb4
 - Run [52122980253](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52122980253), job 161171951470, exact head 364658b1d0d60db1542e38742dc382f0895b03bb: FAILURE in compile/Detekt step. Log reports `CyclomaticComplexMethod` for `JournalLockProbeService.persistBoundary`, measured complexity 10 at threshold 10. Native build, staging and strict dependency gates succeeded; Android runtime was skipped. No F5.04 runtime evidence.
 - Fix d7d5a914d2ff5ab37f7d27ccddc1c5ff1ee50a48 separates initialization dispatch from recovery dispatch without weakening lint threshold, changing command numbers, moving execution before the authenticated handshake, or changing recovery semantics. New Android validation required at updated head. Last verified Android baseline remains 48/48 at F5.03.
 
+### F5.04 verified evidence
+
+- Run [52124947246](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52124947246), exact head 3bacf18a435294139cc8862ed588a56cbdbcffeb, attempt 1 job 161178228753: FAILURE. Compile and Detekt passed; Android XML recorded an incomplete run. The test log shows Android lowmemorykiller killed the journal_probe before staging evidence was produced; subsequently system_server crashed with SIGSEGV and instrumentation aborted. No successful test claim for that attempt.
+- Same run, attempt 2 job 161184872465: SUCCESS; strict dependency gate, compilation, Detekt and connected Android tests passed without source changes.
+- Artifact 17982629728 ZIP SHA-256 `0cb2629b5026bc4a4a012e033b4c7e75d87202c13a68b0e125f29e8ac4cf376a`; parsed connected-test XML contains 49 unique cases, zero failures/errors/skips, including remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent (9.042 seconds).
+- PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true, x86_64 emulator. Bounded scenario accepted; independent freshness OPEN, production HOLD, no power-loss claim.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
