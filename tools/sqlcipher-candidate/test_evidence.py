@@ -54,6 +54,9 @@ expected = {
     "JournalFreshKeyRestoreCandidateTest": {
         "logicalRestoreReencryptsRowsUnderFreshKeyAndPreservesSource",
     },
+    "PortableBackupEnvelopeCandidateTest": {
+        "pythonPortableFixturesAuthenticateOnAndroidAndRejectTampering",
+    },
     "JournalGenerationSwitchCandidateTest": {
         "atomicGenerationSwitchRetainsBothEncryptedDatabasesAndHoldsWrites",
         "remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent",
