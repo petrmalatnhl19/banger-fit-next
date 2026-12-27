@@ -3,11 +3,26 @@ private class FakeBackend : RecoveryBackend {
     var valid = true
     var writes = 0
     var failAt: Phase? = null
+    var independent = true
+    var unavailable = false
+    var afterVerify: () -> Unit = {}
+    var afterReset: () -> Unit = {}
+    var identity = RecoveryIdentity("synthetic", KeyBinding(1, "old", KeyPurpose.DATABASE),
+        KeyBinding(2, "new", KeyPurpose.DATABASE))
+    private fun record(phase: Phase) = JournalRecord(identity, (phase.ordinal - Phase.INTENT.ordinal).toLong(), phase)
+    override fun journalEvidence() = if (state.journal == Phase.NONE) JournalRead.Absent
+        else JournalRead.Present(record(state.journal))
+    override fun anchorEvidence(): AnchorObservation = when {
+        unavailable -> AnchorObservation.Unavailable
+        state.anchor == Phase.NONE -> AnchorObservation.Absent
+        independent -> AnchorObservation.Verified(record(state.anchor))
+        else -> AnchorObservation.AuthenticatedOnly(record(state.anchor))
+    }
     override fun observe() = state
     override fun verifyExistingReadOnly() = valid
-    override fun verifyNewReadOnly() = valid
+    override fun verifyNewReadOnly(): Boolean { afterVerify(); return valid }
     override fun verifyRuntimeBlocked() = state.policy == Policy.BLOCKED
-    override fun resetRuntimePolicy() { writes++; state = state.copy(policy = Policy.BLOCKED) }
+    override fun resetRuntimePolicy() { writes++; state = state.copy(policy = Policy.BLOCKED); afterReset() }
     override fun advance(expected: Phase, next: Phase) {
         check(state.journal == expected && state.anchor == expected)
         if (failAt == next) error("synthetic failure")
@@ -38,5 +53,37 @@ fun main() {
         f.failAt = null
         check(coordinator.reviewPostSwitch(true) == RecoveryResult.RESTORED_CANDIDATE)
     }
-    println("PASS: coordinator smoke and transition retry tests")
+    // User authorization cannot replace missing independent freshness.
+    for (phase in listOf(Phase.SWITCHED, Phase.DB_VERIFIED, Phase.POLICY_RESET, Phase.COMPLETE)) {
+        for (missing in listOf(false, true)) {
+            val f = FakeBackend()
+            f.state = f.state.copy(journal = phase, anchor = phase, policy = Policy.BLOCKED)
+            f.independent = false
+            f.unavailable = missing
+            val coordinator = RecoveryCoordinator(RecoveryGate(), f)
+            check(coordinator.startup() == RecoveryResult.HOLD)
+            check(coordinator.reviewPostSwitch(true) == RecoveryResult.HOLD)
+            check(f.writes == 0)
+        }
+    }
+    val fresh = FakeBackend()
+    fresh.state = Snapshot(Storage.EMPTY, Keys.ABSENT, Phase.NONE, Phase.NONE, Identity.MATCH, Policy.BLOCKED)
+    fresh.unavailable = true
+    check(RecoveryCoordinator(RecoveryGate(), fresh).startup() == RecoveryResult.HOLD)
+    fresh.unavailable = false
+    check(RecoveryCoordinator(RecoveryGate(), fresh).startup() == RecoveryResult.FRESH_ELIGIBLE)
+    check(fresh.writes == 0)
+    val lost = FakeBackend()
+    lost.afterVerify = { lost.unavailable = true }
+    check(RecoveryCoordinator(RecoveryGate(), lost).reviewPostSwitch(true) == RecoveryResult.HOLD)
+    check(lost.writes == 0 && lost.state.journal == Phase.SWITCHED)
+    val changed = FakeBackend()
+    changed.afterVerify = { changed.identity = changed.identity.copy(transaction = "different") }
+    check(RecoveryCoordinator(RecoveryGate(), changed).reviewPostSwitch(true) == RecoveryResult.HOLD)
+    check(changed.writes == 0)
+    val reset = FakeBackend()
+    reset.afterReset = { reset.independent = false }
+    check(RecoveryCoordinator(RecoveryGate(), reset).reviewPostSwitch(true) == RecoveryResult.HOLD)
+    check(reset.state.journal == Phase.DB_VERIFIED && reset.writes == 2)
+    println("PASS: coordinator smoke, transition retries and missing freshness HOLD")
 }
