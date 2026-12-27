@@ -49,6 +49,11 @@ Test `remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent` (73dec064, f3eb4
 
 49 named Android tests required; 10/10 local transcript regression PASS at 3b7ee21d204c3b3e6fcbe3fa5894f6beb2720454; Python staging syntax and helper-placement checks passed. Android compile, Detekt and runtime pending. Independent freshness OPEN, production HOLD.
 
+### F5.04 first validation and targeted fix
+
+- Run [52122980253](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52122980253), job 161171951470, exact head 364658b1d0d60db1542e38742dc382f0895b03bb: FAILURE in compile/Detekt step. Log reports `CyclomaticComplexMethod` for `JournalLockProbeService.persistBoundary`, measured complexity 10 at threshold 10. Native build, staging and strict dependency gates succeeded; Android runtime was skipped. No F5.04 runtime evidence.
+- Fix d7d5a914d2ff5ab37f7d27ccddc1c5ff1ee50a48 separates initialization dispatch from recovery dispatch without weakening lint threshold, changing command numbers, moving execution before the authenticated handshake, or changing recovery semantics. New Android validation required at updated head. Last verified Android baseline remains 48/48 at F5.03.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
