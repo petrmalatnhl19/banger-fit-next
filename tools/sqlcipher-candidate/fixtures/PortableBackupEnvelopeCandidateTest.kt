@@ -1,9 +1,11 @@
 package cz.banger.fit.data
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import cz.banger.fit.domain.ActivityJournalEntry
 import java.nio.ByteBuffer
 import java.security.GeneralSecurityException
 import java.security.MessageDigest
+import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.Mac
 import javax.crypto.spec.GCMParameterSpec
@@ -13,7 +15,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Read-only, test-only interoperability reader for the BNGRTEST host study, not a release codec. */
+/** Test-only BNGRTEST interoperability codec limited to public synthetic fixtures. */
 internal object PortableBackupEnvelopeCandidate {
     private const val HEADER = 86
     private const val WRAPPED = 48
@@ -22,6 +24,8 @@ internal object PortableBackupEnvelopeCandidate {
     private const val KEY_BYTES = 32
     private const val ID_BYTES = 16
     private const val NONCE_BYTES = 12
+    private const val ROW = "BNGRROW1|00000000-0000-4000-8000-000000000001|OTHER|2026-01-01"
+    private val random = SecureRandom()
     private val magic = "BNGRTEST".toByteArray(Charsets.US_ASCII)
     private val context = "BANGER BACKUP STUDY v1/wrap".toByteArray(Charsets.US_ASCII)
     private val permitted = listOf(
@@ -77,6 +81,45 @@ internal object PortableBackupEnvelopeCandidate {
             doFinal(body)
         }
 
+    private fun encrypt(key: ByteArray, nonce: ByteArray, aad: ByteArray, body: ByteArray): ByteArray =
+        Cipher.getInstance("AES/GCM/NoPadding").run {
+            init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG * Byte.SIZE_BITS, nonce))
+            updateAAD(aad)
+            doFinal(body)
+        }
+
+    private fun fresh(size: Int): ByteArray = ByteArray(size).also { random.nextBytes(it) }
+
+    private fun header(fields: Fields, length: Int): ByteArray =
+        ByteBuffer.allocate(HEADER).put(magic).put(1.toByte()).put(1.toByte())
+            .put(fields.id).put(fields.salt).put(fields.wrapNonce).put(fields.dataNonce).putInt(length).array()
+
+    fun exportSyntheticRow(entry: ActivityJournalEntry, secret: ByteArray): ByteArray {
+        require(secret.size == KEY_BYTES)
+        val encoded = "BNGRROW1|${entry.id}|${entry.kind.name}|${entry.day}"
+        require(encoded == ROW)
+        val fields = Fields(fresh(ID_BYTES), fresh(KEY_BYTES), fresh(NONCE_BYTES), fresh(NONCE_BYTES))
+        val key = wrappingKey(secret, fields)
+        return try {
+            sealRow(fields, key, encoded.toByteArray(Charsets.US_ASCII))
+        } finally {
+            key.fill(0)
+        }
+    }
+
+    private fun sealRow(fields: Fields, key: ByteArray, payload: ByteArray): ByteArray {
+        val dek = fresh(KEY_BYTES)
+        return try {
+            val prefix = header(fields, payload.size)
+            val wrapped = encrypt(key, fields.wrapNonce, prefix, dek)
+            val aad = prefix + wrapped
+            aad + encrypt(dek, fields.dataNonce, aad, payload)
+        } finally {
+            dek.fill(0)
+            payload.fill(0)
+        }
+    }
+
     private fun unwrap(blob: ByteArray, secret: ByteArray, fields: Fields): ByteArray {
         val key = wrappingKey(secret, fields)
         return try {
@@ -89,8 +132,7 @@ internal object PortableBackupEnvelopeCandidate {
     fun unseal(blob: ByteArray, secret: ByteArray): ByteArray = decode(blob, secret, permitted)
 
     fun syntheticRow(blob: ByteArray, secret: ByteArray): List<String> {
-        val row = "BNGRROW1|00000000-0000-4000-8000-000000000001|OTHER|2026-01-01"
-        val payload = decode(blob, secret, listOf(row.toByteArray(Charsets.US_ASCII)))
+        val payload = decode(blob, secret, listOf(ROW.toByteArray(Charsets.US_ASCII)))
         return try {
             payload.toString(Charsets.US_ASCII).split('|')
         } finally {
