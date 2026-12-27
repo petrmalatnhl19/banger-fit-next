@@ -76,6 +76,10 @@ The same debug-only command 4 and PID/OS-lock/Binder-death handshake now has an 
 - Artifact 17984671509 ZIP SHA-256 `d0d23c6b980b0dbba5a5e7e0ffb9365cd1542986af6406c2246db2d69ce061cb`; parsed connected-test XML contains 50 unique cases, zero failures/errors/skips, including remoteDeathAfterSwitchedJournalPreservesBothSlotsAndBlocksWrites (15.428 seconds).
 - PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true, x86_64 emulator. Bounded scenario accepted; independent freshness OPEN, production HOLD, no power-loss claim.
 
+## F5.06 — two-slot COMPLETE admission control
+
+New test completedTwoSlotRecoveryRequiresAnchorAndAdmitsOnlyReplacement (1b38573285bfb7fbc03000805f6935965107ad00) seeds two actual encrypted Room slots with distinct aliases and rows. Under the shared owner, it persists INTENT, atomically switches the pointer, and advances the authenticated journal through SWITCHED, DB_VERIFIED, POLICY_RESET and COMPLETE as a test-only policy control (no actual policy reset or independent anchor). Both slots deny writes for absent, unavailable, authenticated-only and stale injected anchor observations, and no preflight occurs. With a matching injected observation, old slot and stale generation still deny; only the replacement generation may commit a synthetic row. Original slot bytes, journal, pointer and retained keys are checked, together with the original and new row sets. 51 named tests required; local transcript verifier 10/10 PASS on b1c7ff6341ce582bf4087c01368b6b2c5f769de5. Compile, Detekt and Android execution pending. Production HOLD; independent freshness OPEN; no power-loss claim.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
