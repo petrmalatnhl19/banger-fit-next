@@ -1254,8 +1254,28 @@ jobs:
             sleep 5
           done
           if [[ "$PAGE_MODE" == sqlcipher-16kb ]]; then
-            adb root
-            adb wait-for-device
+            # Only retry emulator readiness, never an instrumentation failure.
+            ready=false
+            for attempt in 1 2 3 4; do
+              kill -0 "$emulator_pid" || exit 1
+              echo "Checking Android services (attempt $attempt)"
+              if timeout 10 adb root &&
+                 timeout 15 adb wait-for-device &&
+                 timeout 5 adb shell id -u | tr -d '\r' | grep -Fxq 0 &&
+                 timeout 5 adb shell getprop sys.boot_completed | tr -d '\r' | grep -Fxq 1 &&
+                 timeout 5 adb shell cmd package path android | grep -q '^package:'; then
+                ready=true
+                break
+              fi
+              sleep 3
+            done
+            if [[ "$ready" != true ]]; then
+              echo "Android transport or package service unavailable" >&2
+              timeout 5 adb devices -l || true
+              grep -E '^(MemTotal|MemAvailable):' /proc/meminfo || true
+              timeout 5 adb shell cat /proc/meminfo | grep -E '^(MemTotal|MemAvailable):' || true
+              exit 124
+            fi
             pages=$(adb shell getconf PAGE_SIZE | tr -d '\r')
             test "$pages" = 16384
             adb shell setprop bionic.linker.16kb.app_compat.enabled false
