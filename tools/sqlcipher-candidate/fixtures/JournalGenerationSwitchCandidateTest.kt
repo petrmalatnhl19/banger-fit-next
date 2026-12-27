@@ -1,0 +1,143 @@
+package cz.banger.fit.data
+
+import android.content.Context
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import cz.banger.fit.data.recoveryshared.AnchorObservation
+import cz.banger.fit.data.recoveryshared.JournalAuthenticator
+import cz.banger.fit.data.recoveryshared.JournalFileStore
+import cz.banger.fit.data.recoveryshared.JournalRead
+import cz.banger.fit.data.recoveryshared.JournalRecord
+import cz.banger.fit.data.recoveryshared.KeyBinding
+import cz.banger.fit.data.recoveryshared.KeyPurpose
+import cz.banger.fit.data.recoveryshared.Phase
+import cz.banger.fit.data.recoveryshared.RecoveryIdentity
+import cz.banger.fit.data.recoveryshared.resolveVerifiedGeneration
+import java.io.File
+import java.io.FileOutputStream
+import java.nio.channels.FileChannel
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
+import java.security.KeyStore
+import java.util.UUID
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Disposable two-slot fixture. Pointer is not independently authenticated or a production format. */
+@RunWith(AndroidJUnit4::class)
+class JournalGenerationSwitchCandidateTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    private class Slot(context: Context, val directory: File, owner: File, generation: Long) {
+        val alias = "banger-fit-synthetic-${UUID.randomUUID()}"
+        val binding = KeyBinding(generation, alias, KeyPurpose.DATABASE)
+        val row = JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)
+        var preflights = 0
+        val backend = JournalIntegratedBackendCandidate(context, directory, alias, owner) { preflights++ }
+
+        fun seed() {
+            assertEquals(KeyActivation.INITIALIZED, JournalKeyLifecycleCandidate(backend).activate(true))
+            assertTrue(JournalTransactionAdmissionCandidate(backend) { binding.generation }
+                .insert(binding.generation, row))
+            verifyRow()
+            preflights = 0
+        }
+
+        // Deliberate fixture-only integrity probe, not user admission or permission to write.
+        fun verifyRow() = backend.withVerifiedDatabase { database ->
+            database.openHelper.writableDatabase.query("SELECT entry_id FROM activity_journal").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(row.id, cursor.getString(0))
+                assertFalse(cursor.moveToNext())
+            }
+        }
+
+        fun evidence(): Map<File, ByteArray> =
+            listOf("journal.db", "journal.envelope", "initialization.marker")
+                .map { File(directory, it) }.associateWith { it.readBytes() }
+    }
+
+    private fun directory(): File =
+        Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-integrated-")
+            .toFile().canonicalFile
+
+    // Real same-directory atomic pointer replacement; caller holds common lock.
+    private fun switchPointer(pointer: File, alias: String) {
+        val staging = Files.createTempFile(pointer.parentFile!!.toPath(), ".active-", ".tmp")
+        FileOutputStream(staging.toFile()).use {
+            it.write(alias.toByteArray(Charsets.US_ASCII))
+            it.fd.sync()
+        }
+        Files.move(staging, pointer.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        FileChannel.open(pointer.parentFile!!.toPath(), StandardOpenOption.READ).use { it.force(true) }
+    }
+
+    private fun assertDenied(slot: Slot, pointer: File, journal: JournalFileStore, claimed: JournalRecord) {
+        val adapter = JournalTransactionAdmissionCandidate(slot.backend) {
+            val active = slot.binding.takeIf { pointer.readText(Charsets.US_ASCII) == slot.alias }
+            resolveVerifiedGeneration(journal.read(), AnchorObservation.Verified(claimed), active)
+        }
+        val attempted = JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)
+        assertFalse(adapter.insert(slot.binding.generation, attempted))
+        assertFalse(adapter.insert(claimed.identity.replacement.generation, attempted))
+        assertEquals(0, slot.preflights)
+    }
+
+    private fun assertPreserved(evidence: Map<File, ByteArray>) {
+        evidence.forEach { (file, bytes) -> assertArrayEquals(bytes, file.readBytes()) }
+    }
+
+    @Test
+    fun atomicGenerationSwitchRetainsBothEncryptedDatabasesAndHoldsWrites() {
+        val owner = directory()
+        val old = Slot(context, directory(), owner, 1)
+        val replacement = Slot(context, directory(), owner, 2)
+        val authAlias = "banger-fit-synthetic-journal-auth-${UUID.randomUUID()}"
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        try {
+            old.seed()
+            replacement.seed()
+            val identity = RecoveryIdentity("synthetic-slot-switch", old.binding, replacement.binding)
+            val pointer = File(owner, "active-generation")
+            val journal = old.backend.exclusive {
+                switchPointer(pointer, old.alias)
+                JournalFileStore(owner.toPath(), JournalAuthenticator(
+                    JournalAuthenticationKeyCandidate(authAlias, keys).createFresh(),
+                )).also { assertTrue(it.write(JournalRecord(identity, 0, Phase.INTENT))) }
+            }
+            val evidence = old.backend.exclusive { old.evidence() + replacement.evidence() }
+            val claimed = JournalRecord(identity, 4, Phase.COMPLETE)
+            assertDenied(old, pointer, journal, claimed)
+            assertDenied(replacement, pointer, journal, claimed)
+            old.backend.exclusive {
+                assertEquals(old.alias, pointer.readText(Charsets.US_ASCII))
+                switchPointer(pointer, replacement.alias)
+                // Physical active-pointer switch occurred, authenticated INTENT is not yet advanced.
+                assertEquals(JournalRead.Present(JournalRecord(identity, 0, Phase.INTENT)), journal.read())
+            }
+            assertDenied(old, pointer, journal, claimed)
+            assertDenied(replacement, pointer, journal, claimed)
+            replacement.backend.exclusive {
+                assertEquals(replacement.alias, pointer.readText(Charsets.US_ASCII))
+                assertTrue(journal.write(JournalRecord(identity, 1, Phase.SWITCHED)))
+            }
+            assertDenied(old, pointer, journal, claimed)
+            assertDenied(replacement, pointer, journal, claimed)
+            replacement.backend.exclusive {
+                assertPreserved(evidence)
+                assertEquals(JournalRead.Present(JournalRecord(identity, 1, Phase.SWITCHED)), journal.read())
+            }
+            old.verifyRow()
+            replacement.verifyRow()
+            listOf(old.alias, replacement.alias, authAlias).forEach { assertTrue(keys.containsAlias(it)) }
+        } finally {
+            listOf(old.alias, replacement.alias, authAlias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
+            listOf(old.directory, replacement.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
+        }
+    }
+}
