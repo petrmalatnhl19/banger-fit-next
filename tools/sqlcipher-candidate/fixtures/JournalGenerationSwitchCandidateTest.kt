@@ -152,10 +152,13 @@ class JournalGenerationSwitchCandidateTest {
             val peer = JournalPeerProbeCandidate(context)
             val intent = peer.peerIntent().putExtra("pendingDirectory", owner.name)
                 .putExtra("alias", authAlias).putExtra("boundary", "generation-switch-interrupted")
+            val witness = File(owner, "synthetic-switch-synced")
+            assertFalse(witness.exists())
             peer.bindAndTerminate(intent, File(owner, "journal.lock"), 4)
             replacement.backend.exclusive {
                 assertEquals(replacement.alias, pointer.readText(Charsets.US_ASCII))
                 assertEquals(JournalRead.Present(first), journal.read())
+                assertArrayEquals(byteArrayOf(1), witness.readBytes())
                 assertPreserved(evidence)
             }
             val claimed = JournalRecord(identity, 4, Phase.COMPLETE)
