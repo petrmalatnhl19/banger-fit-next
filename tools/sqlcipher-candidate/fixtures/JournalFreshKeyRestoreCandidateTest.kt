@@ -1,5 +1,7 @@
 package cz.banger.fit.data
 
+import android.util.Base64
+import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import cz.banger.fit.domain.ActivityJournalEntry
@@ -172,6 +174,49 @@ class JournalFreshKeyRestoreCandidateTest {
             wrong.fill(0)
             if (keys.containsAlias(target.alias)) keys.deleteEntry(target.alias)
             listOf(target.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
+        }
+    }
+
+    @Test
+    fun androidPortableExportRestoresRoomRowAndPreservesSource() {
+        val owner = directory()
+        val source = Target(directory())
+        val destination = Target(directory())
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val secret = MessageDigest.getInstance("SHA-256")
+            .digest("PUBLIC 07D7 INTEROP FIXTURE".toByteArray(Charsets.US_ASCII))
+        try {
+            val original = backend(source, owner)
+            val id = UUID.fromString("00000000-0000-4000-8000-000000000001")
+            val expected = ActivityJournalEntry(id, ActivityKind.OTHER, day)
+            assertEquals(KeyActivation.INITIALIZED, JournalKeyLifecycleCandidate(original).activate(true))
+            insert(original, expected)
+            val row = rows(original).single()
+            assertEquals(expected, row)
+            val before = original.exclusive { source.evidence() }
+            val first = PortableBackupEnvelopeCandidate.exportSyntheticRow(row, secret)
+            val second = PortableBackupEnvelopeCandidate.exportSyntheticRow(row, secret)
+            assertFalse(first.contentEquals(second))
+            assertEquals(
+                PortableBackupEnvelopeCandidate.syntheticRow(first, secret),
+                PortableBackupEnvelopeCandidate.syntheticRow(second, secret),
+            )
+            assertFalse(keys.containsAlias(destination.alias))
+            restoreRow(first, secret, destination, owner)
+            assertEquals(listOf(expected), rows(backend(destination, owner)))
+            original.exclusive {
+                val after = source.evidence()
+                before.forEach { (file, bytes) -> assertArrayEquals(bytes, checkNotNull(after[file])) }
+                verifyKeySeparation(source, destination, keys)
+            }
+            assertEquals(listOf(expected), rows(backend(source, owner)))
+            // Public interoperability vectors only. The encoder rejects every other record.
+            Log.i("BangerPublicVector", Base64.encodeToString(first, Base64.NO_WRAP))
+            Log.i("BangerPublicVector", Base64.encodeToString(second, Base64.NO_WRAP))
+        } finally {
+            secret.fill(0)
+            listOf(source.alias, destination.alias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
+            listOf(source.directory, destination.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
         }
     }
 
