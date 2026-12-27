@@ -19,7 +19,13 @@ The manifest and transcript verifier now require 46 cases including seven cross-
 
 Added `stagedJournalIoFailurePreservesExistingDatabaseAndDeniesWrite` to the transaction-admission fixture (test commits 6a42599c889c24454e60a98f5c507554c19daa0a and a94b3bb659beb100f1408fcedba69769897df722). Seed a disposable encrypted database and authenticated INTENT under the existing owner. Inject an IOException at the existing afterStagingSync checkpoint, assert staging was reached, false return, unchanged authenticated INTENT and unchanged database/envelope/marker/journal bytes. Unlike abrupt process death, caught failure runs the existing staging cleanup; the intact INTENT still prevents admission even with a claimed synthetic COMPLETE anchor. Check no database preflight and both keys retained. No actual storage hardware fault, database swap, automatic retry, production integration or power-loss durability claim.
 
-47 named tests are now required; local ARM64 transcript-verifier regression 10/10 PASS on matrix commit 4272a167ae7dfcfd67d0d7cae6c11c20f2f56f00. Android compilation, Detekt and runtime tests pending. Independent freshness OPEN; production HOLD.
+47 named tests are now required; local ARM64 transcript-verifier regression 10/10 PASS on matrix commit 4272a167ae7dfcfd67d0d7cae6c11c20f2f56f00. Android compilation, Detekt and runtime tests subsequently verified below. Independent freshness OPEN; production HOLD.
+
+### F5.02 verified evidence
+
+- Android run [52118674110](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52118674110), job 161158215000, exact head 674124d17746471b39ea0f65bcc655065b5f6021: SUCCESS; compile, Detekt, dependency gate and runtime tests passed.
+- Artifact 17980690778 ZIP SHA-256 `1d7472af664c582b75e5ad5a4bb5dbb38c9e756a25698929109081e65e8bc1eb`; parsed XML contains 47 unique cases, zero failures/errors/skips, including stagedJournalIoFailurePreservesExistingDatabaseAndDeniesWrite.
+- PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true, x86_64 emulator. Accepted only for caught synthetic I/O failure; no power-loss or independent freshness claim.
 
 ## Later F5 boundaries
 
