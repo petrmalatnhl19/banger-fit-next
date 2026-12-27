@@ -33,7 +33,13 @@ Synthetic test-only shared owner support (27a99ec993ee55543174968801cc370d580a5f
 
 Scope: physical pointer replacement, not renaming or replacing database files, no completed recovery, no policy reset, no independent pointer authentication/freshness, no process termination at this new boundary and no power-loss claim. The pointer is a disposable test-only selection input, never a trust anchor. No automatic rollback or cleanup before disposable fixture teardown.
 
-48 named tests now required; local ARM64 transcript-verifier regression 10/10 PASS on matrix commit 69f18011cde0805cf1d538576e6a67cc0fe7e6bc. Android compilation, Detekt and runtime tests pending. Production HOLD.
+48 named tests now required; local ARM64 transcript-verifier regression 10/10 PASS on matrix commit 69f18011cde0805cf1d538576e6a67cc0fe7e6bc. Android compilation, Detekt and runtime tests subsequently verified below. Production HOLD.
+
+### F5.03 verified evidence
+
+- Android run [52120516135](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52120516135), job 161164077589, exact head 409985f49897a41cdc49ffb5ce4efae7a23b369c: SUCCESS; compile, Detekt, dependency gate and runtime tests passed.
+- Artifact 17981330673 ZIP SHA-256 `b612fc78b1605068833e876db34b75319c1d22810d045dd5df3a08ba3549b8b3`; parsed XML contains 48 unique cases, zero failures/errors/skips, including atomicGenerationSwitchRetainsBothEncryptedDatabasesAndHoldsWrites.
+- PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true, x86_64 emulator. Accepted only for isolated two-slot pointer switch with fail-closed admission, not actual process death or production recovery.
 
 ## Later F5 boundaries
 
