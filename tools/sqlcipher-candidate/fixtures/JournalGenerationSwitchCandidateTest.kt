@@ -127,7 +127,12 @@ class JournalGenerationSwitchCandidateTest {
     }
 
     @Test
-    fun remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent() {
+    fun remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent() = remoteDeathAfterSwitch(false)
+
+    @Test
+    fun remoteDeathAfterSwitchedJournalPreservesBothSlotsAndBlocksWrites() = remoteDeathAfterSwitch(true)
+
+    private fun remoteDeathAfterSwitch(advanceJournal: Boolean) {
         val owner = directory()
         val old = Slot(context, directory(), owner, 1)
         val replacement = Slot(context, directory(), owner, 2)
@@ -145,26 +150,33 @@ class JournalGenerationSwitchCandidateTest {
                     JournalAuthenticationKeyCandidate(authAlias, keys).createFresh(),
                 )).also { assertTrue(it.write(first)) }
             }
-            val evidence = old.backend.exclusive {
-                old.evidence() + replacement.evidence() +
-                    (File(owner, "recovery.journal").let { it to it.readBytes() })
-            }
+            val evidence = old.backend.exclusive { old.evidence() + replacement.evidence() }
+            val journalFile = File(owner, "recovery.journal")
+            val original = old.backend.exclusive { journalFile.readBytes() }
+            val expected = if (advanceJournal) JournalRecord(identity, 1, Phase.SWITCHED) else first
             val peer = JournalPeerProbeCandidate(context)
             val intent = peer.peerIntent().putExtra("pendingDirectory", owner.name)
                 .putExtra("alias", authAlias).putExtra("boundary", "generation-switch-interrupted")
+                .putExtra("advanceJournal", advanceJournal)
             val witness = File(owner, "synthetic-switch-synced")
             assertFalse(witness.exists())
             peer.bindAndTerminate(intent, File(owner, "journal.lock"), 4)
-            replacement.backend.exclusive {
+            val persisted = replacement.backend.exclusive {
                 assertEquals(replacement.alias, pointer.readText(Charsets.US_ASCII))
-                assertEquals(JournalRead.Present(first), journal.read())
-                assertArrayEquals(byteArrayOf(1), witness.readBytes())
+                assertEquals(JournalRead.Present(expected), journal.read())
+                assertArrayEquals(byteArrayOf(if (advanceJournal) 2 else 1), witness.readBytes())
                 assertPreserved(evidence)
+                journalFile.readBytes().also { assertEquals(!advanceJournal, original.contentEquals(it)) }
             }
             val claimed = JournalRecord(identity, 4, Phase.COMPLETE)
             assertDenied(old, pointer, journal, claimed)
             assertDenied(replacement, pointer, journal, claimed)
-            old.backend.exclusive { assertPreserved(evidence) }
+            old.backend.exclusive {
+                assertPreserved(evidence)
+                assertArrayEquals(persisted, journalFile.readBytes())
+                assertEquals(JournalRead.Present(expected), journal.read())
+                assertEquals(replacement.alias, pointer.readText(Charsets.US_ASCII))
+            }
             old.verifyRow()
             replacement.verifyRow()
             listOf(old.alias, replacement.alias, authAlias).forEach { assertTrue(keys.containsAlias(it)) }
