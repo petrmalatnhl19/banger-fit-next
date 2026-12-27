@@ -12,13 +12,16 @@ import android.os.Messenger
 import android.os.Process
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import cz.banger.fit.data.recoveryshared.AnchorObservation
 import cz.banger.fit.data.recoveryshared.JournalAuthenticator
+import cz.banger.fit.data.recoveryshared.JournalFileStore
 import cz.banger.fit.data.recoveryshared.JournalRead
 import cz.banger.fit.data.recoveryshared.JournalRecord
 import cz.banger.fit.data.recoveryshared.KeyBinding
 import cz.banger.fit.data.recoveryshared.KeyPurpose
 import cz.banger.fit.data.recoveryshared.Phase
 import cz.banger.fit.data.recoveryshared.RecoveryIdentity
+import cz.banger.fit.data.recoveryshared.resolveVerifiedGeneration
 import java.io.File
 import java.nio.file.Files
 import java.security.KeyStore
@@ -255,4 +258,49 @@ class JournalCrossProcessCandidateTest {
             assertTrue(directory.deleteRecursively())
         }
     }
+
+    @Test
+    fun remoteInterruptedJournalBlocksExistingDatabaseWrite() =
+        withIntegratedFixture { directory, alias, store, backend ->
+            assertEquals(KeyActivation.INITIALIZED, JournalKeyLifecycleCandidate(backend).activate(true))
+            val committed = JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)
+            // Seed disposable existing data using the earlier injected-generation test contract.
+            assertTrue(JournalTransactionAdmissionCandidate(backend) { 1L }.insert(1, committed))
+            val authAlias = "banger-fit-synthetic-journal-auth-${UUID.randomUUID()}"
+            val auth = JournalAuthenticationKeyCandidate(authAlias, store)
+            val lock = File(directory, "journal.lock")
+            val identity = RecoveryIdentity(
+                "synthetic-peer", KeyBinding(1, "old", KeyPurpose.DATABASE),
+                KeyBinding(2, "new", KeyPurpose.DATABASE),
+            )
+            try {
+                val journal = backend.exclusive {
+                    JournalFileStore(directory.toPath(), JournalAuthenticator(auth.createFresh()))
+                }
+                backend.exclusive { assertTrue(journal.write(JournalRecord(identity, 0, Phase.INTENT))) }
+                val evidence = listOf("journal.db", "journal.envelope", "initialization.marker", "recovery.journal")
+                    .map { File(directory, it) }.associateWith { it.readBytes() }
+                bindAndTerminate(boundaryIntent(directory, authAlias, "recovery-interrupted"), lock, 3)
+                val staged = checkNotNull(directory.listFiles()).filter {
+                    it.name.startsWith(".journal-") && it.name.endsWith(".tmp")
+                }.single()
+                val stagedBytes = staged.readBytes()
+                var opened = false
+                val restarted = JournalIntegratedBackendCandidate(context, directory, alias) { opened = true }
+                // Even an injected fresh COMPLETE observation must not override unavailable local evidence.
+                val claimed = AnchorObservation.Verified(JournalRecord(identity, 4, Phase.COMPLETE))
+                val admission = JournalTransactionAdmissionCandidate(restarted) {
+                    resolveVerifiedGeneration(journal.read(), claimed, identity.replacement)
+                }
+                assertEquals(JournalRead.Unavailable, restarted.exclusive { journal.read() })
+                assertFalse(admission.insert(2, JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)))
+                assertFalse(opened)
+                evidence.forEach { (file, bytes) -> assertArrayEquals(bytes, file.readBytes()) }
+                assertArrayEquals(stagedBytes, staged.readBytes())
+                assertTrue(store.containsAlias(alias))
+                assertTrue(store.containsAlias(authAlias))
+            } finally {
+                if (store.containsAlias(authAlias)) store.deleteEntry(authAlias)
+            }
+        }
 }
