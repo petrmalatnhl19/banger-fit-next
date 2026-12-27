@@ -23,16 +23,18 @@ fun boundKeyDecision(
     journal: JournalRead = JournalRead.Unavailable,
     anchor: AnchorObservation = AnchorObservation.Unavailable,
 ): KeyDecision {
-    if (!matchesIdentity(expected, input) || !validEvidence(expected, evidence)) return KeyDecision.HOLD
-    if (!matchesFreshness(expected, input, journal, anchor)) return KeyDecision.HOLD
+    if (!matchesIdentity(expected, input) || !validEvidence(expected, evidence) ||
+        !matchesFreshness(expected, input, journal, anchor)) return KeyDecision.HOLD
     val complete = evidence.map { it.purpose }.toSet() == EvidencePurpose.values().toSet()
     val consistentApproval = input.retirementAuthorized && input.newDatabaseVerified && input.durableEvidenceVerified
     return evaluateKeyPolicy(input, complete && consistentApproval)
 }
 
 // A matching phase or signed evidence alone cannot establish independently verified freshness.
-private fun matchesFreshness(expected: RecoveryIdentity, input: KeyRecoveryEvidence,
-    journal: JournalRead, anchor: AnchorObservation): Boolean =
+private fun matchesFreshness(
+    expected: RecoveryIdentity, input: KeyRecoveryEvidence,
+    journal: JournalRead, anchor: AnchorObservation,
+): Boolean =
     compareAnchor(journal, anchor) == AnchorDecision.MATCH && journal is JournalRead.Present &&
         journal.record.identity == expected && journal.record.phase == input.snapshot?.journal
 
