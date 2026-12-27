@@ -129,6 +129,12 @@ Commit 433c847584c7643a0b0e831587b3122cc5d5212c adds an isolated test-only reade
 - Parsed XML contained 53 unique passing cases, zero failures, errors or skips. pythonPortableFixturesAuthenticateOnAndroidAndRejectTampering passed in 0.039 seconds. This covers the two public Python fixtures and negative controls. Android export, actual Room import and transfer between independent devices remain open. The first attempt's package-service outage remains unexplained.
 - Follow-up a82cd21941600967ccbbb8964660577abce8915d checks every connected XML report separately against the complete named matrix and rejects mismatched counts, duplicate or unexpected cases and unsuccessful results. Local replay of the retained XML passed. Seven local regression tests (aaedf10aace3e1fa31851a5bf3a37f04e2b5dae8) passed, including the split-report case. These checks postdate the Android run. No workflow or application code changed. Independent freshness OPEN, production HOLD.
 
+## F5.08B — restoring a synthetic portable row into encrypted Room
+
+At 8650a8114e001a839bfa8144b983698ea9bd0552, portableRowAuthenticatesBeforeCreationAndReopensWithLocalKey uses a single fixed BNGRROW1 record carrying a UUID, OTHER and 2026-01-01. The Python study writer produced the public test vector with a temporary in-memory fixture allowlist containing only that record. Its existing source and the F5.08A JSON allowlist remain unchanged. The Android reader accepts only the exact synthetic row on this path. The damaged tag and wrong recovery secret must fail before any target files or alias exist. A valid input explicitly initializes a disposable target, inserts the decoded entry and checks it after reopening. Independent copies check local database key acceptance and recovery secret rejection while retaining target bytes.
+
+Local Python verification of the embedded vector passed for the correct input and both rejection cases. Seven XML and ten ARM64 transcript checks passed with the 54-case manifest. Android validation pending. This isolated study uses public fixture material and same-device staging. It cannot authorize production imports or demonstrate a cross-device transfer, independent freshness, or crash-safe publication. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
