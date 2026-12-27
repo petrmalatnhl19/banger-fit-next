@@ -91,6 +91,10 @@ New test completedTwoSlotRecoveryRequiresAnchorAndAdmitsOnlyReplacement (1b38573
 - Artifact 17985053457 ZIP SHA-256 `c621cdbe78b2339aa4595472ed8e17f9f377893d4510ccda898b2b750143e8b4`; parsed connected-test XML contains 51 unique cases, zero failures/errors/skips, including completedTwoSlotRecoveryRequiresAnchorAndAdmitsOnlyReplacement (16.635 seconds).
 - PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true, x86_64 emulator. Bounded scenario accepted; independent freshness OPEN, production HOLD, no power-loss claim.
 
+## F5.07 — logical transfer into fresh local encryption
+
+New isolated Android fixture JournalFreshKeyRestoreCandidateTest.logicalRestoreReencryptsRowsUnderFreshKeyAndPreservesSource (4da162b6cbf14b92ae6772d6d87ad18542de0bcf) reads a synthetic row through the actual Room repository, explicitly initializes a fresh destination with a separate Keystore wrapping alias and randomly generated database secret, transfers the row in memory through a test-only staging control, and reopens both stores. Under the stable common owner it verifies unequal unwrapped database secrets, correct read-only native preflight for each database with its own secret, rejection with the opposite secret and unchanged evidence bytes (database, envelope, marker). Secrets are cleared in finally; aliases remain until synthetic teardown. This is a logical same-device transfer, not a portable backup envelope, independent Keystore/device, actual production restore authorization, or policy reset. No actual user records. Staging and exact 52-test matrix updated (3b8b0e7d7eb6415bc9453569e064049eddd9b7ba); local transcript regression 10/10 PASS and Python syntax verified. Android compile, Detekt and runtime pending. Independent freshness OPEN, production HOLD, no power-loss claim.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
