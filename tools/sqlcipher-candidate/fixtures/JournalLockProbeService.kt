@@ -37,6 +37,25 @@ private const val COMMAND_INTERRUPT_WRITE = 3
 private const val COMMAND_INTERRUPT_SWITCH = 4
 private const val COMMAND_INTERRUPT_COPY = 5
 
+private const val PUBLIC_EXPORT_BYTES = 212
+
+private fun interruptCopy(directory: File) {
+    val source = File(directory, "source.bngr")
+    val partial = File(directory, "received.part")
+    require(source.canonicalFile == source && source.isFile && source.length() == PUBLIC_EXPORT_BYTES.toLong())
+    check(partial.createNewFile())
+    source.inputStream().buffered().use { input ->
+        FileOutputStream(partial).use { output ->
+            val first = ByteArray(PUBLIC_EXPORT_BYTES / 2)
+            java.io.DataInputStream(input).readFully(first)
+            output.write(first)
+            output.fd.sync()
+            Process.killProcess(Process.myPid())
+            error("Copy interruption returned")
+        }
+    }
+}
+
 /** Disposable debug-only peer process. Never installed in the shipping application. */
 class JournalLockProbeService : Service() {
     private var descriptor: RandomAccessFile? = null
@@ -86,23 +105,6 @@ class JournalLockProbeService : Service() {
                 interruptedSwitch = { interruptGenerationSwitch(intent, directory) }
             }
             else -> persistInitializationBoundary(intent, directory, boundary)
-        }
-    }
-
-    private fun interruptCopy(directory: File) {
-        val source = File(directory, "source.bngr")
-        val partial = File(directory, "received.part")
-        require(source.canonicalFile == source && source.isFile && source.length() == 212L)
-        check(partial.createNewFile())
-        source.inputStream().buffered().use { input ->
-            FileOutputStream(partial).use { output ->
-                val first = ByteArray(106)
-                java.io.DataInputStream(input).readFully(first)
-                output.write(first)
-                output.fd.sync()
-                Process.killProcess(Process.myPid())
-                error("Copy interruption returned")
-            }
         }
     }
 
