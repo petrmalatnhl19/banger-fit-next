@@ -41,6 +41,14 @@ Scope: physical pointer replacement, not renaming or replacing database files, n
 - Artifact 17981330673 ZIP SHA-256 `b612fc78b1605068833e876db34b75319c1d22810d045dd5df3a08ba3549b8b3`; parsed XML contains 48 unique cases, zero failures/errors/skips, including atomicGenerationSwitchRetainsBothEncryptedDatabasesAndHoldsWrites.
 - PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true, x86_64 emulator. Accepted only for isolated two-slot pointer switch with fail-closed admission, not actual process death or production recovery.
 
+## F5.04 — independent process death after active pointer replacement
+
+Shared the atomic pointer helper between the Android test and relocated debug peer (14984240c71d24de5c6e8a35e3fcb6df6d22ec8e). Extracted existing PID/OS lock/Binder-death probe without altering its handshake (13e2f0c9085e084abc64a3353a287943533bdd1b, 20cb29def25f644da69e13b34dd8c402ed8a4581). Added command 4, explicitly deferred until the parent has observed a distinct PID, exclusion and registered Binder death. The peer holds the common owner, authenticates actual INTENT, checks old pointer equality, derives replacement alias from authenticated record, performs staged/synced atomic move and directory force, writes a test-only checkpoint witness, then kills itself before advancing the journal (5b734a2bc189a25e6fcdbab3ed0b1f82fd720760, 3ec66974e5c1a653940ef838d0f29a0bbe061a90).
+
+Test `remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent` (73dec064, f3eb4ee1980f4d850aeee364f66b0722d1183c8d) requires Binder death, common lock reacquisition, replacement pointer, checkpoint witness, unchanged authenticated INTENT and both encrypted databases/envelopes/markers, no database preflight or admission for either slot even with an injected claimed COMPLETE anchor, and both rows and all keys retained. Checkpoint witness is a test-only marker, not a recovery decision input or independent trust anchor. No automatic replay, rollback, cleanup or production access. This is process termination, not a power-loss test.
+
+49 named Android tests required; 10/10 local transcript regression PASS at 3b7ee21d204c3b3e6fcbe3fa5894f6beb2720454; Python staging syntax and helper-placement checks passed. Android compile, Detekt and runtime pending. Independent freshness OPEN, production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
