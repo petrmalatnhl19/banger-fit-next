@@ -175,7 +175,9 @@ class JournalTransactionAdmissionCandidateTest {
             assertEquals(KeyActivation.INITIALIZED, JournalKeyLifecycleCandidate(backend).activate(true))
             assertTrue(JournalTransactionAdmissionCandidate(backend) { 1L }
                 .insert(1, JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)))
-            val authenticator = JournalAuthenticator(JournalAuthenticationKeyCandidate(authAlias, keys).createFresh())
+            val authenticator = backend.exclusive {
+                JournalAuthenticator(JournalAuthenticationKeyCandidate(authAlias, keys).createFresh())
+            }
             val journal = JournalFileStore(directory.toPath(), authenticator)
             val identity = RecoveryIdentity(
                 "synthetic-io", KeyBinding(1, "old", KeyPurpose.DATABASE),
