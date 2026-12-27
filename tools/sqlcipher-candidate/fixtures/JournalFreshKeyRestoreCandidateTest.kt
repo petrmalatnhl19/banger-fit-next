@@ -148,13 +148,61 @@ class JournalFreshKeyRestoreCandidateTest {
 
     @Test
     fun priorAndroidRunExportRestoresWithoutSourceKeystore() {
+        verifyPortableRestore(priorExport())
+    }
+
+    private fun priorExport(): ByteArray {
         // First public synthetic export from run 52164829468, artifact 17997758641.
         val encoded =
             "Qk5HUlRFU1QBAf4132BEjGBUhaiTUQunf822dsM2wXBp0W6jbmZe+39mR+/yoCQ6/KqdPU3yk/Aq" +
             "1yYMWbZ29+2h/wy5BgtFe2kFauz95Lm89wAAAD46azh1S1MyECSGU9WBmKT9LSbrdzY3TLGk82gQ" +
             "RPURtmIdINQkGBcb7USXB7ootfcHmdYbt0nU8yvl10okprQB/i+XHYSm4Vk28mvIPJTeCHLEe/Id" +
             "ZoIGjBVExsIU4qkxcrZooyaMMcTvnJJdJNqCgb8U39McYSW28LYrUXs="
-        verifyPortableRestore(Base64.decode(encoded, Base64.NO_WRAP))
+        return Base64.decode(encoded, Base64.NO_WRAP)
+    }
+
+    @Test
+    fun fileTransferRejectsIncompleteCopiesBeforeFreshRestore() {
+        val transfer = directory()
+        val owner = directory()
+        val target = Target(directory())
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val secret = MessageDigest.getInstance("SHA-256")
+            .digest("PUBLIC 07D7 INTEROP FIXTURE".toByteArray(Charsets.US_ASCII))
+        val source = File(transfer, "source.bngr")
+        val partial = File(transfer, "incomplete.bngr")
+        val complete = File(transfer, "received.bngr")
+        val original = priorExport()
+        try {
+            source.writeBytes(original)
+            assertFalse(keys.containsAlias(target.alias))
+            for (length in original.indices) {
+                val prefix = original.copyOf(length)
+                partial.writeBytes(prefix)
+                val input = partial.readBytes()
+                assertArrayEquals(prefix, input)
+                try {
+                    restoreRow(input, secret, target, owner)
+                    fail("Accepted incomplete file at length $length")
+                } catch (_: IllegalArgumentException) {
+                    assertFalse(keys.containsAlias(target.alias))
+                    assertTrue(checkNotNull(target.directory.listFiles()).isEmpty())
+                }
+                assertArrayEquals(prefix, partial.readBytes())
+            }
+            source.copyTo(complete)
+            restoreRow(complete.readBytes(), secret, target, owner)
+            val id = UUID.fromString("00000000-0000-4000-8000-000000000001")
+            assertEquals(listOf(ActivityJournalEntry(id, ActivityKind.OTHER, day)), rows(backend(target, owner)))
+            assertTrue(keys.containsAlias(target.alias))
+            assertArrayEquals(original, source.readBytes())
+            assertArrayEquals(original, complete.readBytes())
+            assertArrayEquals(original.copyOf(original.lastIndex), partial.readBytes())
+        } finally {
+            secret.fill(0)
+            if (keys.containsAlias(target.alias)) keys.deleteEntry(target.alias)
+            listOf(transfer, target.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
+        }
     }
 
     private fun verifyPortableRestore(blob: ByteArray) {
