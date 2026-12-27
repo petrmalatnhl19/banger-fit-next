@@ -34,6 +34,7 @@ fun main() {
     val journals = records.map { JournalRead.Present(it) } +
         listOf(JournalRead.Absent, JournalRead.Invalid, JournalRead.Unavailable)
     val anchors = records.map { AnchorObservation.Verified(it) } +
+        records.map { AnchorObservation.AuthenticatedOnly(it) } +
         listOf(AnchorObservation.Absent, AnchorObservation.Unavailable)
     val bindings = listOf(null, old, next, next.copy(identity = "wrong"), next.copy(generation = 3))
     var cases = 0
