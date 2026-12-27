@@ -137,10 +137,12 @@ class JournalGenerationSwitchCandidateTest {
     }
 
     @Test
-    fun remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent() = remoteDeathAfterSwitch(SwitchBoundary.POINTER_ONLY)
+    fun remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent() =
+        remoteDeathAfterSwitch(SwitchBoundary.POINTER_ONLY)
 
     @Test
-    fun remoteDeathAfterSwitchedJournalPreservesBothSlotsAndBlocksWrites() = remoteDeathAfterSwitch(SwitchBoundary.JOURNAL_SWITCHED)
+    fun remoteDeathAfterSwitchedJournalPreservesBothSlotsAndBlocksWrites() =
+        remoteDeathAfterSwitch(SwitchBoundary.JOURNAL_SWITCHED)
 
     private fun remoteDeathAfterSwitch(boundary: SwitchBoundary) {
         val owner = directory()
