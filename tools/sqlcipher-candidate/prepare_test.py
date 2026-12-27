@@ -77,6 +77,7 @@ def main():
         "JournalTransactionAdmissionCandidate.kt",
         "JournalTransactionAdmissionCandidateTest.kt",
         "JournalGenerationSwitchCandidateTest.kt",
+        "JournalFreshKeyRestoreCandidateTest.kt",
         "JournalPeerProbeCandidate.kt",
         "JournalActivePointerCandidate.kt",
         "JournalAuthenticationKeyCandidate.kt",
