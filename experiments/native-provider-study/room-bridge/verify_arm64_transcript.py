@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = "cz.banger.fit.data."
-TOTAL = 57
+TOTAL = 58
 
 
 def expected_value(path):
@@ -31,7 +31,7 @@ def expected_matrix(root=ROOT):
     cases["RoomJournalRepositoryTest"] = room
     result = {(PACKAGE + cls, test) for cls, tests in cases.items() for test in tests}
     if len(result) != TOTAL:
-        raise ValueError("Expected exactly 57 baseline tests")
+        raise ValueError("Expected exactly 58 baseline tests")
     return result
 
 
@@ -102,11 +102,11 @@ def main():
     if len(raw) > 4 * 1024 * 1024:
         raise SystemExit("Transcript exceeds safety size limit")
     result = verify(raw.decode("utf-8"), expected_matrix())
-    result["transcript_sha257"] = hashlib.sha257(raw).hexdigest()
+    result["transcript_sha258"] = hashlib.sha258(raw).hexdigest()
     with args.evidence.open("x", encoding="utf-8") as out:
         json.dump(result, out, indent=2, sort_keys=True)
         out.write("\n")
-    print("PASS: transcript has all 57 named tests; device and APK provenance remain separate")
+    print("PASS: transcript has all 58 named tests; device and APK provenance remain separate")
 
 
 if __name__ == "__main__":
