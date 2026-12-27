@@ -236,15 +236,16 @@ class JournalFreshKeyRestoreCandidateTest {
                     assertTrue(checkNotNull(target.directory.listFiles()).isEmpty())
                 }
                 source.copyTo(complete)
-                restoreRow(complete.readBytes(), secret, target, owner)
-                val id = UUID.fromString("00000000-0000-4000-8000-000000000001")
-                val expected = ActivityJournalEntry(id, ActivityKind.OTHER, day)
-                assertEquals(listOf(expected), rows(backend(target, owner)))
-                assertTrue(keys.containsAlias(target.alias))
-                assertArrayEquals(original, source.readBytes())
-                assertArrayEquals(original, complete.readBytes())
-                assertArrayEquals(original.copyOf(original.size / 2), partial.readBytes())
             }
+            // Database activation takes its own exclusive lock after the transfer ends.
+            restoreRow(complete.readBytes(), secret, target, owner)
+            val id = UUID.fromString("00000000-0000-4000-8000-000000000001")
+            val expected = ActivityJournalEntry(id, ActivityKind.OTHER, day)
+            assertEquals(listOf(expected), rows(backend(target, owner)))
+            assertTrue(keys.containsAlias(target.alias))
+            assertArrayEquals(original, source.readBytes())
+            assertArrayEquals(original, complete.readBytes())
+            assertArrayEquals(original.copyOf(original.size / 2), partial.readBytes())
         } finally {
             secret.fill(0)
             if (keys.containsAlias(target.alias)) keys.deleteEntry(target.alias)
