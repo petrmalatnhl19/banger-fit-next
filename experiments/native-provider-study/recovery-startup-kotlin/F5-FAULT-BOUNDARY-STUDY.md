@@ -65,6 +65,11 @@ Test `remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent` (73dec064, f3eb4
 
 The same debug-only command 4 and PID/OS-lock/Binder-death handshake now has an explicit test-only advanceJournal variant (669d58e945f2bcfb351783ff351cb3f8a2ad3a41): atomically replace/sync the pointer, authenticate and persist exact SWITCHED sequence 1, sync a distinct checkpoint witness, then terminate. The original INTENT-only case remains separately required. New case remoteDeathAfterSwitchedJournalPreservesBothSlotsAndBlocksWrites (45eef8cb0a3811978439290f59b88e1c6475ebc2) verifies authenticated phase/sequence, preserved pointer and journal bytes after denied writes, both databases/envelopes/markers and existing rows, retained keys, no preflight even with a claimed COMPLETE anchor. Expected 50 tests; transcript verifier 10/10 local regression PASS at fd5cd838dc0bbc8589cefa846dd7ebfcac3b32f6. Android compilation, Detekt and runtime pending. No permission to advance to COMPLETE, independent freshness OPEN, production HOLD, no power-loss claim.
 
+### F5.05 first validation and targeted fix
+
+- Run [52128663488](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52128663488), job 161190082298, exact head ab99bb3f6f62a8dd24fc5cfad96dc866f8cad82f: FAILURE at compile/Detekt step. Native, staging and strict dependency gates passed. Detekt reported one issue: remoteDeathAfterSwitch cyclomatic complexity 10 at threshold 10. Android runtime skipped.
+- Fix eaa874d79d14b09399c046be4cacd113dbf27911 and formatting 982d47f665995bf4299a9f8892d43f25c0ca3a8c: explicit enum-based test expectations replace two branches without altering peer command, assertions, required test count or quality threshold. Android revalidation pending; last successful runtime baseline remains 49/49.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
