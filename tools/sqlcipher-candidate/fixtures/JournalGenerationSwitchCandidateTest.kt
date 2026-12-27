@@ -193,7 +193,7 @@ class JournalGenerationSwitchCandidateTest {
             val journalFile = File(owner, "recovery.journal")
             val stable = old.backend.exclusive { old.evidence() + (journalFile to journalFile.readBytes()) }
             val replacementBefore = replacement.backend.exclusive { replacement.evidence() }
-            assertNoAnchorDenied(old, replacement, pointer, journal, record)
+            assertUntrustedAnchorDenied(old, replacement, pointer, journal, record)
             // Even the injected matching anchor must not admit writes through the old slot.
             assertDenied(old, pointer, journal, record)
             val attempted = JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)
