@@ -85,6 +85,12 @@ New test completedTwoSlotRecoveryRequiresAnchorAndAdmitsOnlyReplacement (1b38573
 - Run [52131648249](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52131648249), job 161199695543, exact head b2be44ef502765bf5aa770a0d558975efa37ab48: FAILURE at compile/Detekt step. Native, staging and strict dependency checks passed; Detekt reported unused private member assertUntrustedAnchorDenied. Source inspection confirmed the call retained the former name assertNoAnchorDenied after the helper was renamed. Android runtime skipped.
 - Fix 2700fd9e96f0e9acbec82c24ad8050367d3c8963 corrects the call site while retaining all four negative anchor observations and the positive control. Revalidation required; previous successful Android baseline 50/50.
 
+### F5.06 verified evidence
+
+- Run [52132641095](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52132641095), job 161202866219, exact head d7a8ad3f6b17310e1c7ca84859b0125e3a5f39f8: SUCCESS. Strict dependency gate, compilation, Detekt and connected Android runtime passed.
+- Artifact 17985053457 ZIP SHA-256 `c621cdbe78b2339aa4595472ed8e17f9f377893d4510ccda898b2b750143e8b4`; parsed connected-test XML contains 51 unique cases, zero failures/errors/skips, including completedTwoSlotRecoveryRequiresAnchorAndAdmitsOnlyReplacement (16.635 seconds).
+- PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true, x86_64 emulator. Bounded scenario accepted; independent freshness OPEN, production HOLD, no power-loss claim.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
