@@ -169,6 +169,13 @@ Local Python verification of the embedded vector passed for the correct input an
 - Run #153 stopped at Detekt. Extracted the copy helper and named the fixture size. Run #154 exposed nested locking during retry. The test now releases the transfer lock before database activation. Lock enforcement remains unchanged. Local verifier regressions passed (7 XML, 10 ARM64 transcript).
 - Scope is a private local file and surviving test process. Cold application restart, document-provider transfer, physical device recovery, independent freshness and power-loss durability are unproven. Production HOLD.
 
+## F5.09D — Cold restart of the test application
+
+- [Run #157](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52176569874/job/161343905133) tested `b6abf7b82173883223e4584825fdef9a93dac110`. Compilation and Detekt passed. Artifact 18003416346 verified against `sha256:b34717eabd9e6896aec6647342c72e3575183e24e064f97f2baa1f9019d6b84d`. XML replay confirmed 58/58 named cases with zero failures, errors or skips. PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true.
+- Two additional isolated invocations of remoteCopyDeathPreservesPartialAndAllowsFreshRetry passed (one case per invocation, no change to suite count). See cold-copy-stage.txt, cold-copy-resume.txt and cold-copy-result.txt. After the peer died mid-copy, stage persisted its own PID (8480) and returned. The emulator harness force-stopped the package, checked process absence and read the PID marker before restarting instrumentation with the same random directory identifier.
+- Resume required a different PID. It verified the 212-byte source and 106-byte partial file, rejected the partial without creating target files or a key alias and recovered the exact synthetic Room row via a separate retry. Both original files remained unchanged.
+- Run #156 closed the emulator before the new check. The study branch now invokes cold_copy.sh inside the emulator lifetime. This is a clean instrumentation exit followed by force-stop and a cold process start, not a simultaneous crash of both processes. No device reboot, document-provider transfer, physical device recovery, independent freshness or power-loss claim. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
