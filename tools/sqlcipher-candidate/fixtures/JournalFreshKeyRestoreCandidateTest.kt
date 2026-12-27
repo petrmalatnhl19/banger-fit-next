@@ -1,5 +1,8 @@
 package cz.banger.fit.data
 
+import android.content.ContentValues
+import android.net.Uri
+import android.provider.MediaStore
 import android.util.Base64
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -7,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import cz.banger.fit.domain.ActivityJournalEntry
 import cz.banger.fit.domain.ActivityKind
 import java.io.File
+import java.io.FileNotFoundException
 import java.nio.file.Files
 import java.security.GeneralSecurityException
 import java.security.KeyStore
@@ -282,6 +286,82 @@ class JournalFreshKeyRestoreCandidateTest {
             secret.fill(0)
             if (keys.containsAlias(target.alias)) keys.deleteEntry(target.alias)
             listOf(transfer, target.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
+        }
+    }
+
+    // Android 10+ system Downloads provider. Only private pending fixture rows are touched.
+    private fun withPendingExport(bytes: ByteArray, block: (Uri) -> Unit): Uri {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, "synthetic-${UUID.randomUUID()}.bngr")
+            put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = checkNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
+        try {
+            checkNotNull(resolver.openOutputStream(uri, "w")).use { it.write(bytes) }
+            block(uri)
+        } finally {
+            assertEquals(1, resolver.delete(uri, null, null))
+        }
+        return uri
+    }
+
+    private fun readExport(uri: Uri): ByteArray =
+        checkNotNull(context.contentResolver.openInputStream(uri)).use { input ->
+            // The public fixture has one fixed size. Read at most one extra byte.
+            val buffer = ByteArray(priorExport().size + 1)
+            var count = 0
+            while (count < buffer.size) {
+                val n = input.read(buffer, count, buffer.size - count)
+                if (n < 0) break
+                check(n > 0)
+                count += n
+            }
+            buffer.copyOf(count)
+        }
+
+    @Test
+    fun downloadsProviderRejectsPartialAndDeletedThenRestoresComplete() {
+        val owner = directory()
+        val target = Target(directory())
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val secret = MessageDigest.getInstance("SHA-256")
+            .digest("PUBLIC 07D7 INTEROP FIXTURE".toByteArray(Charsets.US_ASCII))
+        val original = priorExport()
+        try {
+            val partial = original.copyOf(original.lastIndex)
+            val removed = withPendingExport(partial) { uri ->
+                val input = readExport(uri)
+                assertArrayEquals(partial, input)
+                try {
+                    restoreRow(input, secret, target, owner)
+                    fail("Partial provider export was accepted")
+                } catch (_: IllegalArgumentException) {
+                    assertFalse(keys.containsAlias(target.alias))
+                    assertTrue(checkNotNull(target.directory.listFiles()).isEmpty())
+                }
+                assertArrayEquals(partial, readExport(uri))
+            }
+            try {
+                restoreRow(readExport(removed), secret, target, owner)
+                fail("Deleted provider export was accessible")
+            } catch (_: FileNotFoundException) {
+                assertFalse(keys.containsAlias(target.alias))
+                assertTrue(checkNotNull(target.directory.listFiles()).isEmpty())
+            }
+            withPendingExport(original) { uri ->
+                restoreRow(readExport(uri), secret, target, owner)
+                val id = UUID.fromString("00000000-0000-4000-8000-000000000001")
+                val expected = ActivityJournalEntry(id, ActivityKind.OTHER, day)
+                assertEquals(listOf(expected), rows(backend(target, owner)))
+                assertTrue(keys.containsAlias(target.alias))
+                assertArrayEquals(original, readExport(uri))
+            }
+        } finally {
+            secret.fill(0)
+            if (keys.containsAlias(target.alias)) keys.deleteEntry(target.alias)
+            listOf(target.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
         }
     }
 
