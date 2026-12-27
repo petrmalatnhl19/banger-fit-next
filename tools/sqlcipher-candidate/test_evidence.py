@@ -56,6 +56,7 @@ expected = {
         "logicalRestoreReencryptsRowsUnderFreshKeyAndPreservesSource",
         "portableRowAuthenticatesBeforeCreationAndReopensWithLocalKey",
         "androidPortableExportRestoresRoomRowAndPreservesSource",
+        "priorAndroidRunExportRestoresWithoutSourceKeystore",
     },
     "PortableBackupEnvelopeCandidateTest": {
         "pythonPortableFixturesAuthenticateOnAndroidAndRejectTampering",
@@ -125,3 +126,4 @@ def verify_directory(directory):
 
 if __name__ == "__main__":
     verify_directory(root)
+
