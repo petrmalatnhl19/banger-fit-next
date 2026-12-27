@@ -51,6 +51,9 @@ expected = {
         "persistentJournalRejectsUnauthorizedAndDamagedState",
         "authenticatedCompleteJournalWithoutIndependentAnchorHoldsRetirement",
     },
+    "JournalFreshKeyRestoreCandidateTest": {
+        "logicalRestoreReencryptsRowsUnderFreshKeyAndPreservesSource",
+    },
     "JournalGenerationSwitchCandidateTest": {
         "atomicGenerationSwitchRetainsBothEncryptedDatabasesAndHoldsWrites",
         "remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent",
