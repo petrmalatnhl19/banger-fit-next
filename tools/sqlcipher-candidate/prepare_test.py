@@ -95,7 +95,7 @@ def main():
     for name in (
         "RecoveryClassifier.kt", "KeyLifecycle.kt", "TransactionEvidence.kt",
         "JournalRecord.kt", "JournalCodec.kt", "JournalAuthenticator.kt",
-        "JournalFileStore.kt", "JournalAnchor.kt",
+        "JournalFileStore.kt", "JournalAnchor.kt", "VerifiedGenerationResolver.kt",
     ):
         original = (Path("experiments/native-provider-study/recovery-startup-kotlin") / name).read_text(
             encoding="utf-8"
