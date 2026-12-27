@@ -57,6 +57,7 @@ expected = {
         "portableRowAuthenticatesBeforeCreationAndReopensWithLocalKey",
         "androidPortableExportRestoresRoomRowAndPreservesSource",
         "priorAndroidRunExportRestoresWithoutSourceKeystore",
+        "fileTransferRejectsIncompleteCopiesBeforeFreshRestore",
     },
     "PortableBackupEnvelopeCandidateTest": {
         "pythonPortableFixturesAuthenticateOnAndroidAndRejectTampering",
