@@ -27,6 +27,7 @@ import cz.banger.fit.data.peer.recoveryshared.KeyPurpose
 import cz.banger.fit.data.peer.recoveryshared.Phase
 import cz.banger.fit.data.peer.recoveryshared.RecoveryIdentity
 import java.io.File
+import java.io.FileOutputStream
 import java.io.RandomAccessFile
 import java.nio.channels.FileLock
 import java.security.KeyStore
@@ -133,6 +134,13 @@ class JournalLockProbeService : Service() {
         check(pointer.readText(Charsets.US_ASCII) == record.identity.old.identity)
         // Kill only after synced pointer replacement, before any journal phase advancement.
         JournalActivePointerCandidate.replace(pointer, record.identity.replacement.identity)
+        // Test-only witness: the pointer helper returned after directory force.
+        val witness = File(directory, "synthetic-switch-synced")
+        check(witness.createNewFile())
+        FileOutputStream(witness).use {
+            it.write(1)
+            it.fd.sync()
+        }
         Process.killProcess(Process.myPid())
         error("Synthetic process termination returned")
     }
