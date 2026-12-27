@@ -27,6 +27,14 @@ Added `stagedJournalIoFailurePreservesExistingDatabaseAndDeniesWrite` to the tra
 - Artifact 17980690778 ZIP SHA-256 `1d7472af664c582b75e5ad5a4bb5dbb38c9e756a25698929109081e65e8bc1eb`; parsed XML contains 47 unique cases, zero failures/errors/skips, including stagedJournalIoFailurePreservesExistingDatabaseAndDeniesWrite.
 - PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true, x86_64 emulator. Accepted only for caught synthetic I/O failure; no power-loss or independent freshness claim.
 
+## F5.03 — atomic active-slot pointer switch with two encrypted databases
+
+Synthetic test-only shared owner support (27a99ec993ee55543174968801cc370d580a5f8d) leaves the default per-directory lock unchanged. New fixture `atomicGenerationSwitchRetainsBothEncryptedDatabasesAndHoldsWrites` (9093254d32081a11e2c9a93c892474ea56ed48b3, 7d2632db4d72d534fa5239bbff837109fa30816f) creates two distinct encrypted Room databases, separate Keystore wrapping aliases/envelopes and distinct synthetic committed rows. Both backends use the same stable private owner lock. An actual same-directory pointer file is staged, synced, atomically replaced and parent synced. Before the switch, after pointer replacement but before journal advancement, and after authenticated SWITCHED, both slots must reject writes before database preflight, even with an injected claimed COMPLETE anchor. Both main databases, envelopes and initialization markers must remain byte-identical; both existing rows are subsequently checked using deliberate fixture-only integrity probes, and all three aliases retained. No user-data access is authorized by the probe.
+
+Scope: physical pointer replacement, not renaming or replacing database files, no completed recovery, no policy reset, no independent pointer authentication/freshness, no process termination at this new boundary and no power-loss claim. The pointer is a disposable test-only selection input, never a trust anchor. No automatic rollback or cleanup before disposable fixture teardown.
+
+48 named tests now required; local ARM64 transcript-verifier regression 10/10 PASS on matrix commit 69f18011cde0805cf1d538576e6a67cc0fe7e6bc. Android compilation, Detekt and runtime tests pending. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
