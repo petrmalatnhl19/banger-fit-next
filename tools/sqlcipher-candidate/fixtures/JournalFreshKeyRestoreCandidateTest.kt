@@ -207,7 +207,44 @@ class JournalFreshKeyRestoreCandidateTest {
 
     @Test
     fun remoteCopyDeathPreservesPartialAndAllowsFreshRetry() {
-        val transfer = directory()
+        val args = InstrumentationRegistry.getArguments()
+        val phase = args.getString("copyPhase")
+        val transfer = if (phase == null) {
+            directory()
+        } else {
+            val nonce = UUID.fromString(checkNotNull(args.getString("copyNonce")))
+            File(context.noBackupFilesDir.canonicalFile, "synthetic-integrated-$nonce")
+        }
+        val pid = android.os.Process.myPid()
+        val marker = File(transfer, "writer.pid")
+        when (phase) {
+            null -> interruptTransfer(transfer)
+            "stage" -> {
+                check(transfer.mkdir())
+                interruptTransfer(transfer)
+                marker.writeText(pid.toString())
+                return
+            }
+            "resume" -> {
+                check(transfer.canonicalFile == transfer && transfer.isDirectory)
+                val previous = marker.readText().toInt()
+                assertTrue(previous > 0 && previous != pid)
+                assertTrue(marker.delete())
+            }
+            else -> error("Unknown copy phase")
+        }
+        verifyInterruptedTransfer(transfer)
+    }
+
+    private fun interruptTransfer(transfer: File) {
+        File(transfer, "source.bngr").writeBytes(priorExport())
+        val peer = JournalPeerProbeCandidate(context)
+        val intent = peer.peerIntent().putExtra("pendingDirectory", transfer.name)
+            .putExtra("boundary", "backup-copy")
+        peer.bindAndTerminate(intent, File(transfer, "journal.lock"), command = 5)
+    }
+
+    private fun verifyInterruptedTransfer(transfer: File) {
         val owner = directory()
         val target = Target(directory())
         val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -218,12 +255,7 @@ class JournalFreshKeyRestoreCandidateTest {
         val complete = File(transfer, "retry.bngr")
         val original = priorExport()
         val lock = File(transfer, "journal.lock")
-        val peer = JournalPeerProbeCandidate(context)
         try {
-            source.writeBytes(original)
-            val intent = peer.peerIntent().putExtra("pendingDirectory", transfer.name)
-                .putExtra("boundary", "backup-copy")
-            peer.bindAndTerminate(intent, lock, command = 5)
             JournalExclusiveLockCandidate(lock).exclusive {
                 assertArrayEquals(original, source.readBytes())
                 assertArrayEquals(original.copyOf(original.size / 2), partial.readBytes())
