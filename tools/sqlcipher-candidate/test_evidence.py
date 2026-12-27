@@ -58,6 +58,7 @@ expected = {
         "androidPortableExportRestoresRoomRowAndPreservesSource",
         "priorAndroidRunExportRestoresWithoutSourceKeystore",
         "fileTransferRejectsIncompleteCopiesBeforeFreshRestore",
+        "downloadsProviderRejectsPartialAndDeletedThenRestoresComplete",
         "remoteCopyDeathPreservesPartialAndAllowsFreshRetry",
     },
     "PortableBackupEnvelopeCandidateTest": {
