@@ -93,6 +93,24 @@ class JournalTransactionAdmissionCandidateTest {
         return records.last()
     }
 
+    private fun captureEvidence(directory: File): Map<File, ByteArray> =
+        listOf("journal.db", "journal.envelope", "initialization.marker", "recovery.journal")
+            .map { File(directory, it) }.associateWith { it.readBytes() }
+
+    private fun assertEvidenceUnchanged(original: Map<File, ByteArray>) {
+        original.forEach { (file, bytes) -> assertArrayEquals(bytes, file.readBytes()) }
+    }
+
+    private fun assertCommittedIds(backend: JournalIntegratedBackendCandidate, expected: Set<String>) {
+        backend.withVerifiedDatabase { database ->
+            database.openHelper.writableDatabase.query("SELECT entry_id FROM activity_journal").use { cursor ->
+                val ids = mutableSetOf<String>()
+                while (cursor.moveToNext()) { ids.add(cursor.getString(0)) }
+                assertEquals(expected, ids)
+            }
+        }
+    }
+
     @Test
     fun authenticatedCompleteJournalWithoutIndependentAnchorDeniesDatabaseWrite() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -110,30 +128,33 @@ class JournalTransactionAdmissionCandidateTest {
                 JournalFileStore(directory.toPath(), JournalAuthenticator(auth.createFresh()))
             }
             val record = backend.exclusive { completeJournal(store) }
-            val dbFile = File(directory, "journal.db")
-            val journalFile = File(directory, "recovery.journal")
-            val dbBefore = dbFile.readBytes()
-            val journalBefore = journalFile.readBytes()
-            var anchor: AnchorObservation = AnchorObservation.Unavailable
+            // Verified is injected solely as a synthetic positive control.
+            var anchor: AnchorObservation = AnchorObservation.Verified(record)
+            val generation = record.identity.replacement.generation
             // The resolver is invoked under the database's owner; never reacquire that lock here.
             val adapter = JournalTransactionAdmissionCandidate(backend) {
                 resolveVerifiedGeneration(store.read(), anchor, record.identity.replacement)
             }
-            val row = JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)
+            val committed = JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)
+            val attempted = JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)
+            assertTrue(adapter.insert(generation, committed))
+            val original = backend.exclusive { captureEvidence(directory) }
             preflights = 0
             listOf(AnchorObservation.Unavailable, AnchorObservation.Absent, AnchorObservation.AuthenticatedOnly(record))
                 .forEach {
                     anchor = it
-                    assertFalse(adapter.insert(record.identity.replacement.generation, row))
+                    assertFalse(adapter.insert(generation, attempted))
                 }
-            assertEquals(0, preflights)
-            assertArrayEquals(dbBefore, dbFile.readBytes())
-            assertArrayEquals(journalBefore, journalFile.readBytes())
-            // Positive control only: independently trusted evidence is injected, not implemented.
             anchor = AnchorObservation.Verified(record)
-            assertTrue(adapter.insert(record.identity.replacement.generation, row))
+            assertFalse(adapter.insert(record.identity.old.generation, attempted))
+            assertEquals(0, preflights)
+            backend.exclusive { assertEvidenceUnchanged(original) }
+            // Only a matching injected observation permits the positive control.
+            assertTrue(adapter.insert(generation, attempted))
             assertEquals(1, preflights)
-            assertArrayEquals(journalBefore, journalFile.readBytes())
+            assertCommittedIds(backend, setOf(committed.id, attempted.id))
+            assertArrayEquals(original.getValue(File(directory, "recovery.journal")),
+                File(directory, "recovery.journal").readBytes())
         } finally {
             listOf(alias, authAlias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
             assertTrue(directory.deleteRecursively())
