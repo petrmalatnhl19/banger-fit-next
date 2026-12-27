@@ -2,6 +2,9 @@
 sealed class AnchorObservation {
     object Absent : AnchorObservation()
     object Unavailable : AnchorObservation()
+    // Integrity is known, but independent freshness has not been established.
+    data class AuthenticatedOnly(val record: JournalRecord) : AnchorObservation()
+    // Reserved for a source independently verified outside the rollback domain.
     data class Verified(val record: JournalRecord) : AnchorObservation()
 }
 enum class AnchorDecision { NO_TRANSACTION_EVIDENCE, MATCH, HOLD }
