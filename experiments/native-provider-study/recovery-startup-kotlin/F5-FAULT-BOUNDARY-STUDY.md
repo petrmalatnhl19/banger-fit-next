@@ -148,6 +148,13 @@ Local Python verification of the embedded vector passed for the correct input an
 - Outside CI, save this case's logcat as public-test.log and run `python experiments/native-provider-study/verify_android_export.py public-test.log`. Both distinct Android exports authenticated and matched the exact synthetic row. Only encrypted public fixture vectors are emitted under BangerPublicVector in the test. The public recovery input is for testing only. Never log production backups.
 - No file picker or storage transfer, second Android device, power-loss durability or independent rollback protection demonstrated. Production HOLD.
 
+## F5.09A — Android restore across emulator runs
+
+- Pinned the first 212-byte public synthetic export from run #150, artifact 17997758641, SHA-256 `7d14a131f8ccaeda0dc5d1deb668dcd334892e79baf8365dfc09ae3f4e49dbae`. Compared decoded fixture bytes directly with the original test log. Only the envelope and public recovery input are needed on the new emulator.
+- [Run #151](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52167042127/job/161313127868) tested `48ee515e2dad2ccdf9a030a75ce270c1982e9caa`. Compilation and Detekt passed. Artifact 17999775386 verified against `sha256:9771ac94896633d5245c3e91ad00314385562d789ad11163fb5c7a89be9dbb90`. XML replay confirmed 56/56 required tests with zero failures, errors or skips. PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true.
+- priorAndroidRunExportRestoresWithoutSourceKeystore passed in 4.235 seconds. Damaged input and incorrect recovery material left no target files or alias. Valid input restored the expected Room row and reopened under a fresh local key. Local verifier regressions passed (7 XML, 10 ARM64 transcript). ARM64 runtime evidence remains separate.
+- Transfer used a pinned fixture in the test APK. File-based transfer, physical device recovery and explicit recovery review remain open. No independent freshness or power-loss claim. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
