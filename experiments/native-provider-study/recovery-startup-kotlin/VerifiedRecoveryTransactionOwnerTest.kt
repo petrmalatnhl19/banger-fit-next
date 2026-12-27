@@ -31,6 +31,9 @@ fun main() {
     val admission = RecoveryTransactionAdmission(VerifiedRecoveryTransactionOwner(backend))
     check(!admission.commit(1) { error("stale") })
     check(admission.commit(2) {})
+    backend.anchorState = AnchorObservation.AuthenticatedOnly(backend.record)
+    check(!admission.commit(2) { error("authenticated but no independent freshness") })
+    check(backend.writes == 1)
     backend.anchorState = AnchorObservation.Unavailable
     check(!admission.commit(2) { error("unavailable anchor") })
     backend.anchorState = AnchorObservation.Verified(backend.record)
@@ -42,5 +45,5 @@ fun main() {
     backend.journalState = JournalRead.Present(backend.record)
     check(admission.commit(2) {})
     check(backend.writes == 2)
-    println("PASS: verified evidence transaction composition under shared owner")
+    println("PASS: verified evidence transaction composition under shared owner; authenticated-only anchor denied")
 }
