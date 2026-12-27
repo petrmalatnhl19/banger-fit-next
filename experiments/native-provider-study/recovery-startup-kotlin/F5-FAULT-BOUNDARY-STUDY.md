@@ -141,6 +141,13 @@ Local Python verification of the embedded vector passed for the correct input an
 - The room-integration launcher now bounds ADB reconnect attempts and checks UID, boot status and the Android package service. Local shell simulations covered healthy, transient, missing service and denied root. [Run 149](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52162879041/job/161299703367) at 4cd18b23a1946c5219a8dfee902e92a0d0ca53e4 passed on the first readiness check. Real transient recovery remains unobserved.
 - Compilation and Detekt passed. Artifact 17997512422 matched SHA-256 `6af3afd55cf7ff7bfaf97d9517683d343333aa6661d2db0f05e4bbd96083c156`. XML replay verified all 54 named cases with zero failures, errors or skips. portableRowAuthenticatesBeforeCreationAndReopensWithLocalKey passed in 7.331 seconds on x86_64 with PAGE_SIZE=16384, linker_compat=false and pm_compat_disabled=true. Scope remains a single public synthetic record. Android export and independent device recovery remain open. Production HOLD.
 
+## F5.08C — Android export and independent host decoding
+
+- [Run #150](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52164829468/job/161305953991) tested `4ff8d30f007399c5979a17668ada77c6c00818a1`. Compilation and Detekt passed. Artifact 17997758641 matched `sha256:5f9a06512a7d98670056c22d953841debe8ffb2b0269c760dcd8d84e4be0277a`. XML replay verified 55/55 required cases with zero failures, errors or skips on x86_64 with PAGE_SIZE=16384, linker_compat=false and pm_compat_disabled=true.
+- androidPortableExportRestoresRoomRowAndPreservesSource passed in 6.235 seconds. Export the single public synthetic Room row twice, authenticate both envelopes, restore the first into a separate database with fresh local keys, reopen it and check the original database bytes.
+- Outside CI, save this case's logcat as public-test.log and run `python experiments/native-provider-study/verify_android_export.py public-test.log`. Both distinct Android exports authenticated and matched the exact synthetic row. Only encrypted public fixture vectors are emitted under BangerPublicVector in the test. The public recovery input is for testing only. Never log production backups.
+- No file picker or storage transfer, second Android device, power-loss durability or independent rollback protection demonstrated. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
