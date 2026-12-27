@@ -1292,6 +1292,10 @@ jobs:
           python3 tools/sqlcipher-candidate/test_evidence.py
           adb logcat -d -s BangerCipherCandidate:I '*:S' | tee build/reports/dependency-audit/sqlcipher-native-identity.txt
           grep -q 'cipher=4.22.0' build/reports/dependency-audit/sqlcipher-native-identity.txt
+      - name: Verify cold recovery after interrupted synthetic file transfer
+        if: inputs.mode == 'room-integration' && github.ref == 'refs/heads/engineering/07d6-backup-recovery-study'
+        shell: bash
+        run: bash tools/sqlcipher-candidate/cold_copy.sh
       - name: Record ARM64 build-only scope
         if: inputs.mode == 'room-arm64-build'
         shell: bash
