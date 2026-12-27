@@ -176,6 +176,12 @@ Local Python verification of the embedded vector passed for the correct input an
 - Resume required a different PID. It verified the 212-byte source and 106-byte partial file, rejected the partial without creating target files or a key alias and recovered the exact synthetic Room row via a separate retry. Both original files remained unchanged.
 - Run #156 closed the emulator before the new check. The study branch now invokes cold_copy.sh inside the emulator lifetime. This is a clean instrumentation exit followed by force-stop and a cold process start, not a simultaneous crash of both processes. No device reboot, document-provider transfer, physical device recovery, independent freshness or power-loss claim. Production HOLD.
 
+## F5.09E — Android MediaStore Downloads transfer
+
+- [Run #158](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52181890574/job/161361088259) tested `bfb94adf5993866cc8c77a51b9949e8d7f0fbbf6`. Compilation and Detekt passed. Artifact 18005267325 verified against `sha256:7ee071307be16e8d6ec71ab21b334c6d5151642b8e7a8af84e18ee69cf28c25a`. XML replay confirmed 59/59 required cases with zero failures, errors or skips. PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true. The separate cold-copy force-stop regression passed.
+- downloadsProviderRejectsPartialAndDeletedThenRestoresComplete passed in 3.496 seconds. The test uses ContentResolver streams and uniquely named pending Downloads rows owned by the test app. It rejected a 211-byte prefix and observed FileNotFoundException for its deleted URI. Neither attempt created target files or a key alias. A separate complete 212-byte synthetic export restored the expected Room row under a new alias. Inputs were checked for byte preservation before cleanup. Each provider deletion had to remove exactly one row.
+- Local verifier regressions passed (7 XML, 10 ARM64 transcript). This does not cover the interactive Storage Access Framework picker, persisted URI grants, third-party providers, physical device transfer or ARM64 runtime. Independent freshness and power-loss durability remain open. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
