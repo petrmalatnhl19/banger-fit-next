@@ -45,11 +45,14 @@ class JournalGenerationSwitchCandidateTest {
         }
 
         // Deliberate fixture-only integrity probe, not user admission or permission to write.
-        fun verifyRow() = backend.withVerifiedDatabase { database ->
+        fun verifyRow() = verifyRows(setOf(row.id))
+
+        fun verifyRows(expected: Set<String>) = backend.withVerifiedDatabase { database ->
             database.openHelper.writableDatabase.query("SELECT entry_id FROM activity_journal").use { cursor ->
-                assertTrue(cursor.moveToFirst())
-                assertEquals(row.id, cursor.getString(0))
-                assertFalse(cursor.moveToNext())
+                val ids = mutableListOf<String>()
+                while (cursor.moveToNext()) { ids.add(cursor.getString(0)) }
+                assertEquals(expected.size, ids.size)
+                assertEquals(expected, ids.toSet())
             }
         }
 
@@ -62,11 +65,20 @@ class JournalGenerationSwitchCandidateTest {
         Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-integrated-")
             .toFile().canonicalFile
 
-    private fun assertDenied(slot: Slot, pointer: File, journal: JournalFileStore, claimed: JournalRecord) {
-        val adapter = JournalTransactionAdmissionCandidate(slot.backend) {
+    private fun admission(slot: Slot, pointer: File, journal: JournalFileStore, anchor: AnchorObservation) =
+        JournalTransactionAdmissionCandidate(slot.backend) {
             val active = slot.binding.takeIf { pointer.readText(Charsets.US_ASCII) == slot.alias }
-            resolveVerifiedGeneration(journal.read(), AnchorObservation.Verified(claimed), active)
+            resolveVerifiedGeneration(journal.read(), anchor, active)
         }
+
+    private fun assertDenied(
+        slot: Slot,
+        pointer: File,
+        journal: JournalFileStore,
+        claimed: JournalRecord,
+        anchor: AnchorObservation = AnchorObservation.Verified(claimed),
+    ) {
+        val adapter = admission(slot, pointer, journal, anchor)
         val attempted = JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)
         assertFalse(adapter.insert(slot.binding.generation, attempted))
         assertFalse(adapter.insert(claimed.identity.replacement.generation, attempted))
@@ -119,6 +131,85 @@ class JournalGenerationSwitchCandidateTest {
             }
             old.verifyRow()
             replacement.verifyRow()
+            listOf(old.alias, replacement.alias, authAlias).forEach { assertTrue(keys.containsAlias(it)) }
+        } finally {
+            listOf(old.alias, replacement.alias, authAlias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
+            listOf(old.directory, replacement.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
+        }
+    }
+
+    // Phase advancement is a synthetic policy control, not a real reset or a freshness provider.
+    private fun completeForControl(
+        journal: JournalFileStore,
+        identity: RecoveryIdentity,
+        pointer: File,
+    ): JournalRecord {
+        assertTrue(journal.write(JournalRecord(identity, 0, Phase.INTENT)))
+        JournalActivePointerCandidate.replace(pointer, identity.replacement.identity)
+        val records = listOf(Phase.SWITCHED, Phase.DB_VERIFIED, Phase.POLICY_RESET, Phase.COMPLETE)
+            .mapIndexed { index, phase -> JournalRecord(identity, index.toLong() + 1, phase) }
+        records.forEach { assertTrue(journal.write(it)) }
+        assertEquals(JournalRead.Present(records.last()), journal.read())
+        return records.last()
+    }
+
+    private fun assertUntrustedAnchorDenied(
+        old: Slot,
+        replacement: Slot,
+        pointer: File,
+        journal: JournalFileStore,
+        record: JournalRecord,
+    ) {
+        listOf(
+            AnchorObservation.Absent,
+            AnchorObservation.Unavailable,
+            AnchorObservation.AuthenticatedOnly(record),
+            AnchorObservation.Verified(record.copy(sequence = 3, phase = Phase.POLICY_RESET)),
+        ).forEach { anchor ->
+            assertDenied(old, pointer, journal, record, anchor)
+            assertDenied(replacement, pointer, journal, record, anchor)
+        }
+    }
+
+    @Test
+    fun completedTwoSlotRecoveryRequiresAnchorAndAdmitsOnlyReplacement() {
+        val owner = directory()
+        val old = Slot(context, directory(), owner, 1)
+        val replacement = Slot(context, directory(), owner, 2)
+        val authAlias = "banger-fit-synthetic-journal-auth-${UUID.randomUUID()}"
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        try {
+            old.seed()
+            replacement.seed()
+            val identity = RecoveryIdentity("synthetic-slot-switch", old.binding, replacement.binding)
+            val pointer = File(owner, "active-generation")
+            val journal = old.backend.exclusive {
+                JournalActivePointerCandidate.replace(pointer, old.alias)
+                JournalFileStore(owner.toPath(), JournalAuthenticator(
+                    JournalAuthenticationKeyCandidate(authAlias, keys).createFresh(),
+                ))
+            }
+            val record = old.backend.exclusive { completeForControl(journal, identity, pointer) }
+            val journalFile = File(owner, "recovery.journal")
+            val stable = old.backend.exclusive { old.evidence() + (journalFile to journalFile.readBytes()) }
+            val replacementBefore = replacement.backend.exclusive { replacement.evidence() }
+            assertNoAnchorDenied(old, replacement, pointer, journal, record)
+            // Even the injected matching anchor must not admit writes through the old slot.
+            assertDenied(old, pointer, journal, record)
+            val attempted = JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)
+            val adapter = admission(replacement, pointer, journal, AnchorObservation.Verified(record))
+            assertFalse(adapter.insert(old.binding.generation, attempted))
+            assertEquals(0, replacement.preflights)
+            replacement.backend.exclusive { assertPreserved(stable + replacementBefore) }
+            assertTrue(adapter.insert(replacement.binding.generation, attempted))
+            assertEquals(1, replacement.preflights)
+            old.backend.exclusive {
+                assertPreserved(stable)
+                assertEquals(JournalRead.Present(record), journal.read())
+                assertEquals(replacement.alias, pointer.readText(Charsets.US_ASCII))
+            }
+            old.verifyRow()
+            replacement.verifyRows(setOf(replacement.row.id, attempted.id))
             listOf(old.alias, replacement.alias, authAlias).forEach { assertTrue(keys.containsAlias(it)) }
         } finally {
             listOf(old.alias, replacement.alias, authAlias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
