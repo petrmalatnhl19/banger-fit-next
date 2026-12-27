@@ -76,6 +76,7 @@ def main():
         "JournalIntegratedBackendCandidateTest.kt",
         "JournalTransactionAdmissionCandidate.kt",
         "JournalTransactionAdmissionCandidateTest.kt",
+        "JournalGenerationSwitchCandidateTest.kt",
         "JournalAuthenticationKeyCandidate.kt",
         "JournalAuthenticationCandidate.kt",
         "JournalAuthenticationKeyCandidateTest.kt",
