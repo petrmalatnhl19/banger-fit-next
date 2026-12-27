@@ -52,6 +52,7 @@ expected = {
     },
     "JournalTransactionAdmissionCandidateTest": {
         "staleUnknownAndDuplicateWritesPreserveCommittedRow",
+        "authenticatedCompleteJournalWithoutIndependentAnchorDeniesDatabaseWrite",
     },
     "JournalEnvelopeStoreCandidateTest": {
         "freshEnvelopeAuthenticatesAndCannotBeReplaced", "corruptAndPartialEnvelopeEvidenceIsPreserved",
