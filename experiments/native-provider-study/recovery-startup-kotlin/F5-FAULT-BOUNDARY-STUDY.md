@@ -155,6 +155,13 @@ Local Python verification of the embedded vector passed for the correct input an
 - priorAndroidRunExportRestoresWithoutSourceKeystore passed in 4.235 seconds. Damaged input and incorrect recovery material left no target files or alias. Valid input restored the expected Room row and reopened under a fresh local key. Local verifier regressions passed (7 XML, 10 ARM64 transcript). ARM64 runtime evidence remains separate.
 - Transfer used a pinned fixture in the test APK. File-based transfer, physical device recovery and explicit recovery review remain open. No independent freshness or power-loss claim. Production HOLD.
 
+## F5.09B — Incomplete local backup files
+
+- [Run #152](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52169072786/job/161319637661) tested `cf08c21d769df7e555d4ad6a72fe860f069921d8`. Compilation and Detekt passed. Artifact 17999674918 verified against `sha256:6d554dc8c444990ee84f97b34fd55150ff9242d8d02a8e6efa11e0612c176e0b`. XML replay confirmed 57/57 required cases with zero failures, errors or skips. PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true.
+- fileTransferRejectsIncompleteCopiesBeforeFreshRestore passed in 7.811 seconds. Each prefix of the 212-byte public run #150 fixture (0 through 211 bytes) was written to a private Android file, read back and rejected without creating a target file or Keystore alias. A separate complete copy restored the expected Room row on the same target. Source, complete copy and final truncated copy remained byte-identical to their respective inputs.
+- Local verifier regressions passed (7 XML, 10 ARM64 transcript). The old 56-case report was rejected. No new ARM64 runtime evidence.
+- This models incomplete files after transfer. Actual interruption during copying, Android document-provider transfer and physical device recovery remain open. No independent freshness or power-loss claim. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
