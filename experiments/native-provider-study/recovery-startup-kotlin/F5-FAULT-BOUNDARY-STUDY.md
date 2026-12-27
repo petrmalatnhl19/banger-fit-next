@@ -70,6 +70,12 @@ The same debug-only command 4 and PID/OS-lock/Binder-death handshake now has an 
 - Run [52128663488](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52128663488), job 161190082298, exact head ab99bb3f6f62a8dd24fc5cfad96dc866f8cad82f: FAILURE at compile/Detekt step. Native, staging and strict dependency gates passed. Detekt reported one issue: remoteDeathAfterSwitch cyclomatic complexity 10 at threshold 10. Android runtime skipped.
 - Fix eaa874d79d14b09399c046be4cacd113dbf27911 and formatting 982d47f665995bf4299a9f8892d43f25c0ca3a8c: explicit enum-based test expectations replace two branches without altering peer command, assertions, required test count or quality threshold. Android revalidation pending; last successful runtime baseline remains 49/49.
 
+### F5.05 verified evidence
+
+- Run [52129608055](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52129608055), job 161193091770, exact head 94e8e942146697081b3bff525b5b7524e01e1765: SUCCESS. Strict dependency gate, compilation, Detekt and connected Android runtime passed.
+- Artifact 17984671509 ZIP SHA-256 `d0d23c6b980b0dbba5a5e7e0ffb9365cd1542986af6406c2246db2d69ce061cb`; parsed connected-test XML contains 50 unique cases, zero failures/errors/skips, including remoteDeathAfterSwitchedJournalPreservesBothSlotsAndBlocksWrites (15.428 seconds).
+- PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true, x86_64 emulator. Bounded scenario accepted; independent freshness OPEN, production HOLD, no power-loss claim.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
