@@ -12,3 +12,14 @@ Baseline: 941e389380fc59505ff54e31a607e86b1c4d1a40. Verified CI evidence: run 51
 6. F6: independent review and release gate reconciliation, including ARM64 16 KiB runtime, notice/SBOM, migration and OEM backup exclusions. Explicit approval required before production wiring or release.
 
 Only host regression baseline is PASS. F1 source inspection and all later gates remain OPEN. Existing architecture documents reviewed; no Android implementation changes. No additional CI requested by this documentation change.
+
+## Current gate status — 2026-12-27
+
+- F1 OPEN for production: partial source mapping (see INTEGRATION-SOURCE-AUDIT.md).
+- F2 bounded synthetic prototype accepted; production gate OPEN (see F2-CLOSURE-CRITERIA.md).
+- F3 bounded synthetic Android prototype accepted: run 51937308136, job 160579704070, tested e1141c38c0d88ed4ebe31d53877dbef66867c10f; 43/43 including six cross-process cases on x86_64 16 KiB, verified XML and logs. No production key lifecycle or orphan resolution acceptance (see F3-ANDROID-JOURNAL-DESIGN.md).
+- F4 next: evaluate independent trusted freshness evidence and offline rollback limits. Missing/ambiguous evidence must remain HOLD. No claim of independent rollback resistance until substantiated.
+- F5 OPEN: actual database recovery, broader fault boundaries and cross-device scenarios.
+- F6 OPEN: independent security review and actual current ARM64 16 KiB runtime, licenses and release criteria.
+
+Production HOLD; no merge or real data authorized. The prior baseline paragraph remains historical.
