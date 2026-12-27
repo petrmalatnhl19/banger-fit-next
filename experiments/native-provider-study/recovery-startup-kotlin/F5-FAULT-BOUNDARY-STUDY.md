@@ -15,6 +15,12 @@ The manifest and transcript verifier now require 46 cases including seven cross-
 - Runtime report: PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true; x86_64 emulator. SQLCipher 4.22.0, SQLite 3.55.0, OpenSSL 3.5.10.
 - Accepted for the bounded synthetic F5.01 scenario only. Independent freshness OPEN, actual generation replacement unverified, production HOLD, no power-loss claim.
 
+## F5.02 — caught I/O exception after staging sync
+
+Added `stagedJournalIoFailurePreservesExistingDatabaseAndDeniesWrite` to the transaction-admission fixture (test commits 6a42599c889c24454e60a98f5c507554c19daa0a and a94b3bb659beb100f1408fcedba69769897df722). Seed a disposable encrypted database and authenticated INTENT under the existing owner. Inject an IOException at the existing afterStagingSync checkpoint, assert staging was reached, false return, unchanged authenticated INTENT and unchanged database/envelope/marker/journal bytes. Unlike abrupt process death, caught failure runs the existing staging cleanup; the intact INTENT still prevents admission even with a claimed synthetic COMPLETE anchor. Check no database preflight and both keys retained. No actual storage hardware fault, database swap, automatic retry, production integration or power-loss durability claim.
+
+47 named tests are now required; local ARM64 transcript-verifier regression 10/10 PASS on matrix commit 4272a167ae7dfcfd67d0d7cae6c11c20f2f56f00. Android compilation, Detekt and runtime tests pending. Independent freshness OPEN; production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
