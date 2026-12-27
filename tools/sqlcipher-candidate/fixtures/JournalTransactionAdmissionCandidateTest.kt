@@ -13,6 +13,7 @@ import cz.banger.fit.data.recoveryshared.Phase
 import cz.banger.fit.data.recoveryshared.RecoveryIdentity
 import cz.banger.fit.data.recoveryshared.resolveVerifiedGeneration
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.security.KeyStore
 import java.util.UUID
@@ -155,6 +156,59 @@ class JournalTransactionAdmissionCandidateTest {
             assertCommittedIds(backend, setOf(committed.id, attempted.id))
             assertArrayEquals(original.getValue(File(directory, "recovery.journal")),
                 File(directory, "recovery.journal").readBytes())
+        } finally {
+            listOf(alias, authAlias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
+            assertTrue(directory.deleteRecursively())
+        }
+    }
+
+    @Test
+    fun stagedJournalIoFailurePreservesExistingDatabaseAndDeniesWrite() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-integrated-")
+            .toFile().canonicalFile
+        val alias = "banger-fit-synthetic-${UUID.randomUUID()}"
+        val authAlias = "banger-fit-synthetic-journal-auth-${UUID.randomUUID()}"
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        try {
+            val backend = JournalIntegratedBackendCandidate(context, directory, alias)
+            assertEquals(KeyActivation.INITIALIZED, JournalKeyLifecycleCandidate(backend).activate(true))
+            assertTrue(JournalTransactionAdmissionCandidate(backend) { 1L }
+                .insert(1, JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)))
+            val authenticator = JournalAuthenticator(JournalAuthenticationKeyCandidate(authAlias, keys).createFresh())
+            val journal = JournalFileStore(directory.toPath(), authenticator)
+            val identity = RecoveryIdentity(
+                "synthetic-io", KeyBinding(1, "old", KeyPurpose.DATABASE),
+                KeyBinding(2, "new", KeyPurpose.DATABASE),
+            )
+            val intent = JournalRecord(identity, 0, Phase.INTENT)
+            backend.exclusive { assertTrue(journal.write(intent)) }
+            val original = backend.exclusive { captureEvidence(directory) }
+            var reached = false
+            val failing = JournalFileStore(directory.toPath(), authenticator) {
+                reached = true
+                assertTrue(checkNotNull(directory.listFiles()).any {
+                    it.name.startsWith(".journal-") && it.name.endsWith(".tmp")
+                })
+                throw IOException("Synthetic staged write failure")
+            }
+            backend.exclusive {
+                assertFalse(failing.write(JournalRecord(identity, 1, Phase.SWITCHED)))
+                assertTrue(reached)
+                assertEquals(JournalRead.Present(intent), journal.read())
+                assertEvidenceUnchanged(original)
+            }
+            var opened = false
+            val restarted = JournalIntegratedBackendCandidate(context, directory, alias) { opened = true }
+            val claimed = AnchorObservation.Verified(JournalRecord(identity, 4, Phase.COMPLETE))
+            val admission = JournalTransactionAdmissionCandidate(restarted) {
+                resolveVerifiedGeneration(journal.read(), claimed, identity.replacement)
+            }
+            assertFalse(admission.insert(2, JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)))
+            assertFalse(opened)
+            restarted.exclusive { assertEvidenceUnchanged(original) }
+            assertTrue(keys.containsAlias(alias))
+            assertTrue(keys.containsAlias(authAlias))
         } finally {
             listOf(alias, authAlias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
             assertTrue(directory.deleteRecursively())
