@@ -6,7 +6,9 @@ import cz.banger.fit.domain.ActivityJournalEntry
 import cz.banger.fit.domain.ActivityKind
 import java.io.File
 import java.nio.file.Files
+import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.MessageDigest
 import java.time.LocalDate
 import java.util.UUID
 import javax.crypto.SecretKey
@@ -19,7 +21,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Synthetic logical transfer only, not a portable backup reader or independent device. */
+/** Disposable same-device recovery tests using exclusively synthetic input. */
 @RunWith(AndroidJUnit4::class)
 class JournalFreshKeyRestoreCandidateTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -100,6 +102,76 @@ class JournalFreshKeyRestoreCandidateTest {
                 verifyKeyPair(source, original, fresh)
                 verifyKeyPair(destination, fresh, original)
             }
+        }
+    }
+
+    private fun portableRow(): ByteArray {
+        val encoded =
+            "424e475254455354010160ea746686e1860787b205c3a76ea7e0f7d49e4f4163d7a133c9eb96c2" +
+            "b3c224cf02911c57138276208e06419e96a1b20fc6da50426a397b3b38e37b3306968e8bff03c8" +
+            "e75494490000003ed1469ffd2a5af3227249f44c025d7e861bd32a9aca48dd04db5c5327d32887" +
+            "6389cc933ebd73579d56e61e80bf071a0236d479d43862071d73d5d9ebeba8df67322cd51c09ff" +
+            "bddacbb63d7807be98bbdfcc7af6670f08f198b497484dd0cef9a6857d3e51e59371409aab89e2" +
+            "73a52f6fec10b5b09df5b180acd1c6c116"
+        return encoded.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+    }
+
+    private fun restoreRow(blob: ByteArray, secret: ByteArray, destination: Target, owner: File) {
+        val fields = PortableBackupEnvelopeCandidate.syntheticRow(blob, secret)
+        val entry = ActivityJournalEntry(
+            UUID.fromString(fields[1]),
+            ActivityKind.valueOf(fields[2]),
+            LocalDate.parse(fields[3]),
+        )
+        val target = backend(destination, owner)
+        assertEquals(KeyActivation.INITIALIZED, JournalKeyLifecycleCandidate(target).activate(true))
+        assertTrue(rows(target).isEmpty())
+        insert(target, entry)
+    }
+
+    private fun assertRejectedBeforeCreation(action: () -> Unit, target: Target, keys: KeyStore) {
+        try {
+            action()
+            fail("Invalid backup reached database creation")
+        } catch (_: GeneralSecurityException) {
+            assertFalse(keys.containsAlias(target.alias))
+            assertTrue(checkNotNull(target.directory.listFiles()).isEmpty())
+        }
+    }
+
+    @Test
+    fun portableRowAuthenticatesBeforeCreationAndReopensWithLocalKey() {
+        val owner = directory()
+        val target = Target(directory())
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val secret = MessageDigest.getInstance("SHA-256")
+            .digest("PUBLIC 07D7 INTEROP FIXTURE".toByteArray(Charsets.US_ASCII))
+        val blob = portableRow()
+        val damaged = blob.copyOf().also { it[it.lastIndex] = (it.last().toInt() xor 1).toByte() }
+        val wrong = secret.copyOf().also { it[0] = (it[0].toInt() xor 1).toByte() }
+        try {
+            assertFalse(keys.containsAlias(target.alias))
+            assertRejectedBeforeCreation({ restoreRow(damaged, secret, target, owner) }, target, keys)
+            assertRejectedBeforeCreation({ restoreRow(blob, wrong, target, owner) }, target, keys)
+            restoreRow(blob, secret, target, owner)
+            val id = UUID.fromString("00000000-0000-4000-8000-000000000001")
+            val expected = ActivityJournalEntry(id, ActivityKind.OTHER, day)
+            assertEquals(listOf(expected), rows(backend(target, owner)))
+            backend(target, owner).exclusive {
+                val before = target.evidence()
+                withSecret(target, keys) { local ->
+                    assertFalse(local.contentEquals(secret))
+                    verifyKeyPair(target, local, secret)
+                }
+                val after = target.evidence()
+                before.forEach { (file, bytes) -> assertArrayEquals(bytes, checkNotNull(after[file])) }
+            }
+            assertArrayEquals(portableRow(), blob)
+        } finally {
+            secret.fill(0)
+            wrong.fill(0)
+            if (keys.containsAlias(target.alias)) keys.deleteEntry(target.alias)
+            listOf(target.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
         }
     }
 
