@@ -80,6 +80,11 @@ The same debug-only command 4 and PID/OS-lock/Binder-death handshake now has an 
 
 New test completedTwoSlotRecoveryRequiresAnchorAndAdmitsOnlyReplacement (1b38573285bfb7fbc03000805f6935965107ad00) seeds two actual encrypted Room slots with distinct aliases and rows. Under the shared owner, it persists INTENT, atomically switches the pointer, and advances the authenticated journal through SWITCHED, DB_VERIFIED, POLICY_RESET and COMPLETE as a test-only policy control (no actual policy reset or independent anchor). Both slots deny writes for absent, unavailable, authenticated-only and stale injected anchor observations, and no preflight occurs. With a matching injected observation, old slot and stale generation still deny; only the replacement generation may commit a synthetic row. Original slot bytes, journal, pointer and retained keys are checked, together with the original and new row sets. 51 named tests required; local transcript verifier 10/10 PASS on b1c7ff6341ce582bf4087c01368b6b2c5f769de5. Compile, Detekt and Android execution pending. Production HOLD; independent freshness OPEN; no power-loss claim.
 
+### F5.06 first validation and targeted fix
+
+- Run [52131648249](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52131648249), job 161199695543, exact head b2be44ef502765bf5aa770a0d558975efa37ab48: FAILURE at compile/Detekt step. Native, staging and strict dependency checks passed; Detekt reported unused private member assertUntrustedAnchorDenied. Source inspection confirmed the call retained the former name assertNoAnchorDenied after the helper was renamed. Android runtime skipped.
+- Fix 2700fd9e96f0e9acbec82c24ad8050367d3c8963 corrects the call site while retaining all four negative anchor observations and the positive control. Revalidation required; previous successful Android baseline 50/50.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
