@@ -126,13 +126,23 @@ class JournalGenerationSwitchCandidateTest {
         }
     }
 
-    @Test
-    fun remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent() = remoteDeathAfterSwitch(false)
+    private enum class SwitchBoundary(
+        val advanceJournal: Boolean,
+        val sequence: Long,
+        val phase: Phase,
+        val witness: Byte,
+    ) {
+        POINTER_ONLY(false, 0, Phase.INTENT, 1),
+        JOURNAL_SWITCHED(true, 1, Phase.SWITCHED, 2),
+    }
 
     @Test
-    fun remoteDeathAfterSwitchedJournalPreservesBothSlotsAndBlocksWrites() = remoteDeathAfterSwitch(true)
+    fun remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent() = remoteDeathAfterSwitch(SwitchBoundary.POINTER_ONLY)
 
-    private fun remoteDeathAfterSwitch(advanceJournal: Boolean) {
+    @Test
+    fun remoteDeathAfterSwitchedJournalPreservesBothSlotsAndBlocksWrites() = remoteDeathAfterSwitch(SwitchBoundary.JOURNAL_SWITCHED)
+
+    private fun remoteDeathAfterSwitch(boundary: SwitchBoundary) {
         val owner = directory()
         val old = Slot(context, directory(), owner, 1)
         val replacement = Slot(context, directory(), owner, 2)
@@ -153,20 +163,20 @@ class JournalGenerationSwitchCandidateTest {
             val evidence = old.backend.exclusive { old.evidence() + replacement.evidence() }
             val journalFile = File(owner, "recovery.journal")
             val original = old.backend.exclusive { journalFile.readBytes() }
-            val expected = if (advanceJournal) JournalRecord(identity, 1, Phase.SWITCHED) else first
+            val expected = JournalRecord(identity, boundary.sequence, boundary.phase)
             val peer = JournalPeerProbeCandidate(context)
             val intent = peer.peerIntent().putExtra("pendingDirectory", owner.name)
                 .putExtra("alias", authAlias).putExtra("boundary", "generation-switch-interrupted")
-                .putExtra("advanceJournal", advanceJournal)
+                .putExtra("advanceJournal", boundary.advanceJournal)
             val witness = File(owner, "synthetic-switch-synced")
             assertFalse(witness.exists())
             peer.bindAndTerminate(intent, File(owner, "journal.lock"), 4)
             val persisted = replacement.backend.exclusive {
                 assertEquals(replacement.alias, pointer.readText(Charsets.US_ASCII))
                 assertEquals(JournalRead.Present(expected), journal.read())
-                assertArrayEquals(byteArrayOf(if (advanceJournal) 2 else 1), witness.readBytes())
+                assertArrayEquals(byteArrayOf(boundary.witness), witness.readBytes())
                 assertPreserved(evidence)
-                journalFile.readBytes().also { assertEquals(!advanceJournal, original.contentEquals(it)) }
+                journalFile.readBytes().also { assertEquals(!boundary.advanceJournal, original.contentEquals(it)) }
             }
             val claimed = JournalRecord(identity, 4, Phase.COMPLETE)
             assertDenied(old, pointer, journal, claimed)
