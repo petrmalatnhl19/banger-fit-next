@@ -9,6 +9,7 @@ import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import android.os.Process
+import cz.banger.fit.data.peer.JournalActivePointerCandidate
 import cz.banger.fit.data.peer.DatabaseState
 import cz.banger.fit.data.peer.EnvelopeState
 import cz.banger.fit.data.peer.InitializationState
@@ -32,12 +33,14 @@ import java.security.KeyStore
 import javax.crypto.SecretKey
 
 private const val COMMAND_INTERRUPT_WRITE = 3
+private const val COMMAND_INTERRUPT_SWITCH = 4
 
 /** Disposable debug-only peer process. Never installed in the shipping application. */
 class JournalLockProbeService : Service() {
     private var descriptor: RandomAccessFile? = null
     private var held: FileLock? = null
     private var interruptedWrite: (() -> Unit)? = null
+    private var interruptedSwitch: (() -> Unit)? = null
 
     private val endpoint = Messenger(Handler(Looper.getMainLooper()) { message ->
         check(Application.getProcessName().endsWith(":journal_probe"))
@@ -46,6 +49,7 @@ class JournalLockProbeService : Service() {
             1 -> message.replyTo.send(Message.obtain(null, 1, Process.myPid(), 0))
             2 -> Process.killProcess(Process.myPid())
             COMMAND_INTERRUPT_WRITE -> checkNotNull(interruptedWrite).invoke()
+            COMMAND_INTERRUPT_SWITCH -> checkNotNull(interruptedSwitch).invoke()
             else -> error("Unknown synthetic lock probe command")
         }
         true
@@ -83,6 +87,9 @@ class JournalLockProbeService : Service() {
             "recovery-interrupted" -> {
                 interruptedWrite = { persistRecoveryIntent(intent, directory, interrupt = true) }
             }
+            "generation-switch-interrupted" -> {
+                interruptedSwitch = { interruptGenerationSwitch(intent, directory) }
+            }
             else -> error("Unknown synthetic initialization boundary")
         }
     }
@@ -110,6 +117,24 @@ class JournalLockProbeService : Service() {
             check(journal.read() == JournalRead.Absent)
             check(journal.write(first))
         }
+    }
+
+
+    private fun interruptGenerationSwitch(intent: Intent, directory: File) {
+        val alias = syntheticAlias(intent)
+        require(alias.startsWith("banger-fit-synthetic-journal-auth-"))
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val key = checkNotNull(JournalAuthenticationKeyCandidate(alias, keys).existing())
+        val journal = JournalFileStore(directory.toPath(), JournalAuthenticator(key))
+        val current = journal.read() as? JournalRead.Present ?: error("Missing authenticated INTENT")
+        val record = current.record
+        check(record.phase == Phase.INTENT && record.identity.transaction == "synthetic-slot-switch")
+        val pointer = File(directory, "active-generation")
+        check(pointer.readText(Charsets.US_ASCII) == record.identity.old.identity)
+        // Kill only after synced pointer replacement, before any journal phase advancement.
+        JournalActivePointerCandidate.replace(pointer, record.identity.replacement.identity)
+        Process.killProcess(Process.myPid())
+        error("Synthetic process termination returned")
     }
 
     private fun persistReady(intent: Intent, directory: File, marker: JournalInitializationMarkerCandidate) {
