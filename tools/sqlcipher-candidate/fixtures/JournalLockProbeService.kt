@@ -135,16 +135,21 @@ class JournalLockProbeService : Service() {
         val journal = JournalFileStore(directory.toPath(), JournalAuthenticator(key))
         val current = journal.read() as? JournalRead.Present ?: error("Missing authenticated INTENT")
         val record = current.record
-        check(record.phase == Phase.INTENT && record.identity.transaction == "synthetic-slot-switch")
+        check(record == JournalRecord(record.identity, 0, Phase.INTENT))
+        check(record.identity.transaction == "synthetic-slot-switch")
         val pointer = File(directory, "active-generation")
         check(pointer.readText(Charsets.US_ASCII) == record.identity.old.identity)
-        // Kill only after synced pointer replacement, before any journal phase advancement.
+        // Both variants replace and sync the pointer under the same exclusive owner.
         JournalActivePointerCandidate.replace(pointer, record.identity.replacement.identity)
-        // Test-only witness: the pointer helper returned after directory force.
+        val advanceJournal = intent.getBooleanExtra("advanceJournal", false)
+        if (advanceJournal) {
+            check(journal.write(JournalRecord(record.identity, 1, Phase.SWITCHED)))
+        }
+        // Witness distinguishes pointer-only from completed authenticated journal write.
         val witness = File(directory, "synthetic-switch-synced")
         check(witness.createNewFile())
         FileOutputStream(witness).use {
-            it.write(1)
+            it.write(if (advanceJournal) 2 else 1)
             it.fd.sync()
         }
         Process.killProcess(Process.myPid())
