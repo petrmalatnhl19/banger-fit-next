@@ -53,6 +53,7 @@ expected = {
     },
     "JournalGenerationSwitchCandidateTest": {
         "atomicGenerationSwitchRetainsBothEncryptedDatabasesAndHoldsWrites",
+        "remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent",
     },
     "JournalTransactionAdmissionCandidateTest": {
         "staleUnknownAndDuplicateWritesPreserveCommittedRow",
