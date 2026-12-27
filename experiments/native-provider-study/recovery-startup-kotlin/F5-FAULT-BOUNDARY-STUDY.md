@@ -162,6 +162,13 @@ Local Python verification of the embedded vector passed for the correct input an
 - Local verifier regressions passed (7 XML, 10 ARM64 transcript). The old 56-case report was rejected. No new ARM64 runtime evidence.
 - This models incomplete files after transfer. Actual interruption during copying, Android document-provider transfer and physical device recovery remain open. No independent freshness or power-loss claim. Production HOLD.
 
+## F5.09C — Peer death during local file copy
+
+- [Run #155](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52173522160/job/161333953366) tested `30289ccb3e946984362ee19ed4533d86451f7fb6`. Compilation and Detekt passed. Artifact 18001977869 verified against `sha256:48ae9d785cc88c8c8fb1b3211d01886c391fb84c4bc143af34f0263af4a231e7`. XML replay confirmed 58/58 required tests with zero failures, errors or skips. PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true.
+- remoteCopyDeathPreservesPartialAndAllowsFreshRetry passed in 2.681 seconds. After confirming a separate PID and lock contention and registering Binder death notification, command 5 kills the debug peer after syncing 106 of 212 public fixture bytes. The surviving process observed death, reacquired the lock and rejected the partial copy without target files or alias. A separate retry restored the exact Room row with a new alias and preserved both source and partial bytes.
+- Run #153 stopped at Detekt. Extracted the copy helper and named the fixture size. Run #154 exposed nested locking during retry. The test now releases the transfer lock before database activation. Lock enforcement remains unchanged. Local verifier regressions passed (7 XML, 10 ARM64 transcript).
+- Scope is a private local file and surviving test process. Cold application restart, document-provider transfer, physical device recovery, independent freshness and power-loss durability are unproven. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
