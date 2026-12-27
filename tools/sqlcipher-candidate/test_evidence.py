@@ -51,6 +51,9 @@ expected = {
         "persistentJournalRejectsUnauthorizedAndDamagedState",
         "authenticatedCompleteJournalWithoutIndependentAnchorHoldsRetirement",
     },
+    "JournalGenerationSwitchCandidateTest": {
+        "atomicGenerationSwitchRetainsBothEncryptedDatabasesAndHoldsWrites",
+    },
     "JournalTransactionAdmissionCandidateTest": {
         "staleUnknownAndDuplicateWritesPreserveCommittedRow",
         "authenticatedCompleteJournalWithoutIndependentAnchorDeniesDatabaseWrite",
