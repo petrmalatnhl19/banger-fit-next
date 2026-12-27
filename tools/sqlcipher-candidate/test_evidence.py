@@ -46,7 +46,10 @@ expected = {
         "ordinarySqlErrorDoesNotTriggerRecoveryOrLoseRecords",
     },
     "JournalAuthenticationKeyCandidateTest": {"dedicatedKeyAuthenticatesAndRejectsTampering"},
-    "JournalPersistentCandidateTest": {"persistentJournalRejectsUnauthorizedAndDamagedState"},
+    "JournalPersistentCandidateTest": {
+        "persistentJournalRejectsUnauthorizedAndDamagedState",
+        "authenticatedCompleteJournalWithoutIndependentAnchorHoldsRetirement",
+    },
     "JournalTransactionAdmissionCandidateTest": {
         "staleUnknownAndDuplicateWritesPreserveCommittedRow",
     },
