@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Read-only, test-only interoperability reader for the BNGRTEST host study, not a release codec. */
-private object PortableBackupEnvelopeCandidate {
+internal object PortableBackupEnvelopeCandidate {
     private const val HEADER = 86
     private const val WRAPPED = 48
     private const val TAG = 16
@@ -86,7 +86,19 @@ private object PortableBackupEnvelopeCandidate {
         }
     }
 
-    fun unseal(blob: ByteArray, secret: ByteArray): ByteArray {
+    fun unseal(blob: ByteArray, secret: ByteArray): ByteArray = decode(blob, secret, permitted)
+
+    fun syntheticRow(blob: ByteArray, secret: ByteArray): List<String> {
+        val row = "BNGRROW1|00000000-0000-4000-8000-000000000001|OTHER|2026-01-01"
+        val payload = decode(blob, secret, listOf(row.toByteArray(Charsets.US_ASCII)))
+        return try {
+            payload.toString(Charsets.US_ASCII).split('|')
+        } finally {
+            payload.fill(0)
+        }
+    }
+
+    private fun decode(blob: ByteArray, secret: ByteArray, allowed: List<ByteArray>): ByteArray {
         require(secret.size == KEY_BYTES)
         val fields = parse(blob)
         val dek = unwrap(blob, secret, fields)
@@ -96,7 +108,7 @@ private object PortableBackupEnvelopeCandidate {
         } finally {
             dek.fill(0)
         }
-        if (permitted.none { it.contentEquals(payload) }) {
+        if (allowed.none { it.contentEquals(payload) }) {
             payload.fill(0)
             throw IllegalArgumentException("Unapproved synthetic payload")
         }
