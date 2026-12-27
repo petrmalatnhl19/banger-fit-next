@@ -73,8 +73,21 @@ class JournalLockProbeService : Service() {
     }
 
     private fun persistBoundary(intent: Intent, directory: File) {
+        when (val boundary = intent.getStringExtra("boundary") ?: "pending") {
+            "recovery-intent" -> persistRecoveryIntent(intent, directory)
+            "recovery-interrupted" -> {
+                interruptedWrite = { persistRecoveryIntent(intent, directory, interrupt = true) }
+            }
+            "generation-switch-interrupted" -> {
+                interruptedSwitch = { interruptGenerationSwitch(intent, directory) }
+            }
+            else -> persistInitializationBoundary(intent, directory, boundary)
+        }
+    }
+
+    private fun persistInitializationBoundary(intent: Intent, directory: File, boundary: String) {
         val marker = JournalInitializationMarkerCandidate(File(directory, "initialization.marker"))
-        when (intent.getStringExtra("boundary") ?: "pending") {
+        when (boundary) {
             "pending" -> marker.persistPending()
             "envelope" -> {
                 check(marker.inspect() == InitializationState.PENDING)
@@ -84,13 +97,6 @@ class JournalLockProbeService : Service() {
                 JournalWrappedKeyCandidate(alias, envelope, keys).create()
             }
             "ready" -> persistReady(intent, directory, marker)
-            "recovery-intent" -> persistRecoveryIntent(intent, directory)
-            "recovery-interrupted" -> {
-                interruptedWrite = { persistRecoveryIntent(intent, directory, interrupt = true) }
-            }
-            "generation-switch-interrupted" -> {
-                interruptedSwitch = { interruptGenerationSwitch(intent, directory) }
-            }
             else -> error("Unknown synthetic initialization boundary")
         }
     }
