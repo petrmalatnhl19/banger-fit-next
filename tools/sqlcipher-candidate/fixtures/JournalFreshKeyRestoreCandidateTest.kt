@@ -23,7 +23,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Disposable same-device recovery tests using exclusively synthetic input. */
+/** Disposable recovery tests using exclusively synthetic input. */
 @RunWith(AndroidJUnit4::class)
 class JournalFreshKeyRestoreCandidateTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -143,12 +143,27 @@ class JournalFreshKeyRestoreCandidateTest {
 
     @Test
     fun portableRowAuthenticatesBeforeCreationAndReopensWithLocalKey() {
+        verifyPortableRestore(portableRow())
+    }
+
+    @Test
+    fun priorAndroidRunExportRestoresWithoutSourceKeystore() {
+        // First public synthetic export from run 52164829468, artifact 17997758641.
+        val encoded =
+            "Qk5HUlRFU1QBAf4132BEjGBUhaiTUQunf822dsM2wXBp0W6jbmZe+39mR+/yoCQ6/KqdPU3yk/Aq" +
+            "1yYMWbZ29+2h/wy5BgtFe2kFauz95Lm89wAAAD46azh1S1MyECSGU9WBmKT9LSbrdzY3TLGk82gQ" +
+            "RPURtmIdINQkGBcb7USXB7ootfcHmdYbt0nU8yvl10okprQB/i+XHYSm4Vk28mvIPJTeCHLEe/Id" +
+            "ZoIGjBVExsIU4qkxcrZooyaMMcTvnJJdJNqCgb8U39McYSW28LYrUXs="
+        verifyPortableRestore(Base64.decode(encoded, Base64.NO_WRAP))
+    }
+
+    private fun verifyPortableRestore(blob: ByteArray) {
         val owner = directory()
         val target = Target(directory())
         val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         val secret = MessageDigest.getInstance("SHA-256")
             .digest("PUBLIC 07D7 INTEROP FIXTURE".toByteArray(Charsets.US_ASCII))
-        val blob = portableRow()
+        val beforeImport = blob.copyOf()
         val damaged = blob.copyOf().also { it[it.lastIndex] = (it.last().toInt() xor 1).toByte() }
         val wrong = secret.copyOf().also { it[0] = (it[0].toInt() xor 1).toByte() }
         try {
@@ -168,7 +183,7 @@ class JournalFreshKeyRestoreCandidateTest {
                 val after = target.evidence()
                 before.forEach { (file, bytes) -> assertArrayEquals(bytes, checkNotNull(after[file])) }
             }
-            assertArrayEquals(portableRow(), blob)
+            assertArrayEquals(beforeImport, blob)
         } finally {
             secret.fill(0)
             wrong.fill(0)
@@ -259,3 +274,4 @@ class JournalFreshKeyRestoreCandidateTest {
         }
     }
 }
+
