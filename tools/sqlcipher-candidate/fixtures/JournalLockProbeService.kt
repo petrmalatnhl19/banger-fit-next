@@ -35,12 +35,14 @@ import javax.crypto.SecretKey
 
 private const val COMMAND_INTERRUPT_WRITE = 3
 private const val COMMAND_INTERRUPT_SWITCH = 4
+private const val COMMAND_INTERRUPT_COPY = 5
 
 /** Disposable debug-only peer process. Never installed in the shipping application. */
 class JournalLockProbeService : Service() {
     private var descriptor: RandomAccessFile? = null
     private var held: FileLock? = null
     private var interruptedWrite: (() -> Unit)? = null
+    private var copyDirectory: File? = null
     private var interruptedSwitch: (() -> Unit)? = null
 
     private val endpoint = Messenger(Handler(Looper.getMainLooper()) { message ->
@@ -50,6 +52,7 @@ class JournalLockProbeService : Service() {
             1 -> message.replyTo.send(Message.obtain(null, 1, Process.myPid(), 0))
             2 -> Process.killProcess(Process.myPid())
             COMMAND_INTERRUPT_WRITE -> checkNotNull(interruptedWrite).invoke()
+            COMMAND_INTERRUPT_COPY -> interruptCopy(checkNotNull(copyDirectory))
             COMMAND_INTERRUPT_SWITCH -> checkNotNull(interruptedSwitch).invoke()
             else -> error("Unknown synthetic lock probe command")
         }
@@ -74,6 +77,7 @@ class JournalLockProbeService : Service() {
 
     private fun persistBoundary(intent: Intent, directory: File) {
         when (val boundary = intent.getStringExtra("boundary") ?: "pending") {
+            "backup-copy" -> copyDirectory = directory
             "recovery-intent" -> persistRecoveryIntent(intent, directory)
             "recovery-interrupted" -> {
                 interruptedWrite = { persistRecoveryIntent(intent, directory, interrupt = true) }
@@ -82,6 +86,23 @@ class JournalLockProbeService : Service() {
                 interruptedSwitch = { interruptGenerationSwitch(intent, directory) }
             }
             else -> persistInitializationBoundary(intent, directory, boundary)
+        }
+    }
+
+    private fun interruptCopy(directory: File) {
+        val source = File(directory, "source.bngr")
+        val partial = File(directory, "received.part")
+        require(source.canonicalFile == source && source.isFile && source.length() == 212L)
+        check(partial.createNewFile())
+        source.inputStream().buffered().use { input ->
+            FileOutputStream(partial).use { output ->
+                val first = ByteArray(106)
+                java.io.DataInputStream(input).readFully(first)
+                output.write(first)
+                output.fd.sync()
+                Process.killProcess(Process.myPid())
+                error("Copy interruption returned")
+            }
         }
     }
 
