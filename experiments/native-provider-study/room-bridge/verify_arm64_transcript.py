@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = "cz.banger.fit.data."
-TOTAL = 55
+TOTAL = 56
 
 
 def expected_value(path):
@@ -31,7 +31,7 @@ def expected_matrix(root=ROOT):
     cases["RoomJournalRepositoryTest"] = room
     result = {(PACKAGE + cls, test) for cls, tests in cases.items() for test in tests}
     if len(result) != TOTAL:
-        raise ValueError("Expected exactly 55 baseline tests")
+        raise ValueError("Expected exactly 56 baseline tests")
     return result
 
 
@@ -106,8 +106,9 @@ def main():
     with args.evidence.open("x", encoding="utf-8") as out:
         json.dump(result, out, indent=2, sort_keys=True)
         out.write("\n")
-    print("PASS: transcript has all 55 named tests; device and APK provenance remain separate")
+    print("PASS: transcript has all 56 named tests; device and APK provenance remain separate")
 
 
 if __name__ == "__main__":
     main()
+
