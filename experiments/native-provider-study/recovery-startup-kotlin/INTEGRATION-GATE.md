@@ -18,8 +18,8 @@ Only host regression baseline is PASS. F1 source inspection and all later gates 
 - F1 OPEN for production: partial source mapping (see INTEGRATION-SOURCE-AUDIT.md).
 - F2 bounded synthetic prototype accepted; production gate OPEN (see F2-CLOSURE-CRITERIA.md).
 - F3 bounded synthetic Android prototype accepted: run 51937308136, job 160579704070, tested e1141c38c0d88ed4ebe31d53877dbef66867c10f; 43/43 including six cross-process cases on x86_64 16 KiB, verified XML and logs. No production key lifecycle or orphan resolution acceptance (see F3-ANDROID-JOURNAL-DESIGN.md).
-- F4 next: evaluate independent trusted freshness evidence and offline rollback limits. Missing/ambiguous evidence must remain HOLD. No claim of independent rollback resistance until substantiated.
-- F5 OPEN: actual database recovery, broader fault boundaries and cross-device scenarios.
+- F4 bounded fail-closed synthetic policy accepted at 6c7479c50f2dafbd8dcf5bded5f8a2fa268a5ad2: host run 52111904676 (15/15 programs on the source fix), Android run 52112087550 (45/45, verified XML, x86_64 16 KiB). Independent persistent freshness source remains OPEN: no suitable portable offline provider established, coordinated rollback still indistinguishable. Missing/ambiguous evidence remains HOLD; no real key retirement, no production generation wiring or rollback-resistance claim. See ANCHOR-LIMITATIONS.md.
+- F5 OPEN: actual database recovery, broader fault boundaries and cross-device scenarios. Isolated synthetic fault-boundary study may proceed under the same HOLD policy; this does not discharge F4 or authorize production recovery.
 - F6 OPEN: independent security review and actual current ARM64 16 KiB runtime, licenses and release criteria.
 
 Production HOLD; no merge or real data authorized. The prior baseline paragraph remains historical.
