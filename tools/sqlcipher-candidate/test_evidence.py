@@ -55,6 +55,7 @@ expected = {
     "JournalFreshKeyRestoreCandidateTest": {
         "logicalRestoreReencryptsRowsUnderFreshKeyAndPreservesSource",
         "portableRowAuthenticatesBeforeCreationAndReopensWithLocalKey",
+        "androidPortableExportRestoresRoomRowAndPreservesSource",
     },
     "PortableBackupEnvelopeCandidateTest": {
         "pythonPortableFixturesAuthenticateOnAndroidAndRejectTampering",
