@@ -61,6 +61,10 @@ Test `remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent` (73dec064, f3eb4
 - Artifact 17982629728 ZIP SHA-256 `0cb2629b5026bc4a4a012e033b4c7e75d87202c13a68b0e125f29e8ac4cf376a`; parsed connected-test XML contains 49 unique cases, zero failures/errors/skips, including remoteDeathAfterPointerSwitchPreservesBothSlotsAndIntent (9.042 seconds).
 - PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true, x86_64 emulator. Bounded scenario accepted; independent freshness OPEN, production HOLD, no power-loss claim.
 
+## F5.05 — peer death after authenticated SWITCHED
+
+The same debug-only command 4 and PID/OS-lock/Binder-death handshake now has an explicit test-only advanceJournal variant (669d58e945f2bcfb351783ff351cb3f8a2ad3a41): atomically replace/sync the pointer, authenticate and persist exact SWITCHED sequence 1, sync a distinct checkpoint witness, then terminate. The original INTENT-only case remains separately required. New case remoteDeathAfterSwitchedJournalPreservesBothSlotsAndBlocksWrites (45eef8cb0a3811978439290f59b88e1c6475ebc2) verifies authenticated phase/sequence, preserved pointer and journal bytes after denied writes, both databases/envelopes/markers and existing rows, retained keys, no preflight even with a claimed COMPLETE anchor. Expected 50 tests; transcript verifier 10/10 local regression PASS at fd5cd838dc0bbc8589cefa846dd7ebfcac3b32f6. Android compilation, Detekt and runtime pending. No permission to advance to COMPLETE, independent freshness OPEN, production HOLD, no power-loss claim.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
