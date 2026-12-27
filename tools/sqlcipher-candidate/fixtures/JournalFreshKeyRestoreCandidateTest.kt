@@ -33,8 +33,11 @@ class JournalFreshKeyRestoreCandidateTest {
         val alias = "banger-fit-synthetic-${UUID.randomUUID()}"
         val main = File(directory, "journal.db")
         val envelope = File(directory, "journal.envelope")
-        fun evidence(): Map<File, ByteArray> =
-            listOf(main, envelope, File(directory, "initialization.marker")).associateWith { it.readBytes() }
+        fun evidence(): Map<File, ByteArray> {
+            val files = listOf(main, envelope, File(directory, "initialization.marker"))
+            assertEquals(files.toSet(), checkNotNull(directory.listFiles()).toSet())
+            return files.associateWith { it.readBytes() }
+        }
     }
 
     private fun backend(target: Target, owner: File) =
@@ -69,14 +72,33 @@ class JournalFreshKeyRestoreCandidateTest {
         }
     }
 
+    // Native opens may leave sidecars even with read-only flags. Probe independent byte copies,
+    // never the retained databases. Each probe starts with only an identical primary file.
+    private fun verifyKeyPair(target: Target, correct: ByteArray, wrong: ByteArray) {
+        val probes = directory()
+        try {
+            val positive = File(probes, "correct.db")
+            val negative = File(probes, "wrong.db")
+            Files.copy(target.main.toPath(), positive.toPath())
+            Files.copy(target.main.toPath(), negative.toPath())
+            val before = target.main.readBytes()
+            assertArrayEquals(before, positive.readBytes())
+            assertArrayEquals(before, negative.readBytes())
+            JournalReadOnlyPreflightCandidate.verify(positive, correct)
+            expectWrongKey(negative, wrong)
+            assertArrayEquals(before, positive.readBytes())
+            assertArrayEquals(before, negative.readBytes())
+        } finally {
+            assertTrue(probes.deleteRecursively())
+        }
+    }
+
     private fun verifyKeySeparation(source: Target, destination: Target, keys: KeyStore) {
         withSecret(source, keys) { original ->
             withSecret(destination, keys) { fresh ->
                 assertFalse(original.contentEquals(fresh))
-                JournalReadOnlyPreflightCandidate.verify(source.main, original)
-                JournalReadOnlyPreflightCandidate.verify(destination.main, fresh)
-                expectWrongKey(source.main, fresh)
-                expectWrongKey(destination.main, original)
+                verifyKeyPair(source, original, fresh)
+                verifyKeyPair(destination, fresh, original)
             }
         }
     }
@@ -105,9 +127,13 @@ class JournalFreshKeyRestoreCandidateTest {
             restored.exclusive {
                 val targetBefore = destination.evidence()
                 verifyKeySeparation(source, destination, keys)
-                (before + targetBefore).forEach { (file, bytes) -> assertArrayEquals(bytes, file.readBytes()) }
+                val after = source.evidence() + destination.evidence()
+                (before + targetBefore).forEach { (file, bytes) ->
+                    assertArrayEquals(bytes, checkNotNull(after[file]))
+                }
             }
             assertEquals(snapshot, rows(backend(source, owner)))
+            assertEquals(snapshot, rows(backend(destination, owner)))
             assertTrue(keys.containsAlias(source.alias))
             assertTrue(keys.containsAlias(destination.alias))
         } finally {
