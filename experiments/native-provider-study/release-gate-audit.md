@@ -97,3 +97,12 @@ Run 52382095144 retrieved all eight data-only POMs from Google Maven and checked
 Run 52382322230 (9f6bea2335bf4d79879d69d4e5f8244d6a316d6d) passed the offline reconciliation, four additional tests, 34 notice/inventory tests, 13 transcript tests and all 15 host programs. Run python3 reconcile_declarations.py from this directory for the captured baseline. Optional --refresh-check compares the eight direct publisher responses again. A new Gradle graph requires reclassification and comparison to the baseline before relying on this result.
 
 The original candidate snapshot remains historical. This closes only the missing declaration records. Review bundled binaries and embedded code separately, including the 06C emoji2 repackaged JAR, notice obligations and final distribution assets. Native inputs remain separate. Production HOLD.
+
+
+## F6.06 Embedded Emoji2 classes
+
+Foundation run 52382872602 on 2a77c113a9ac72c06b5317c76af4583f5908cd05 passed 92 quality tests and 8/8 API 35 UI tests (XML, zero failed, skipped or errored). The UI suite is separate from ARM64 Room qualification. Normal cache artifact 18085069951 matched SHA-256 cf1fa182ef772f3270deb8eaf3cb1dedd69fb1dfdc0c1ff46f0446c46d48378e. See [retained class evidence](run184-emoji2-evidence.json).
+
+The app graph had 88 coordinates, 57 matching runtime archives and 31 coordinates without a matching cache binary. The pinned Emoji2 1.4.0 AAR contains libs/repackaged.jar. All 49 relocated class names under androidx.emoji2.text.flatbuffer occur as DEX definitions in each of debug, QA and release. APK hashes agree between the class and archive reports. FLATBUFFERS_1_12_0 is a compatibility marker. It does not prove exact source version or byte identity.
+
+Release APK SHA-256 bae419e0db4b8d0f0b23145190669c461b30cf860715252323061ad24ff7ddac has five recognized license paths with one shared digest. Neither the Emoji2 AAR nor its nested JAR yielded a recognized notice path. Review upstream provenance and applicable attribution before distribution. Keep production HOLD.
