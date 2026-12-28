@@ -9,3 +9,11 @@ The separate API 31 tablet photograph shows OBNOVA OK, F5.15, ARM64 and 48e04167
 Use two distinct devices. On the source create Banger-F515.bin in local Downloads. Record EXPORT OK and the displayed digest prefix. Transfer only this public synthetic fixture to the destination and select it for verification. Require OBNOVA OK with the identical prefix. Record both API levels and any failure. Collect no personal data. Never use a real backup. The public fixture secret offers no confidentiality.
 
 Only the disposable ARM64 job stages the manual variant. It reuses the source round trip and destination fresh-key verification with isolated temporary directories and aliases. The database is reopened within the operation and discarded. A restart, power loss, independent freshness and physical 16 KiB runtime are outside this result. Production HOLD.
+
+## F6.02 ARM64 preflight
+
+On the recovery branch use room-arm64-transfer only to reproduce the F5.15 manual variant. Use room-arm64-build for F6.02. Discard run 52375913297 because its package ID overlaps F5.15.
+
+Run 52377167963 at a7eaf9eadb5cc3d7e4950bb8abbbc0ce924d50ca passed Detekt, compilation, 16 KiB alignment, signature and launcher checks. APK artifact 18083972672 matches evidence 18085830313. APK SHA-256 4a3d2d6b87c55b04664bd1d61b5a41d93b5efce4eaf059b2f222db61f33d7736. Package and instrumentation target are cz.banger.fit.data.f602. Local DEX inspection matched all 69 JUnit test names. Four deprecated window inset accessors remain in the diagnostic UI.
+
+Launching Banger F6.02 measures OS page size and attempts to load SQLCipher without executing tests. Record API, process architecture, page bytes and load status. Only 16384 bytes qualifies for the 16 KiB follow-up. Device provenance and a separately verified full instrumentation run are still required. Production HOLD.
