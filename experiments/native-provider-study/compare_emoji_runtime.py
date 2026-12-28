@@ -28,6 +28,33 @@ def classes(path, prefix):
     return {name[len(prefix):-6] for name in names}
 
 
+def normalize_code(block):
+    """Use instruction indices, preserving the target of each branch."""
+    lines = block.splitlines()
+    instruction = re.compile(r"^\s*(\d+):\s+([a-z][a-z0-9_]*)(.*)$")
+    offsets = {m[1]: i for i, m in enumerate(filter(None, map(instruction.match, lines)))}
+    result = []
+    for line in lines:
+        match = instruction.match(line)
+        if match:
+            pc, opcode, operand = match.groups()
+            operand = operand.strip()
+            if opcode.startswith("if") or opcode in {"goto", "goto_w", "jsr", "jsr_w"}:
+                operand = str(offsets[operand])
+            if opcode == "ldc_w":
+                opcode = "ldc"
+            line = f"{offsets[pc]}: {opcode} {operand}"
+        else:
+            case = re.fullmatch(r"\s*(default|-?\d+):\s+(\d+)", line)
+            if case:
+                line = f"{case[1]}: {offsets[case[2]]}"
+            handler = re.fullmatch(r"\s*(\d+)\s+(\d+)\s+(\d+)\s+(Class .*|any)", line)
+            if handler:
+                line = " ".join(str(offsets[handler[i]]) for i in (1, 2, 3)) + " " + handler[4]
+        result.append(line)
+    return "\n".join(result)
+
+
 def listing(path, prefix, names):
     targets = [prefix.replace("/", ".") + name for name in sorted(names)]
     raw = subprocess.check_output(["javap", "-classpath", str(path), "-p", "-s", "-c",
@@ -41,7 +68,9 @@ def listing(path, prefix, names):
         if "com.google.flatbuffers." + name not in section.splitlines()[0]:
             raise ValueError("Unexpected javap identity")
         # Remove constant pool indices only where javap supplies a symbolic comment.
-        result[name] = re.sub(r"#\d+(, +\d+)?[ \t]+//", r"#\1 //", section)
+        section = re.sub(r"#\d+(, +\d+)?[ \t]+//", r"#\1 //", section)
+        result[name] = "\n    Code:\n".join(
+            normalize_code(block) for block in section.split("\n    Code:\n"))
     return result
 
 
