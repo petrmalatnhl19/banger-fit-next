@@ -249,6 +249,12 @@ Local Python verification of the embedded vector passed for the correct input an
 - [#177 attempt 1](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52340689248/job/161882967130) passed the new test but selectedBackupLosesAccessAfterReadGrantRelease timed out with picker focused=false. Picker instability remains open.
 - [Same-SHA retry](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52340689248/job/161891068447) passed Detekt, compilation, 16384-byte emulator tests and cold copy after force-stop. XML matched all 69 required tests, zero failures, errors or skips. Artifact 18069884080 matched SHA-256 9beb803f38b4ae026527514c22e0afeb78854d8a346fe5fa8755d4ffae2abdb0.
 
+## F5.13 System picker
+
+The fixture waits for a populated DocumentsUI window with the same ID across an idle interval and reacquires the unique synthetic entry before selection. Run 52349728955 stopped at Detekt. Extracting the window predicate preserved the limits.
+
+At e07cc4b, host run 52350870213 passed 15/15 programs. Android run 52351064310 attempt 1 passed all three picker tests before system_server (HeapTaskDaemon) crashed with SIGSEGV. Attempt 2 passed Detekt, compilation, 69 distinct XML cases with zero failures, errors or skips on the 16 KiB emulator, and cold copy recovery after force-stop. Artifact 18074744088 matched SHA-256 17042a31a8357108f75f220a4e55a87c48094c5f2dfd431bd0e610127670ed1e. The system crash remains unexplained. A passing retry cannot establish long-term picker stability.
+
 ## F5.14 Staging and write failures
 
 Android coverage includes journal I/O failure after staging sync, remote interruption while holding the lock, preservation of malformed recovery artifacts and failed provider reads. The Linux encrypted staging model separately exercises injected I/O errors and process exits at 15 checkpoints, including failures around sync and replacement.
