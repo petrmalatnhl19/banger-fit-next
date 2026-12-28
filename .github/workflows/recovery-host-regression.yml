@@ -5,6 +5,9 @@ on:
     branches:
       - engineering/07d-openssl-feasibility
     paths:
+      - 'experiments/native-provider-study/room-bridge/*arm64_transcript.py'
+      - 'tools/sqlcipher-candidate/test_evidence.py'
+      - 'tools/quality/room_test_evidence.py'
       - 'experiments/native-provider-study/recovery-startup-kotlin/**'
       - '.github/workflows/recovery-host-regression.yml'
 permissions:
@@ -21,3 +24,5 @@ jobs:
       - name: Run host regression
         shell: bash
         run: bash experiments/native-provider-study/recovery-startup-kotlin/run-host-tests.sh
+      - name: Verify Android transcript acceptance rules
+        run: python3 -m unittest discover -s experiments/native-provider-study/room-bridge -p test_verify_arm64_transcript.py -v
