@@ -115,14 +115,7 @@ class BackupPickerCandidateTest {
         } finally {
             resolver.releasePersistableUriPermission(selected, READ)
         }
-        val deadline = android.os.SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(WAIT_SECONDS)
-        while (context.checkUriPermission(selected, Process.myPid(), Process.myUid(), READ) ==
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            check(android.os.SystemClock.elapsedRealtime() < deadline) { "Temporary grant survived task removal" }
-            android.os.SystemClock.sleep(POLL_MILLIS)
-        }
-        assertFalse(resolver.persistedUriPermissions.any { it.uri == selected })
+        awaitGrantLoss(selected)
         try {
             resolver.openInputStream(selected)?.close()
             org.junit.Assert.fail("Document reopened without a grant")
@@ -131,8 +124,38 @@ class BackupPickerCandidateTest {
         }
     }
 
+    private fun awaitGrantLoss(selected: Uri) {
+        val resolver = context.contentResolver
+        val deadline = android.os.SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(WAIT_SECONDS)
+        while (context.checkUriPermission(selected, Process.myPid(), Process.myUid(), READ) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            check(android.os.SystemClock.elapsedRealtime() < deadline) { "Temporary grant survived task removal" }
+            android.os.SystemClock.sleep(POLL_MILLIS)
+        }
+        assertFalse(resolver.persistedUriPermissions.any { it.uri == selected })
+    }
+
+    internal fun readPrefixAndRelease(selected: Uri, bytes: ByteArray): ByteArray {
+        val resolver = context.contentResolver
+        val prefix = ByteArray(bytes.size / 2)
+        try {
+            assertTrue(resolver.persistedUriPermissions.any { it.uri == selected && it.isReadPermission })
+            checkNotNull(resolver.openInputStream(selected)).use {
+                java.io.DataInputStream(it).readFully(prefix)
+            }
+            org.junit.Assert.assertArrayEquals(bytes.copyOf(prefix.size), prefix)
+        } finally {
+            resolver.releasePersistableUriPermission(selected, READ)
+        }
+        awaitGrantLoss(selected)
+        return prefix
+    }
+
     @Test
-    fun selectedBackupLosesAccessAfterReadGrantRelease() {
+    fun selectedBackupLosesAccessAfterReadGrantRelease() = withSelectedBackup(::verifyRelease)
+
+    internal fun withSelectedBackup(block: (Uri, ByteArray) -> Unit) {
         val resolver = context.contentResolver
         val bytes = priorExport()
         val name = "bf-${UUID.randomUUID()}.bngr"
@@ -146,7 +169,14 @@ class BackupPickerCandidateTest {
             checkNotNull(resolver.openOutputStream(source)).use { it.write(bytes) }
             val publish = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
             assertEquals(1, resolver.update(source, publish, null, null))
-            verifyRelease(pickFixture(name), bytes)
+            val selected = pickFixture(name)
+            try {
+                block(selected, bytes)
+            } finally {
+                if (resolver.persistedUriPermissions.any { it.uri == selected && it.isReadPermission }) {
+                    resolver.releasePersistableUriPermission(selected, READ)
+                }
+            }
             checkNotNull(resolver.openInputStream(source)).use {
                 org.junit.Assert.assertArrayEquals(bytes, it.readBytes())
             }
