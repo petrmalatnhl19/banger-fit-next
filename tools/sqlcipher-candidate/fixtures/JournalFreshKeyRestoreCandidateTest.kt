@@ -352,50 +352,6 @@ class JournalFreshKeyRestoreCandidateTest {
     }
 
     // Android 10+ system Downloads provider. Only private pending fixture rows are touched.
-    private fun withPendingExport(bytes: ByteArray, block: (Uri) -> Unit): Uri {
-        val resolver = context.contentResolver
-        val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, "synthetic-${UUID.randomUUID()}.bngr")
-            put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
-            put(MediaStore.MediaColumns.IS_PENDING, 1)
-        }
-        val uri = checkNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
-        try {
-            checkNotNull(resolver.openOutputStream(uri, "w")).use { it.write(bytes) }
-            block(uri)
-        } finally {
-            assertEquals(1, resolver.delete(uri, null, null))
-        }
-        return uri
-    }
-
-    private fun readExport(uri: Uri): ByteArray =
-        checkNotNull(context.contentResolver.openInputStream(uri)).use(::readBoundedExport)
-
-    private fun readBoundedExport(input: java.io.InputStream): ByteArray {
-        // The public fixture has one fixed size. Read at most one extra byte.
-        val buffer = ByteArray(priorExport().size + 1)
-        var count = 0
-        while (count < buffer.size) {
-            val n = input.read(buffer, count, buffer.size - count)
-            if (n < 0) break
-            check(n > 0)
-            count += n
-        }
-        return buffer.copyOf(count)
-    }
-
-    private fun failedPipe(bytes: ByteArray, length: Int): ByteArray {
-        val (reader, writer) = ParcelFileDescriptor.createReliablePipe()
-        return ParcelFileDescriptor.AutoCloseInputStream(reader).use { input ->
-            ParcelFileDescriptor.AutoCloseOutputStream(writer).use { output ->
-                output.write(bytes, 0, length)
-                writer.closeWithError("synthetic transfer failure")
-            }
-            readBoundedExport(input)
-        }
-    }
-
     @Test
     fun reliablePipeFailureBlocksRestoreUntilFreshRead() {
         val owner = directory()
@@ -616,4 +572,49 @@ internal fun priorExport(): ByteArray {
         "RPURtmIdINQkGBcb7USXB7ootfcHmdYbt0nU8yvl10okprQB/i+XHYSm4Vk28mvIPJTeCHLEe/Id" +
         "ZoIGjBVExsIU4qkxcrZooyaMMcTvnJJdJNqCgb8U39McYSW28LYrUXs="
     return Base64.decode(encoded, Base64.NO_WRAP)
+}
+
+private fun withPendingExport(bytes: ByteArray, block: (Uri) -> Unit): Uri {
+    val resolver = InstrumentationRegistry.getInstrumentation().targetContext.contentResolver
+    val values = ContentValues().apply {
+        put(MediaStore.MediaColumns.DISPLAY_NAME, "synthetic-${UUID.randomUUID()}.bngr")
+        put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
+        put(MediaStore.MediaColumns.IS_PENDING, 1)
+    }
+    val uri = checkNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
+    try {
+        checkNotNull(resolver.openOutputStream(uri, "w")).use { it.write(bytes) }
+        block(uri)
+    } finally {
+        assertEquals(1, resolver.delete(uri, null, null))
+    }
+    return uri
+}
+
+private fun readExport(uri: Uri): ByteArray =
+    checkNotNull(InstrumentationRegistry.getInstrumentation().targetContext.contentResolver.openInputStream(uri))
+        .use(::readBoundedExport)
+
+private fun readBoundedExport(input: java.io.InputStream): ByteArray {
+    // The public fixture has one fixed size. Read at most one extra byte.
+    val buffer = ByteArray(priorExport().size + 1)
+    var count = 0
+    while (count < buffer.size) {
+        val n = input.read(buffer, count, buffer.size - count)
+        if (n < 0) break
+        check(n > 0)
+        count += n
+    }
+    return buffer.copyOf(count)
+}
+
+private fun failedPipe(bytes: ByteArray, length: Int): ByteArray {
+    val (reader, writer) = ParcelFileDescriptor.createReliablePipe()
+    return ParcelFileDescriptor.AutoCloseInputStream(reader).use { input ->
+        ParcelFileDescriptor.AutoCloseOutputStream(writer).use { output ->
+            output.write(bytes, 0, length)
+            writer.closeWithError("synthetic transfer failure")
+        }
+        readBoundedExport(input)
+    }
 }
