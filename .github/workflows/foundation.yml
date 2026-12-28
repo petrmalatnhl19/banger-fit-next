@@ -1067,7 +1067,7 @@ jobs:
           cat "$RUNNER_TEMP/provider-runtime.txt"
 
   openssl_room_integration:
-    if: ${{ vars.BANGER_CI_APPROVED == 'true' && (inputs.mode == 'room-integration' || inputs.mode == 'room-arm64-build') && (github.ref == 'refs/heads/engineering/07d-openssl-feasibility' || (github.ref == 'refs/heads/engineering/07d6-backup-recovery-study' && inputs.mode == 'room-integration')) }}
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && (inputs.mode == 'room-integration' || inputs.mode == 'room-arm64-build') && (github.ref == 'refs/heads/engineering/07d-openssl-feasibility' || github.ref == 'refs/heads/engineering/07d6-backup-recovery-study') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -1127,6 +1127,9 @@ jobs:
             *) exit 1 ;;
           esac
           python3 experiments/native-provider-study/room-bridge/prepare_room_bridge.py --disposable-checkout "$GITHUB_WORKSPACE" --vendor "$RUNNER_TEMP/vendor.aar" --vendor-module "$RUNNER_TEMP/vendor.module" "$native_option" "$RUNNER_TEMP/provider-native" --evidence "$RUNNER_TEMP/sqlcipher-evidence"
+      - name: Stage manual synthetic transfer on recovery ARM64 only
+        if: inputs.mode == 'room-arm64-build' && github.ref == 'refs/heads/engineering/07d6-backup-recovery-study'
+        run: python3 tools/sqlcipher-candidate/manual/stage.py
       - name: Inspect integrated resolved graph in strict mode
         run: |
           ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
