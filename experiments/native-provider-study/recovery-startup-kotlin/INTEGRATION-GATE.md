@@ -30,3 +30,11 @@ Only host regression baseline is PASS. F1 source inspection and all later gates 
 - F6 OPEN: independent security review and actual current ARM64 16 KiB runtime, licenses and release criteria.
 
 Production HOLD; no merge or real data authorized. The prior baseline paragraph remains historical.
+
+## F6.01 Evidence review (2026-12-28)
+
+Run 52361618848 artifact 18078307669 (ZIP SHA-256 ad068a0f1cb212bca968cc582d8f91dcd1e1c1bfb77cc5a5c0284632841d7518) binds the ARM64 native member to the F5.15 probe APK. The build record explicitly says RUNTIME=NOT_RUN and DATABASE_TESTS=NOT_RUN. The physical transfer adds no measured page size. Require separate device provenance, measured 16384-byte pages and a complete standard instrumentation run. The manual variant is unsuitable for the 69-case run.
+
+The actual inventory SHA-256 7d9407df2741827083eb79b58d0d7ac769a5d16cd01ceff86b1f4bdd6cd9d9a8 matches the run 116 baseline in release-gate-audit.md. It contains 338 distinct name/version pairs across scopes, 34 entries on the data Android test runtime classpath and zero unresolved dependencies. This does not establish final shipped contents or complete license notices.
+
+Six synthetic contradictory runner messages were accepted before 594af11. The updated transcript checker rejects those cases and accepts the normal stream summary (13/13 local tests). A transcript alone cannot prove device or APK identity. Independent review, F4 freshness and release clearance remain open.
