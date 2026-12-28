@@ -192,6 +192,12 @@ Local Python verification of the embedded vector passed for the correct input an
 - Run #162 attempt 1 aborted after 22 results. Logcat recorded SIGSEGV in system_server (PID 567). Root cause unresolved. Monitor for recurrence.
 - [Run #162 attempt 2](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52260957252/job/161621004839) on unchanged commit efb4ddc073486151b03d038e11cf4fa995e2af3a passed compilation, Detekt and cold-copy recovery after force-stop. MemTotal 4014392 kB, PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true. Verified artifact 18036763517 against sha256:eebec709ddf0bb48ca1a5fb1a34b76cfaeb6931f60b9ad8e17bc9fbdbeddc4dc. XML replay confirmed 61/61 named tests with zero failures, errors or skips. [Host regression](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52233226817) passed all 15 programs on the same commit.
 
+## F5.09G — Select synthetic document and release read permission
+
+- [Run #164 attempt 2](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52271117808/job/161657234592) tested 974857d1946e822fe3e42f6a4d3fb164be332c31. Compilation, Detekt, CI exact XML matrix (62 cases including three picker cases), 16 KiB runtime and both cold-copy phases passed. Artifact 18041767756 metadata matched the upload log digest sha256:5c9857ef2dcdd00594160cab2f9c2ab29fddd42b24c7b1820b40c84c432b8ad8. No independent local archive replay for this attempt. Local verifier checks passed 7 XML and 11 transcript tests.
+- DocumentsUI selected the unique public synthetic Downloads file. The test read matching bytes with a persisted read grant, released it after task removal, required SecurityException on reopening the document URI and verified unchanged source bytes via the owner URI before cleanup. External revocation, provider failure during import and physical device transfer remain separate.
+- Run #163 reported a system crash, then a cancellation timeout on retry. Back navigation is now bounded and restricted to the active picker. Run #164 attempt 1 passed the matrix but hit DeadObjectException starting subsequent instrumentation. Emulator instability remains under investigation. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
