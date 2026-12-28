@@ -1,3 +1,9 @@
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 import verify_arm64_transcript as verifier
 
@@ -7,7 +13,7 @@ def bundle(case, current, code):
     return '\n'.join((f'INSTRUMENTATION_STATUS: class={cls}',
                       f'INSTRUMENTATION_STATUS: test={test}',
                       f'INSTRUMENTATION_STATUS: current={current}',
-                      'INSTRUMENTATION_STATUS: numtests=59',
+                      'INSTRUMENTATION_STATUS: numtests=61',
                       f'INSTRUMENTATION_STATUS_CODE: {code}')) + '\n'
 
 
@@ -20,12 +26,25 @@ class TranscriptTests(unittest.TestCase):
 
     def test_exact_matrix_passes(self):
         result = verifier.verify(self.text, self.expected)
-        self.assertEqual(result['tests_passed'], 59)
+        self.assertEqual(result['tests_passed'], 61)
         self.assertEqual(result['device_identity'], 'NOT_VERIFIED_BY_THIS_TOOL')
         self.assertEqual(result['apk_identity'], 'NOT_VERIFIED_BY_THIS_TOOL')
 
+    def test_cli_writes_sha256_of_exact_input(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "synthetic.txt"
+            output = Path(root) / "result.json"
+            raw = self.text.encode("utf-8")
+            source.write_bytes(raw)
+            command = [sys.executable, verifier.__file__, "--transcript", str(source), "--evidence", str(output)]
+            subprocess.run(command, check=True, capture_output=True)
+            result = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(result["transcript_sha256"], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(result["tests_passed"], verifier.TOTAL)
+            self.assertEqual(result["status"], "PASS")
+
     def test_missing_case(self):
-        text = self.text.replace(bundle(self.cases[-1], 59, 1) + bundle(self.cases[-1], 59, 0), '')
+        text = self.text.replace(bundle(self.cases[-1], 61, 1) + bundle(self.cases[-1], 61, 0), '')
         with self.assertRaisesRegex(ValueError, 'Incomplete'):
             verifier.verify(text, self.expected)
 
@@ -42,7 +61,7 @@ class TranscriptTests(unittest.TestCase):
 
     def test_wrong_reported_count(self):
         with self.assertRaisesRegex(ValueError, 'reported test count'):
-            verifier.verify(self.text.replace('numtests=59', 'numtests=58', 1), self.expected)
+            verifier.verify(self.text.replace('numtests=61', 'numtests=60', 1), self.expected)
 
     def test_unexpected_identity(self):
         with self.assertRaisesRegex(ValueError, 'Unexpected test identity'):
