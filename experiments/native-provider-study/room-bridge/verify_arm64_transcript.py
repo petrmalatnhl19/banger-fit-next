@@ -43,11 +43,18 @@ def verify(transcript, expected):
     passed = set()
     active = None
     final = False
-    for line in transcript.splitlines():
+    for raw in transcript.splitlines():
+        line = raw.strip()
+        if line == "FAILURES!!!":
+            raise ValueError("Runner reported failures")
+        if line.startswith(("INSTRUMENTATION_STATUS:", "INSTRUMENTATION_RESULT:")):
+            field, _, value = line.partition(":")[2].strip().partition("=")
+            if field.strip().lower() in {"error", "stack", "shortmsg", "longmsg"}:
+                raise ValueError("Instrumentation reported an error")
+            if field.strip() == "stream" and value.strip() == "FAILURES!!!":
+                raise ValueError("Runner reported failures")
         if line.startswith(("INSTRUMENTATION_FAILED:", "INSTRUMENTATION_ABORTED:")):
             raise ValueError("Instrumentation failed or aborted")
-        if line.startswith(("INSTRUMENTATION_RESULT: shortMsg=", "INSTRUMENTATION_RESULT: longMsg=")):
-            raise ValueError("Instrumentation returned an error message")
         if line.startswith("INSTRUMENTATION_STATUS: "):
             if final:
                 raise ValueError("Status after final result")
