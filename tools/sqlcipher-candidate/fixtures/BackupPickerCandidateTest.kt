@@ -155,7 +155,10 @@ class BackupPickerCandidateTest {
     @Test
     fun selectedBackupLosesAccessAfterReadGrantRelease() = withSelectedBackup(::verifyRelease)
 
-    internal fun withSelectedBackup(block: (Uri, ByteArray) -> Unit) {
+    internal fun withSelectedBackup(block: (Uri, ByteArray) -> Unit) =
+        withReselectableBackup { selected, bytes, _ -> block(selected, bytes) }
+
+    internal fun withReselectableBackup(block: (Uri, ByteArray, () -> Uri) -> Unit) {
         val resolver = context.contentResolver
         val bytes = priorExport()
         val name = "bf-${UUID.randomUUID()}.bngr"
@@ -169,12 +172,15 @@ class BackupPickerCandidateTest {
             checkNotNull(resolver.openOutputStream(source)).use { it.write(bytes) }
             val publish = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
             assertEquals(1, resolver.update(source, publish, null, null))
-            val selected = pickFixture(name)
+            val selectedUris = mutableSetOf<Uri>()
+            val select = { pickFixture(name).also { selectedUris.add(it) } }
             try {
-                block(selected, bytes)
+                block(select(), bytes, select)
             } finally {
-                if (resolver.persistedUriPermissions.any { it.uri == selected && it.isReadPermission }) {
-                    resolver.releasePersistableUriPermission(selected, READ)
+                selectedUris.forEach { selected ->
+                    if (resolver.persistedUriPermissions.any { it.uri == selected && it.isReadPermission }) {
+                        resolver.releasePersistableUriPermission(selected, READ)
+                    }
                 }
             }
             checkNotNull(resolver.openInputStream(source)).use {
