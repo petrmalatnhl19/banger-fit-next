@@ -80,6 +80,7 @@ def main():
         "JournalFreshKeyRestoreCandidateTest.kt",
         "PortableBackupEnvelopeCandidateTest.kt",
         "JournalPeerProbeCandidate.kt",
+        "BackupPickerCandidateTest.kt",
         "JournalActivePointerCandidate.kt",
         "JournalAuthenticationKeyCandidate.kt",
         "JournalAuthenticationCandidate.kt",
@@ -156,6 +157,7 @@ def main():
     manifest.write_text(
         '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
         '  <application>\n'
+        '    <activity android:name="cz.banger.fit.data.SyntheticPickerActivity" android:exported="false" />\n'
         '    <service android:name="cz.banger.fit.data.JournalLockProbeService"\n'
         '        android:exported="false" android:process=":journal_probe" />\n'
         '  </application>\n'
