@@ -192,6 +192,32 @@ class EncryptedStageTest(unittest.TestCase):
             initialize(root, fixture)
         self.assertEqual(self.snapshot(root), before)
 
+    def test_missing_or_truncated_candidate_after_intent_blocks_retry(self):
+        def stop_after_intent(point):
+            if point == "intent:dir_synced":
+                raise OSError(errno.EIO, "synthetic stop after intent")
+
+        for fault in ("missing", "truncated"):
+            with self.subTest(fault=fault):
+                root, fixture = self.fresh(fault)
+                stage(root, fixture, Anchor.BEFORE_SWITCH)
+                with self.assertRaisesRegex(OSError, "synthetic stop after intent"):
+                    switch(root, fixture, Anchor.BEFORE_SWITCH, True, stop_after_intent)
+                self.assert_preserved(root, fixture, State.REVIEW_OLD)
+                candidate = root / "new.bin"
+                if fault == "missing":
+                    candidate.unlink()
+                else:
+                    candidate.write_bytes(candidate.read_bytes()[:-1])
+                before = self.snapshot(root)
+                for anchor in (Anchor.BEFORE_SWITCH, Anchor.AFTER_SWITCH):
+                    self.assertIs(inspect(root, fixture, anchor), State.BLOCKED)
+                with self.assertRaises(ValueError):
+                    stage(root, fixture, Anchor.BEFORE_SWITCH)
+                with self.assertRaises(ValueError):
+                    switch(root, fixture, Anchor.BEFORE_SWITCH, True)
+                self.assertEqual(self.snapshot(root), before)
+
     def test_partial_candidate_blocks_retry(self):
         root, fixture = self.fresh("partial")
         def inject(name):
