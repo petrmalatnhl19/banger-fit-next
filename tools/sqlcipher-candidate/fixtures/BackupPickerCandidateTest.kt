@@ -68,8 +68,8 @@ class BackupPickerCandidateTest {
     private val context = instrumentation.targetContext
 
     private fun visibleFixture(name: String): AccessibilityNodeInfo? {
-        val root = instrumentation.uiAutomation.rootInActiveWindow ?: return null
-        if (root.packageName?.toString()?.endsWith(".documentsui") != true) return null
+        val root = instrumentation.uiAutomation.rootInActiveWindow
+        if (root == null || root.packageName?.toString()?.endsWith(".documentsui") != true) return null
         return root.findAccessibilityNodeInfosByText(name).singleOrNull {
             it.isVisibleToUser && it.text?.toString() == name
         }
