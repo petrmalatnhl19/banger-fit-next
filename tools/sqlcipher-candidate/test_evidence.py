@@ -68,6 +68,7 @@ expected = {
         "revokedGrantDuringSegmentedImportPreservesExistingDatabase",
         "reselectedBackupRestoresFreshlyAfterReadGrantLoss",
         "reliablePipeFailureBlocksRestoreUntilFreshRead",
+        "providerDeathDuringReadPreservesDatabaseAndAllowsRetry",
     },
     "PortableBackupEnvelopeCandidateTest": {
         "pythonPortableFixturesAuthenticateOnAndroidAndRejectTampering",
