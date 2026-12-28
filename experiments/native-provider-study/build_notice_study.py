@@ -54,6 +54,26 @@ def make_bundle(root, expected):
     return result
 
 
+def verify_study_bundle(archive, expected):
+    """Require only pinned notices and the exact HOLD marker in a study ZIP."""
+    with zipfile.ZipFile(archive) as z:
+        members = z.infolist()
+        names = set(expected) | {"STUDY_ONLY.txt"}
+        if len(members) != len(names) or {i.orig_filename for i in members} != names:
+            raise ValueError("unexpected study ZIP contents")
+        if sum(i.file_size for i in members) > MAX_TOTAL + len(MARKER):
+            raise ValueError("oversized study ZIP")
+        for info in members:
+            if info.compress_type != zipfile.ZIP_STORED or info.flag_bits & 1:
+                raise ValueError("unexpected study ZIP encoding")
+            if not stat.S_ISREG(info.external_attr >> 16):
+                raise ValueError("nonregular study ZIP entry")
+        marker = z.getinfo("STUDY_ONLY.txt")
+        if marker.file_size != len(MARKER) or z.read(marker) != MARKER:
+            raise ValueError("invalid study marker")
+    verify_archive(archive, expected)
+
+
 def build(root, inventory, output):
     output = Path(output)
     if output.suffix != ".zip":
@@ -65,7 +85,7 @@ def build(root, inventory, output):
         with output.open("xb") as stream:
             created = True
             stream.write(result)
-        verify_archive(output, expected)
+        verify_study_bundle(output, expected)
     except Exception:
         if created:
             output.unlink()
