@@ -217,6 +217,71 @@ class JournalGenerationSwitchCandidateTest {
         }
     }
 
+    @Test
+    fun remoteDeathDuringPolicyResetBlocksWritesUntilReview() {
+        val owner = directory()
+        val old = Slot(context, directory(), owner, 1)
+        val replacement = Slot(context, directory(), owner, 2)
+        val authAlias = "banger-fit-synthetic-journal-auth-${UUID.randomUUID()}"
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        try {
+            old.seed()
+            replacement.seed()
+            val identity = RecoveryIdentity("synthetic-policy-reset", old.binding, replacement.binding)
+            val pointer = File(owner, "active-generation")
+            val verified = JournalRecord(identity, 2, Phase.DB_VERIFIED)
+            val journal = old.backend.exclusive {
+                JournalPolicyCandidate(owner).seed()
+                JournalActivePointerCandidate.replace(pointer, old.alias)
+                JournalFileStore(owner.toPath(), JournalAuthenticator(
+                    JournalAuthenticationKeyCandidate(authAlias, keys).createFresh(),
+                )).also {
+                    assertTrue(it.write(JournalRecord(identity, 0, Phase.INTENT)))
+                    JournalActivePointerCandidate.replace(pointer, replacement.alias)
+                    assertTrue(it.write(JournalRecord(identity, 1, Phase.SWITCHED)))
+                }
+            }
+            replacement.verifyRow()
+            replacement.preflights = 0
+            val evidence = replacement.backend.exclusive {
+                assertTrue(journal.write(verified))
+                old.evidence() + replacement.evidence()
+            }
+            val peer = JournalPeerProbeCandidate(context)
+            val intent = peer.peerIntent().putExtra("pendingDirectory", owner.name)
+                .putExtra("alias", authAlias).putExtra("boundary", "policy-interrupted")
+            peer.bindAndTerminate(intent, File(owner, "journal.lock"), 4)
+            val claimed = JournalRecord(identity, 4, Phase.COMPLETE)
+            assertDenied(old, pointer, journal, claimed)
+            assertDenied(replacement, pointer, journal, claimed)
+            replacement.backend.exclusive {
+                assertPreserved(evidence)
+                assertEquals(replacement.alias, pointer.readText(Charsets.US_ASCII))
+                resumePolicy(owner, journal, verified)
+                assertPreserved(evidence)
+            }
+            assertDenied(old, pointer, journal, claimed)
+            assertDenied(replacement, pointer, journal, claimed)
+            old.verifyRow()
+            replacement.verifyRow()
+        } finally {
+            listOf(old.alias, replacement.alias, authAlias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
+            listOf(old.directory, replacement.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
+        }
+    }
+
+    private fun resumePolicy(owner: File, journal: JournalFileStore, verified: JournalRecord) {
+        assertEquals(JournalRead.Present(verified), journal.read())
+        assertEquals("deny,consent,synthetic-token,scheduled", JournalPolicyCandidate(owner).read())
+        JournalPolicyCandidate(owner).reset()
+        assertEquals("deny,none,none,off", JournalPolicyCandidate(owner).read())
+        JournalPolicyCandidate(owner).reset { error("Repeated reset was not idempotent") }
+        assertEquals("deny,none,none,off", JournalPolicyCandidate(owner).read())
+        val reset = JournalRecord(verified.identity, 3, Phase.POLICY_RESET)
+        assertTrue(journal.write(reset))
+        assertEquals(JournalRead.Present(reset), journal.read())
+    }
+
     private enum class SwitchBoundary(
         val advanceJournal: Boolean,
         val sequence: Long,

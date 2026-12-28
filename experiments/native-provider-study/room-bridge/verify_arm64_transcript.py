@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = "cz.banger.fit.data."
-TOTAL = 66
+TOTAL = 67
 
 
 def expected_value(path):

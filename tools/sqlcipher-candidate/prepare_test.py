@@ -82,6 +82,7 @@ def main():
         "JournalPeerProbeCandidate.kt",
         "BackupPickerCandidateTest.kt",
         "JournalActivePointerCandidate.kt",
+        "JournalPolicyCandidate.kt",
         "JournalAuthenticationKeyCandidate.kt",
         "JournalAuthenticationCandidate.kt",
         "JournalAuthenticationKeyCandidateTest.kt",
@@ -130,6 +131,7 @@ def main():
         "JournalEnvelopeStoreCandidate.kt",
         "JournalWrappedKeyCandidate.kt",
         "JournalActivePointerCandidate.kt",
+        "JournalPolicyCandidate.kt",
     ):
         original = (Path("tools/sqlcipher-candidate/fixtures") / name).read_text(encoding="utf-8")
         relocated = original.replace("cz.banger.fit.data", "cz.banger.fit.data.peer")

@@ -10,6 +10,7 @@ import android.os.Message
 import android.os.Messenger
 import android.os.Process
 import cz.banger.fit.data.peer.JournalActivePointerCandidate
+import cz.banger.fit.data.peer.JournalPolicyCandidate
 import cz.banger.fit.data.peer.DatabaseState
 import cz.banger.fit.data.peer.EnvelopeState
 import cz.banger.fit.data.peer.InitializationState
@@ -101,6 +102,9 @@ class JournalLockProbeService : Service() {
             "recovery-interrupted" -> {
                 interruptedWrite = { persistRecoveryIntent(intent, directory, interrupt = true) }
             }
+            "policy-interrupted" -> {
+                interruptedSwitch = { interruptPolicy(intent, directory) }
+            }
             "generation-switch-interrupted" -> {
                 interruptedSwitch = { interruptGenerationSwitch(intent, directory) }
             }
@@ -149,6 +153,23 @@ class JournalLockProbeService : Service() {
         }
     }
 
+
+    private fun interruptPolicy(intent: Intent, directory: File) {
+        val alias = syntheticAlias(intent)
+        require(alias.startsWith("banger-fit-synthetic-journal-auth-"))
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val key = checkNotNull(JournalAuthenticationKeyCandidate(alias, keys).existing())
+        val journal = JournalFileStore(directory.toPath(), JournalAuthenticator(key))
+        val record = (journal.read() as JournalRead.Present).record
+        check(record == JournalRecord(record.identity, 2, Phase.DB_VERIFIED))
+        check(record.identity.transaction == "synthetic-policy-reset")
+        val pointer = File(directory, "active-generation")
+        check(pointer.readText(Charsets.US_ASCII) == record.identity.replacement.identity)
+        JournalPolicyCandidate(directory).reset {
+            Process.killProcess(Process.myPid())
+            error("Peer survived policy interruption")
+        }
+    }
 
     private fun interruptGenerationSwitch(intent: Intent, directory: File) {
         val alias = syntheticAlias(intent)
