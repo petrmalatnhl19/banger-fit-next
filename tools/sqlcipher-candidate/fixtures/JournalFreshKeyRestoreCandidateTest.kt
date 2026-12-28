@@ -2,6 +2,7 @@ package cz.banger.fit.data
 
 import android.content.ContentValues
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.util.Base64
 import android.util.Log
@@ -369,18 +370,80 @@ class JournalFreshKeyRestoreCandidateTest {
     }
 
     private fun readExport(uri: Uri): ByteArray =
-        checkNotNull(context.contentResolver.openInputStream(uri)).use { input ->
-            // The public fixture has one fixed size. Read at most one extra byte.
-            val buffer = ByteArray(priorExport().size + 1)
-            var count = 0
-            while (count < buffer.size) {
-                val n = input.read(buffer, count, buffer.size - count)
-                if (n < 0) break
-                check(n > 0)
-                count += n
-            }
-            buffer.copyOf(count)
+        checkNotNull(context.contentResolver.openInputStream(uri)).use(::readBoundedExport)
+
+    private fun readBoundedExport(input: java.io.InputStream): ByteArray {
+        // The public fixture has one fixed size. Read at most one extra byte.
+        val buffer = ByteArray(priorExport().size + 1)
+        var count = 0
+        while (count < buffer.size) {
+            val n = input.read(buffer, count, buffer.size - count)
+            if (n < 0) break
+            check(n > 0)
+            count += n
         }
+        return buffer.copyOf(count)
+    }
+
+    private fun failedPipe(bytes: ByteArray, length: Int): ByteArray {
+        val (reader, writer) = ParcelFileDescriptor.createReliablePipe()
+        return ParcelFileDescriptor.AutoCloseInputStream(reader).use { input ->
+            ParcelFileDescriptor.AutoCloseOutputStream(writer).use { output ->
+                output.write(bytes, 0, length)
+                writer.closeWithError("synthetic transfer failure")
+            }
+            readBoundedExport(input)
+        }
+    }
+
+    @Test
+    fun reliablePipeFailureBlocksRestoreUntilFreshRead() {
+        val owner = directory()
+        val source = Target(directory())
+        val destination = Target(directory())
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val secret = MessageDigest.getInstance("SHA-256")
+            .digest("PUBLIC 07D7 INTEROP FIXTURE".toByteArray(Charsets.US_ASCII))
+        val bytes = priorExport()
+        try {
+            val original = backend(source, owner)
+            val row = ActivityJournalEntry(UUID.randomUUID(), ActivityKind.OTHER, day)
+            assertEquals(KeyActivation.INITIALIZED, JournalKeyLifecycleCandidate(original).activate(true))
+            insert(original, row)
+            assertEquals(listOf(row), rows(original))
+            val before = original.exclusive { source.evidence() }
+            for (length in listOf(bytes.size / 2, bytes.size)) {
+                val result = try {
+                    failedPipe(bytes, length)
+                } catch (failure: java.io.IOException) {
+                    assertTrue(failure.message.orEmpty().contains("synthetic transfer failure"))
+                    null
+                }
+                if (result != null) {
+                    restoreRow(result, secret, destination, owner)
+                    fail("Failed transfer reached restore")
+                }
+                assertFalse(keys.containsAlias(destination.alias))
+                assertTrue(checkNotNull(destination.directory.listFiles()).isEmpty())
+            }
+            withPendingExport(bytes) { uri ->
+                val retry = readExport(uri)
+                assertArrayEquals(bytes, retry)
+                restoreRow(retry, secret, destination, owner)
+            }
+            val id = UUID.fromString("00000000-0000-4000-8000-000000000001")
+            assertEquals(listOf(ActivityJournalEntry(id, ActivityKind.OTHER, day)), rows(backend(destination, owner)))
+            original.exclusive {
+                val after = source.evidence()
+                before.forEach { (file, saved) -> assertArrayEquals(saved, checkNotNull(after[file])) }
+            }
+            assertEquals(listOf(row), rows(backend(source, owner)))
+        } finally {
+            secret.fill(0)
+            listOf(source.alias, destination.alias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
+            listOf(source.directory, destination.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
+        }
+    }
 
     @Test
     fun downloadsProviderRejectsPartialAndDeletedThenRestoresComplete() {
