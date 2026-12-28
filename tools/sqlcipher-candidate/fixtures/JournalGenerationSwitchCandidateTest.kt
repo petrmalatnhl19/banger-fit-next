@@ -88,7 +88,7 @@ class JournalGenerationSwitchCandidateTest {
     }
 
     private fun assertPreserved(evidence: Map<File, ByteArray>) {
-        evidence.forEach { (file, bytes) -> assertArrayEquals(bytes, file.readBytes()) }
+        evidence.forEach { (file, bytes) -> assertArrayEquals(file.name, bytes, file.readBytes()) }
     }
 
     @Test
@@ -221,8 +221,7 @@ class JournalGenerationSwitchCandidateTest {
                 assertEquals(JournalRead.Present(record), journal.read())
                 assertEquals(replacement.alias, pointer.readText(Charsets.US_ASCII))
             }
-            old.verifyRow()
-            replacement.verifyRows(setOf(replacement.row.id, attempted.id))
+            // Keep integrity opens outside the byte comparison window for both encrypted slots.
             if (checkDrift) {
                 val reopened = old.backend.exclusive {
                     JournalPolicyCandidate(owner).seed()
@@ -234,8 +233,9 @@ class JournalGenerationSwitchCandidateTest {
                 val denied = JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)
                 assertFalse(adapter.insert(replacement.binding.generation, denied))
                 assertDriftDenied(replacement, pointer, reopened, record, stable + before)
-                replacement.verifyRows(setOf(replacement.row.id, attempted.id))
             }
+            old.verifyRow()
+            replacement.verifyRows(setOf(replacement.row.id, attempted.id))
             listOf(old.alias, replacement.alias, authAlias).forEach { assertTrue(keys.containsAlias(it)) }
         } finally {
             listOf(old.alias, replacement.alias, authAlias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
