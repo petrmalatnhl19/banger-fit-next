@@ -5,6 +5,9 @@ on:
     branches:
       - engineering/07d-openssl-feasibility
     paths:
+      - 'experiments/native-provider-study/*compare_emoji_runtime.py'
+      - 'experiments/native-provider-study/emoji2-review/**'
+      - 'experiments/native-provider-study/run184-emoji2-evidence.json'
       - 'docs/audits/06c/release-license-inventory.tsv'
       - 'experiments/native-provider-study/*reconcile_declarations.py'
       - 'experiments/native-provider-study/data-pom-declarations.json'
@@ -43,31 +46,23 @@ jobs:
         run: |
           python3 -m unittest -v test_reconcile_declarations
           python3 reconcile_declarations.py
-      - name: Review pinned Emoji2 against FlatBuffers 1.12.0
+      - name: Verify retained Emoji2 review materials offline
         working-directory: experiments/native-provider-study
         run: |
-          set -euo pipefail
-          tmp=$(mktemp -d)
-          curl -fsS --max-time 40 https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2/1.4.0/emoji2-1.4.0.aar -o "$tmp/emoji.aar"
-          base=https://repo.maven.apache.org/maven2/com/google/flatbuffers/flatbuffers-java/1.12.0
-          curl -fsS --max-time 40 "$base/flatbuffers-java-1.12.0.jar" -o "$tmp/ref.jar"
-          curl -fsS --max-time 40 "$base/flatbuffers-java-1.12.0-sources.jar" -o "$tmp/src.jar"
-          echo "6522155eaadf630f60c05154c4f79505f14675e408d10e0f40c7fbfebf0a21ab  $tmp/src.jar" | sha256sum -c -
-          sha256sum "$tmp/"*
-          python3 - "$tmp/src.jar" <<'PY'
-          import sys, zipfile, json
-          with zipfile.ZipFile(sys.argv[1]) as z:
-              for n in z.namelist():
-                  if n.endswith(".java"):
-                      s = z.read(n).decode()
-                      print("HEADERS", n, "Apache License" in s, "2008 Google" in s)
-                      if "2008 Google" in s:
-                          start = s.index("// Copyright 2008")
-                          lines = []
-                          for line in s[start:].splitlines():
-                              if not line.startswith("//"):
-                                  break
-                              lines.append(line)
-                          print("ATTRIBUTION", json.dumps(lines))
+          python3 -m unittest -v test_compare_emoji_runtime
+          echo "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0  emoji2-review/Apache-2.0.txt" | sha256sum -c -
+          echo "46f3993719e8279ad52ea984b168268ed8b24b4feee069da50fe2a0505b9d9d5  emoji2-review/FlatBuffers.txt" | sha256sum -c -
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          evidence = json.loads(Path("run184-emoji2-evidence.json").read_text())
+          review = json.loads(Path("emoji2-review/comparison.json").read_text())
+          names = review["same_listing"] + review["nested_only"]
+          paths = sorted("androidx/emoji2/text/flatbuffer/" + n + ".class" for n in names)
+          if (review["nested_sha256"] != evidence["nested_sha256"] or review["production"] != "HOLD"
+                  or review["different_listing"] or review["reference_only"]
+                  or len(review["same_listing"]) != 45 or "Utf8Safe" not in review["same_listing"]
+                  or paths != sorted(evidence["class_paths"])):
+              raise ValueError("Recheck Emoji2 provenance")
+          print("PASS: 45 runtime and 4 metadata class records, review only")
           PY
-          python3 compare_emoji_runtime.py "$tmp/emoji.aar" "$tmp/ref.jar" "$tmp/nested.jar"
