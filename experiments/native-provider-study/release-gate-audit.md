@@ -106,3 +106,12 @@ Foundation run 52382872602 on 2a77c113a9ac72c06b5317c76af4583f5908cd05 passed 92
 The app graph had 88 coordinates, 57 matching runtime archives and 31 coordinates without a matching cache binary. The pinned Emoji2 1.4.0 AAR contains libs/repackaged.jar. All 49 relocated class names under androidx.emoji2.text.flatbuffer occur as DEX definitions in each of debug, QA and release. APK hashes agree between the class and archive reports. FLATBUFFERS_1_12_0 is a compatibility marker. It does not prove exact source version or byte identity.
 
 Release APK SHA-256 bae419e0db4b8d0f0b23145190669c461b30cf860715252323061ad24ff7ddac has five recognized license paths with one shared digest. Neither the Emoji2 AAR nor its nested JAR yielded a recognized notice path. Review upstream provenance and applicable attribution before distribution. Keep production HOLD.
+
+
+## F6.07 FlatBuffers comparison and attribution review
+
+Runs 52385644898 and 52385780784 matched 45/45 reference classes in com.google.flatbuffers:flatbuffers-java:1.12.0 against the pinned Emoji2 nested JAR using compare_emoji_runtime.py. Compare javap -p -s -c -constants after relocation, pool index and instruction position normalization. This is strong compatibility evidence, not a byte match or proof of the originating commit. Four additional classes are MetadataItem, MetadataList and their Vector classes. Review their provenance separately. AndroidX build context: https://android.googlesource.com/platform/frameworks/support/+/e3192709befd3623a24b2bd8a6ab04b311087386/emoji2/emoji2/build.gradle
+
+The Maven Central 1.12.0 sources JAR contains separate 2008 redistribution conditions in Utf8Safe.java. The release variant includes the corresponding class. Review materials in emoji2-review preserve those terms, the Google copyright lines, the Apache text matching the run 184 license digest and the comparison record. No Apache header was detected in ArrayReadWriteBuf, ByteBufferReadWriteBuf, ReadBuf or ReadWriteBuf. Confirm attribution scope in distribution review.
+
+Offline run 52386017336 validated both text hashes, 49 class records, 3 comparison tests, 51 earlier checks and 15 host programs. The draft materials are outside application assets. Do not treat them as distributed until packaging and the resulting APK are checked. Production HOLD.
