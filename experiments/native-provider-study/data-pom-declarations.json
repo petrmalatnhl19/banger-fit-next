@@ -1,0 +1,71 @@
+{
+  "source_run": 52382095144,
+  "scope": "data-only-declarations",
+  "production": "HOLD",
+  "declarations": [
+    {
+      "declared_license_names": "The Apache Software License, Version 2.0",
+      "declared_license_urls": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+      "module": "androidx.annotation:annotation-experimental",
+      "pom_sha256": "7a94595399931c25a49f9af93daa4e977dc2d375458e4e74bb8d35ebcb51848d",
+      "pom_url": "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.5.0/annotation-experimental-1.5.0.pom",
+      "version": "1.5.0"
+    },
+    {
+      "declared_license_names": "The Apache Software License, Version 2.0",
+      "declared_license_urls": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+      "module": "androidx.room:room-common",
+      "pom_sha256": "74d2d936b97a34c53f1823435394c947779de5760c18c5e4e4794e6d687860b4",
+      "pom_url": "https://dl.google.com/dl/android/maven2/androidx/room/room-common/2.8.5/room-common-2.8.5.pom",
+      "version": "2.8.5"
+    },
+    {
+      "declared_license_names": "The Apache Software License, Version 2.0",
+      "declared_license_urls": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+      "module": "androidx.room:room-common-jvm",
+      "pom_sha256": "ade6667dad5e05dc5b3aca95a6ba417f4ad10cabf657b1d5065ba8e4d515b0b0",
+      "pom_url": "https://dl.google.com/dl/android/maven2/androidx/room/room-common-jvm/2.8.5/room-common-jvm-2.8.5.pom",
+      "version": "2.8.5"
+    },
+    {
+      "declared_license_names": "The Apache Software License, Version 2.0",
+      "declared_license_urls": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+      "module": "androidx.room:room-runtime-android",
+      "pom_sha256": "da0d9ea1349dbf668496b7afff90ae8078155e5a884ea1583dbcfa156f2a0595",
+      "pom_url": "https://dl.google.com/dl/android/maven2/androidx/room/room-runtime-android/2.8.5/room-runtime-android-2.8.5.pom",
+      "version": "2.8.5"
+    },
+    {
+      "declared_license_names": "The Apache Software License, Version 2.0",
+      "declared_license_urls": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+      "module": "androidx.sqlite:sqlite",
+      "pom_sha256": "ed8ff01ea1ae7c9903126a8217e6b0d849cfc2cdf198d0ee93513d96b700f41c",
+      "pom_url": "https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite/2.6.2/sqlite-2.6.2.pom",
+      "version": "2.6.2"
+    },
+    {
+      "declared_license_names": "The Apache Software License, Version 2.0",
+      "declared_license_urls": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+      "module": "androidx.sqlite:sqlite-android",
+      "pom_sha256": "1407cf53cb40a813434903fee252420f32c109f88560ac8adc771858260d7a3c",
+      "pom_url": "https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite-android/2.6.2/sqlite-android-2.6.2.pom",
+      "version": "2.6.2"
+    },
+    {
+      "declared_license_names": "The Apache Software License, Version 2.0",
+      "declared_license_urls": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+      "module": "androidx.sqlite:sqlite-framework",
+      "pom_sha256": "90fbc4507a16d2969558d9e9f14f1a11898c6eda789b703f49a79d77b5a297b2",
+      "pom_url": "https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite-framework/2.6.2/sqlite-framework-2.6.2.pom",
+      "version": "2.6.2"
+    },
+    {
+      "declared_license_names": "The Apache Software License, Version 2.0",
+      "declared_license_urls": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+      "module": "androidx.sqlite:sqlite-framework-android",
+      "pom_sha256": "2618a352ec57009a207575830c11bd6013cd5548df472a0dba678c64821c0446",
+      "pom_url": "https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite-framework-android/2.6.2/sqlite-framework-android-2.6.2.pom",
+      "version": "2.6.2"
+    }
+  ]
+}
