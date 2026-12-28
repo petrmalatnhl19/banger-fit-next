@@ -39,6 +39,9 @@ private fun readableSelection(context: Context, code: Int, result: Intent?): Uri
         }
 }
 
+private fun android.app.UiAutomation.pickerWindow(picker: String): AccessibilityNodeInfo? =
+    rootInActiveWindow?.takeIf { it.packageName?.toString() == picker && it.childCount > 0 }
+
 /** Non-exported test activity, only staged in the disposable instrumentation APK. */
 class SyntheticPickerActivity : Activity() {
     val results = LinkedBlockingQueue<Pair<Int, Uri?>>()
@@ -82,15 +85,12 @@ class BackupPickerCandidateTest {
         val quiet = TimeUnit.SECONDS.toMillis(1)
         while (deadline - android.os.SystemClock.elapsedRealtime() > quiet) {
             check(activity.results.isEmpty()) { "Picker returned before interaction" }
-            val root = automation.rootInActiveWindow
-            if (root != null && root.packageName?.toString() == picker && root.childCount > 0) {
+            val root = automation.pickerWindow(picker)
+            if (root != null) {
                 val remaining = deadline - android.os.SystemClock.elapsedRealtime()
                 if (remaining <= quiet) break
                 automation.waitForIdle(quiet, remaining)
-                val current = automation.rootInActiveWindow
-                if (current != null && current.packageName?.toString() == picker &&
-                    current.childCount > 0 && current.windowId == root.windowId
-                ) return picker
+                if (automation.pickerWindow(picker)?.windowId == root.windowId) return picker
             }
             android.os.SystemClock.sleep(POLL_MILLIS)
         }
