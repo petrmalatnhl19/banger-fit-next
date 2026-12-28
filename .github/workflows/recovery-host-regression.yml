@@ -34,3 +34,5 @@ jobs:
         run: >-
           python3 -m unittest -v test_collect_native_notices test_build_notice_study
           test_verify_notice_inventory test_classify_release_inventory
+      - name: Capture missing data-only POM declarations for F6.05
+        run: python3 experiments/native-provider-study/reconcile_declarations.py
