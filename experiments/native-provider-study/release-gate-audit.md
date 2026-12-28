@@ -115,3 +115,11 @@ Runs 52385644898 and 52385780784 matched 45/45 reference classes in com.google.f
 The Maven Central 1.12.0 sources JAR contains separate 2008 redistribution conditions in Utf8Safe.java. The release variant includes the corresponding class. Review materials in emoji2-review preserve those terms, the Google copyright lines, the Apache text matching the run 184 license digest and the comparison record. No Apache header was detected in ArrayReadWriteBuf, ByteBufferReadWriteBuf, ReadBuf or ReadWriteBuf. Confirm attribution scope in distribution review.
 
 Offline run 52386017336 validated both text hashes, 49 class records, 3 comparison tests, 51 earlier checks and 15 host programs. The draft materials are outside application assets. Do not treat them as distributed until packaging and the resulting APK are checked. Production HOLD.
+
+## F6.08 Offline Emoji2 terms in the foundation app
+
+Run 52386843613 on 1806b59c58c53f87eedb9824a4fcfe1b53cb1746 passed 93 quality tests and 9/9 API 35 debug UI tests with no errors, failures or skips. The new offlineLicenseDialogShowsBothTextsAndCloses case checks the Utf8Safe attribution and end of Apache terms in the Settings dialog, then returns to Settings. Czech and English labels are supplied. The original terms remain in English.
+
+The UI XML (18090385000), manifest reports (18087103700) and archive evidence (18087698884) ZIP digests matched the workflow log. Debug, QA and release contain both exact assets under assets/licenses/emoji2/ (10175-byte Apache license and 1974-byte FlatBuffers notice). All three manifests retain allowBackup=false and usesCleartextTraffic=false. Release APK SHA-256 c0528fbdbafea2bef099da62f866fc33f8853e0945688fbe650f39f909cd51b8.
+
+This supersedes F6.07's packaging gap for these two texts only. The foundation APK is separate from the experimental native recovery build. Remaining gates include distribution review, native notices at integration, independent security review, independent freshness protection and ARM64 16 KiB runtime evidence. Production HOLD.
