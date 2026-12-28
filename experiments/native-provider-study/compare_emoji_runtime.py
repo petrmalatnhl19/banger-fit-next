@@ -1,4 +1,5 @@
 """Compare javap listings for pinned Emoji2 and a candidate runtime. No class execution."""
+import difflib
 import hashlib
 import io
 import json
@@ -40,12 +41,14 @@ def listing(path, prefix, names):
         if "com.google.flatbuffers." + name not in section.splitlines()[0]:
             raise ValueError("Unexpected javap identity")
         # Remove constant pool indices only where javap supplies a symbolic comment.
-        result[name] = re.sub(r"#\d+(?=[^\n]*//)", "#", section)
+        result[name] = re.sub(r"#\d+(, +\d+)?[ \t]+//", r"#\1 //", section)
     return result
 
 
 def compare(aar, reference, nested):
     evidence = json.loads((HERE / "run184-emoji2-evidence.json").read_text())
+    if digest(reference.read_bytes()) != "3f8c088b4dd04a9858721f2e162508c94db0dd86f961e306ee63ef2eda871bf7":
+        raise ValueError("Unexpected FlatBuffers reference")
     content = aar.read_bytes()
     if digest(content) != evidence["outer_sha256"]:
         raise ValueError("Unexpected Emoji2 AAR")
@@ -60,6 +63,11 @@ def compare(aar, reference, nested):
     if not common:
         raise ValueError("No matching classes")
     a, b = listing(nested, MOVED, common), listing(reference, ORIGINAL, common)
+    for n in sorted(common):
+        if a[n] != b[n]:
+            delta = difflib.unified_diff(a[n].splitlines(), b[n].splitlines(), n, n, n=0)
+            print("Example difference:", "\\n".join(list(delta)[:9]))
+            break
     return {"reference_sha256": digest(reference.read_bytes()), "nested_sha256": digest(blob),
             "nested_only": sorted(left - right), "reference_only": sorted(right - left),
             "same_listing": sorted(n for n in common if a[n] == b[n]),
