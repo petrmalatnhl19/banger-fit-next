@@ -22,7 +22,10 @@ Only host regression baseline is PASS. F1 source inspection and all later gates 
 - F5 remains OPEN. See [F5 fault study](F5-FAULT-BOUNDARY-STUDY.md). F5.01–06 cover process interruption, reopening encrypted Room slots and retaining the old generation under synthetic controls. F5.07–09K cover fresh local keys, transfer between emulator runs, interrupted streams and provider death.
 - F5.10 verified interrupted synthetic policy reset at import denial, 67/67 on Android run 52328189614 (d84e240). See F5-FAULT-BOUNDARY-STUDY.md. 
 - F5.11 verified peer death after reset persistence and drift before COMPLETE, 68/68 on run 52332301257 attempt 2 (070054e). First-attempt ART crash remains unresolved. 
-- F5.12 same-process policy drift after COMPLETE verified on 40d92cd, run 52340689248 attempt 2 (69/69). Investigate intermittent picker focus loss before relying on physical transfer results. Reconcile staging and write error coverage before adding cases.
+- F5.12 same-process policy drift after COMPLETE verified on 40d92cd, run 52340689248 attempt 2 (69/69). 
+- F5.13 picker synchronization verified on e07cc4b, Android 52351064310 attempt 2 (69/69), host 52350870213 (15/15). Attempt 1 system_server crash remains open.
+- F5.14 staging coverage reviewed. Missing and truncated candidate cases passed locally in the 13-test host model suite. See F5-FAULT-BOUNDARY-STUDY.md.
+- F5.15 requires a physical transfer. F5.16 must review the evidence and remaining gaps before closing F5.
 - Physical cross-device transfer remains open. Use the public synthetic export and a separate target with a fresh Keystore. Keep F4 HOLD for ambiguous freshness. Process termination provides no power-loss evidence.
 - F6 OPEN: independent security review and actual current ARM64 16 KiB runtime, licenses and release criteria.
 
