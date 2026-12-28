@@ -40,7 +40,7 @@ private const val COMMAND_INTERRUPT_COPY = 5
 
 private const val PUBLIC_EXPORT_BYTES = 212
 
-private fun interruptPolicy(alias: String, directory: File) {
+private fun interruptPolicy(alias: String, directory: File, afterReset: Boolean) {
     require(alias.startsWith("banger-fit-synthetic-journal-auth-"))
     val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
     val key = checkNotNull(JournalAuthenticationKeyCandidate(alias, keys).existing())
@@ -50,7 +50,14 @@ private fun interruptPolicy(alias: String, directory: File) {
     check(record.identity.transaction == "synthetic-policy-reset")
     val pointer = File(directory, "active-generation")
     check(pointer.readText(Charsets.US_ASCII) == record.identity.replacement.identity)
-    JournalPolicyCandidate(directory).reset {
+    val policy = JournalPolicyCandidate(directory)
+    if (afterReset) {
+        policy.reset()
+        check(policy.read() == "deny,none,none,off")
+        Process.killProcess(Process.myPid())
+        error("Peer survived completed reset")
+    }
+    policy.reset {
         Process.killProcess(Process.myPid())
         error("Peer survived policy interruption")
     }
@@ -119,7 +126,8 @@ class JournalLockProbeService : Service() {
                 interruptedWrite = { persistRecoveryIntent(intent, directory, interrupt = true) }
             }
             "policy-interrupted" -> {
-                interruptedSwitch = { interruptPolicy(syntheticAlias(intent), directory) }
+                val afterReset = intent.getBooleanExtra("afterReset", false)
+                interruptedSwitch = { interruptPolicy(syntheticAlias(intent), directory, afterReset) }
             }
             "generation-switch-interrupted" -> {
                 interruptedSwitch = { interruptGenerationSwitch(intent, directory) }

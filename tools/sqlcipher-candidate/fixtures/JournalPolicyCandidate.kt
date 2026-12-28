@@ -24,6 +24,10 @@ internal class JournalPolicyCandidate(private val owner: File) {
         persist("deny,none,none,off")
     }
 
+    // Re-read under the same owner lock immediately before the caller advances the journal.
+    fun completeIfBlocked(advance: () -> Boolean): Boolean =
+        state.isFile && read() == "deny,none,none,off" && advance()
+
     private fun persist(value: String) {
         val temp = Files.createTempFile(owner.toPath(), ".policy-", ".tmp")
         FileOutputStream(temp.toFile()).use {

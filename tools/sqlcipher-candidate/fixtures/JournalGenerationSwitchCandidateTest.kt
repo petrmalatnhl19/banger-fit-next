@@ -218,7 +218,12 @@ class JournalGenerationSwitchCandidateTest {
     }
 
     @Test
-    fun remoteDeathDuringPolicyResetBlocksWritesUntilReview() {
+    fun remoteDeathDuringPolicyResetBlocksWritesUntilReview() = policyInterruption(afterReset = false)
+
+    @Test
+    fun remoteDeathAfterResetAndPolicyDriftPreventCompletion() = policyInterruption(afterReset = true)
+
+    private fun policyInterruption(afterReset: Boolean) {
         val owner = directory()
         val old = Slot(context, directory(), owner, 1)
         val replacement = Slot(context, directory(), owner, 2)
@@ -250,6 +255,7 @@ class JournalGenerationSwitchCandidateTest {
             val peer = JournalPeerProbeCandidate(context)
             val intent = peer.peerIntent().putExtra("pendingDirectory", owner.name)
                 .putExtra("alias", authAlias).putExtra("boundary", "policy-interrupted")
+                .putExtra("afterReset", afterReset)
             peer.bindAndTerminate(intent, File(owner, "journal.lock"), 4)
             val claimed = JournalRecord(identity, 4, Phase.COMPLETE)
             assertDenied(old, pointer, journal, claimed)
@@ -257,7 +263,7 @@ class JournalGenerationSwitchCandidateTest {
             replacement.backend.exclusive {
                 assertPreserved(evidence)
                 assertEquals(replacement.alias, pointer.readText(Charsets.US_ASCII))
-                resumePolicy(owner, journal, verified)
+                resumePolicy(owner, journal, verified, afterReset)
                 assertPreserved(evidence)
             }
             assertDenied(old, pointer, journal, claimed)
@@ -270,9 +276,10 @@ class JournalGenerationSwitchCandidateTest {
         }
     }
 
-    private fun resumePolicy(owner: File, journal: JournalFileStore, verified: JournalRecord) {
+    private fun resumePolicy(owner: File, journal: JournalFileStore, verified: JournalRecord, afterReset: Boolean) {
         assertEquals(JournalRead.Present(verified), journal.read())
-        assertEquals("deny,consent,synthetic-token,scheduled", JournalPolicyCandidate(owner).read())
+        val expected = if (afterReset) "deny,none,none,off" else "deny,consent,synthetic-token,scheduled"
+        assertEquals(expected, JournalPolicyCandidate(owner).read())
         JournalPolicyCandidate(owner).reset()
         assertEquals("deny,none,none,off", JournalPolicyCandidate(owner).read())
         JournalPolicyCandidate(owner).reset { error("Repeated reset was not idempotent") }
@@ -280,6 +287,23 @@ class JournalGenerationSwitchCandidateTest {
         val reset = JournalRecord(verified.identity, 3, Phase.POLICY_RESET)
         assertTrue(journal.write(reset))
         assertEquals(JournalRead.Present(reset), journal.read())
+        if (afterReset) {
+            val policy = JournalPolicyCandidate(owner)
+            assertTrue(policy.completeIfBlocked { journal.read() == JournalRead.Present(reset) })
+            val file = File(owner, "recovery.journal")
+            val before = file.readBytes()
+            policy.seed()
+            val complete = JournalRecord(verified.identity, 4, Phase.COMPLETE)
+            var attempted = false
+            assertFalse(policy.completeIfBlocked {
+                attempted = true
+                journal.write(complete)
+            })
+            assertFalse(attempted)
+            assertEquals("allow,consent,synthetic-token,scheduled", policy.read())
+            assertArrayEquals(before, file.readBytes())
+            assertEquals(JournalRead.Present(reset), journal.read())
+        }
     }
 
     private enum class SwitchBoundary(
