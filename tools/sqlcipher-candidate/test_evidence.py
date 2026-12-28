@@ -5,6 +5,10 @@ import xml.etree.ElementTree as ET
 
 root = Path("core/data/build/outputs/androidTest-results/connected")
 expected = {
+    "BackupPickerCandidateTest": {
+        "systemPickerCancellationLeavesNoSelectionOrNewPersistedGrant",
+        "documentReferenceWithoutReadGrantIsRejected",
+    },
     "EncryptedJournalCandidateTest": {
         "encryptedRoundTripAndWrongKeyPreserveRecords", "nativeIdentityAndPageIntegrity",
     },
