@@ -9,13 +9,13 @@ build = root / "build.gradle.kts"
 manifest = tests / "AndroidManifest.xml"
 activity = target / "PageSizeActivity.kt"
 source = build.read_text()
-anchor = '    namespace = "cz.banger.fit.data"'
-if manifest.exists() or activity.exists() or source.count(anchor) != 1 or "testNamespace" in source:
+anchor = '    defaultConfig {'
+if manifest.exists() or activity.exists() or source.count(anchor) != 1 or "testApplicationId" in source:
     raise ValueError("Unexpected pre-existing test configuration")
 fixture = (target / "JournalFreshKeyRestoreCandidateTest.kt").read_text()
 if "fun androidPortableExportRestoresRoomRowAndPreservesSource()" not in fixture or "exportForTransfer" in fixture:
     raise ValueError("Manual transfer fixture cannot qualify for F6")
-build.write_text(source.replace(anchor, anchor + '\n    testNamespace = "cz.banger.fit.data.f602"'))
+build.write_text(source.replace(anchor, anchor + '\n        testApplicationId = "cz.banger.fit.data.f602"'))
 shutil.copyfile(Path(__file__).with_name(activity.name), activity)
 manifest.write_text("""<manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <application android:label="Banger F6.02" android:allowBackup="false">
