@@ -182,6 +182,12 @@ Local Python verification of the embedded vector passed for the correct input an
 - downloadsProviderRejectsPartialAndDeletedThenRestoresComplete passed in 3.496 seconds. The test uses ContentResolver streams and uniquely named pending Downloads rows owned by the test app. It rejected a 211-byte prefix and observed FileNotFoundException for its deleted URI. Neither attempt created target files or a key alias. A separate complete 212-byte synthetic export restored the expected Room row under a new alias. Inputs were checked for byte preservation before cleanup. Each provider deletion had to remove exactly one row.
 - Local verifier regressions passed (7 XML, 10 ARM64 transcript). This does not cover the interactive Storage Access Framework picker, persisted URI grants, third-party providers, physical device transfer or ARM64 runtime. Independent freshness and power-loss durability remain open. Production HOLD.
 
+## F5.09F — System document picker and read grants (Android run pending)
+
+- Added a non-exported disposable test activity for ACTION_OPEN_DOCUMENT. The cancellation test waits for DocumentsUI, sends Back and checks the result and persisted URI set. A separate synthetic document reference must be rejected even when its Intent advertises read access without an actual grant. No personal files are selected. Successful selection, grant revocation and physical-device transfer remain open.
+- The required matrix now contains 61 cases. Local XML checks passed 7/7 and transcript checks passed 11/11. Fixed an invalid sha259 call and output field introduced during previous test-count edits. A new CLI regression writes JSON and verifies transcript_sha256 against the exact synthetic input. Earlier parser-only results do not prove successful CLI evidence generation. No new ARM64 runtime evidence.
+- Run room-integration on the recovery study branch. Confirm both named picker cases, full XML identity, compilation, Detekt and cold-copy evidence before closing this step. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
