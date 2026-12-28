@@ -19,14 +19,14 @@ Only host regression baseline is PASS. F1 source inspection and all later gates 
 - F2 bounded synthetic prototype accepted; production gate OPEN (see F2-CLOSURE-CRITERIA.md).
 - F3 bounded synthetic Android prototype accepted: run 51937308136, job 160579704070, tested e1141c38c0d88ed4ebe31d53877dbef66867c10f; 43/43 including six cross-process cases on x86_64 16 KiB, verified XML and logs. No production key lifecycle or orphan resolution acceptance (see F3-ANDROID-JOURNAL-DESIGN.md).
 - F4 bounded fail-closed synthetic policy accepted at 6c7479c50f2dafbd8dcf5bded5f8a2fa268a5ad2: host run 52111904676 (15/15 programs on the source fix), Android run 52112087550 (45/45, verified XML, x86_64 16 KiB). Independent persistent freshness source remains OPEN: no suitable portable offline provider established, coordinated rollback still indistinguishable. Missing/ambiguous evidence remains HOLD; no real key retirement, no production generation wiring or rollback-resistance claim. See ANCHOR-LIMITATIONS.md.
-- F5 remains OPEN. See [F5 fault study](F5-FAULT-BOUNDARY-STUDY.md). F5.01–06 cover process interruption, reopening encrypted Room slots and retaining the old generation under synthetic controls. F5.07–09K cover fresh local keys, transfer between emulator runs, interrupted streams and provider death.
+- F5 synthetic scenario review completed in F5.16. See [F5 fault study](F5-FAULT-BOUNDARY-STUDY.md). F5.01–06 cover process interruption, reopening encrypted Room slots and retaining the old generation under synthetic controls. F5.07–09K cover fresh local keys, transfer between emulator runs, interrupted streams and provider death.
 - F5.10 verified interrupted synthetic policy reset at import denial, 67/67 on Android run 52328189614 (d84e240). See F5-FAULT-BOUNDARY-STUDY.md. 
 - F5.11 verified peer death after reset persistence and drift before COMPLETE, 68/68 on run 52332301257 attempt 2 (070054e). First-attempt ART crash remains unresolved. 
 - F5.12 same-process policy drift after COMPLETE verified on 40d92cd, run 52340689248 attempt 2 (69/69). 
 - F5.13 picker synchronization verified on e07cc4b, Android 52351064310 attempt 2 (69/69), host 52350870213 (15/15). Attempt 1 system_server crash remains open.
 - F5.14 staging coverage reviewed. Missing and truncated candidate cases passed locally in the 13-test host model suite. See F5-FAULT-BOUNDARY-STUDY.md.
-- F5.15 requires a physical transfer. F5.16 must review the evidence and remaining gaps before closing F5.
-- Physical cross-device transfer remains open. Use the public synthetic export and a separate target with a fresh Keystore. Keep F4 HOLD for ambiguous freshness. Process termination provides no power-loss evidence.
+- F5.15 PASS for the synthetic physical transfer from API 35 to API 31. The tablet displayed OBNOVA OK and the prefix of the independently verified phone file digest. See [manual evidence](../../../tools/sqlcipher-candidate/manual/README.md) for the source display limitation.
+- F5.16 closes the bounded synthetic scenarios only. The results above span multiple commits. Carry forward emulator crashes, the manual probe display defect, and physical runtime qualification. Keep F4 HOLD for ambiguous freshness. Process termination provides no power-loss evidence. No production recovery approval.
 - F6 OPEN: independent security review and actual current ARM64 16 KiB runtime, licenses and release criteria.
 
 Production HOLD; no merge or real data authorized. The prior baseline paragraph remains historical.
