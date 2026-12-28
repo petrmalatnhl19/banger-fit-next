@@ -16,6 +16,7 @@ on:
           - room-candidate
           - room-integration
           - room-arm64-build
+          - room-arm64-transfer
           - ksp-publisher-probe
           - sqlcipher-publisher-probe
           - sqlcipher-native-audit
@@ -1067,11 +1068,11 @@ jobs:
           cat "$RUNNER_TEMP/provider-runtime.txt"
 
   openssl_room_integration:
-    if: ${{ vars.BANGER_CI_APPROVED == 'true' && (inputs.mode == 'room-integration' || inputs.mode == 'room-arm64-build') && (github.ref == 'refs/heads/engineering/07d-openssl-feasibility' || github.ref == 'refs/heads/engineering/07d6-backup-recovery-study') }}
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && (((inputs.mode == 'room-integration' || inputs.mode == 'room-arm64-build') && github.ref == 'refs/heads/engineering/07d-openssl-feasibility') || ((inputs.mode == 'room-integration' || inputs.mode == 'room-arm64-build' || inputs.mode == 'room-arm64-transfer') && github.ref == 'refs/heads/engineering/07d6-backup-recovery-study')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      STUDY_ABI: ${{ inputs.mode == 'room-arm64-build' && 'arm64-v8a' || 'x86_64' }}
+      STUDY_ABI: ${{ inputs.mode != 'room-integration' && 'arm64-v8a' || 'x86_64' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -1127,9 +1128,12 @@ jobs:
             *) exit 1 ;;
           esac
           python3 experiments/native-provider-study/room-bridge/prepare_room_bridge.py --disposable-checkout "$GITHUB_WORKSPACE" --vendor "$RUNNER_TEMP/vendor.aar" --vendor-module "$RUNNER_TEMP/vendor.module" "$native_option" "$RUNNER_TEMP/provider-native" --evidence "$RUNNER_TEMP/sqlcipher-evidence"
-      - name: Stage manual synthetic transfer on recovery ARM64 only
-        if: inputs.mode == 'room-arm64-build' && github.ref == 'refs/heads/engineering/07d6-backup-recovery-study'
+      - name: Stage manual transfer only on explicit request
+        if: inputs.mode == 'room-arm64-transfer'
         run: python3 tools/sqlcipher-candidate/manual/stage.py
+      - name: Stage ARM64 preflight alongside the complete recovery suite
+        if: inputs.mode == 'room-arm64-build' && github.ref == 'refs/heads/engineering/07d6-backup-recovery-study'
+        run: python3 tools/sqlcipher-candidate/manual/stage_preflight.py
       - name: Inspect integrated resolved graph in strict mode
         run: |
           ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
@@ -1305,16 +1309,16 @@ jobs:
             bash tools/sqlcipher-candidate/cold_copy.sh
           fi
       - name: Record ARM64 build-only scope
-        if: inputs.mode == 'room-arm64-build'
+        if: env.STUDY_ABI == 'arm64-v8a'
         shell: bash
         run: |
           set -euo pipefail
           printf '%s\n' 'ABI=arm64-v8a' 'RUNTIME=NOT_RUN' 'DATABASE_TESTS=NOT_RUN' 'PRODUCTION=HOLD' | tee build/reports/dependency-audit/arm64-build-only.txt
       - name: Retain ARM64 test APK (not a release)
-        if: inputs.mode == 'room-arm64-build'
+        if: env.STUDY_ABI == 'arm64-v8a'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: arm64-room-instrumentation-build-only
+          name: ${{ inputs.mode == 'room-arm64-transfer' && 'arm64-manual-transfer' || 'arm64-room-instrumentation-build-only' }}
           path: core/data/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: error
           retention-days: 7
@@ -1322,7 +1326,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ${{ inputs.mode == 'room-arm64-build' && 'openssl-room-arm64-build-evidence' || 'openssl-room-integration-evidence' }}
+          name: ${{ inputs.mode != 'room-integration' && 'openssl-room-arm64-build-evidence' || 'openssl-room-integration-evidence' }}
           path: |
             build/reports/dependency-audit/
             core/data/schemas/
