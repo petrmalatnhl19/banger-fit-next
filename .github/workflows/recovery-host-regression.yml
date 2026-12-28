@@ -43,3 +43,15 @@ jobs:
         run: |
           python3 -m unittest -v test_reconcile_declarations
           python3 reconcile_declarations.py
+      - name: Review pinned Emoji2 against FlatBuffers 1.12.0
+        working-directory: experiments/native-provider-study
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          curl -fsS --max-time 40 https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2/1.4.0/emoji2-1.4.0.aar -o "$tmp/emoji.aar"
+          base=https://repo.maven.apache.org/maven2/com/google/flatbuffers/flatbuffers-java/1.12.0
+          curl -fsS --max-time 40 "$base/flatbuffers-java-1.12.0.jar" -o "$tmp/ref.jar"
+          curl -fsS --max-time 40 "$base/flatbuffers-java-1.12.0-sources.jar" -o "$tmp/src.jar"
+          sha256sum "$tmp/"*
+          unzip -p "$tmp/src.jar" com/google/flatbuffers/Constants.java | head -n 16
+          python3 compare_emoji_runtime.py "$tmp/emoji.aar" "$tmp/ref.jar" "$tmp/nested.jar"
