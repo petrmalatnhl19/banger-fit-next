@@ -67,24 +67,54 @@ class BackupPickerCandidateTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
 
-    private fun visibleFixture(name: String): AccessibilityNodeInfo? {
+    private fun openAndAwaitPicker(activity: SyntheticPickerActivity, folder: Uri? = null): String {
+        val automation = instrumentation.uiAutomation
+        val opened = automation.executeAndWaitForEvent(
+            { instrumentation.runOnMainSync { activity.openPicker(folder) } },
+            { event ->
+                event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+                    event.packageName?.toString()?.endsWith(".documentsui") == true
+            },
+            TimeUnit.SECONDS.toMillis(WAIT_SECONDS),
+        )
+        val picker = checkNotNull(opened.packageName).toString()
+        val deadline = android.os.SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(WAIT_SECONDS)
+        val quiet = TimeUnit.SECONDS.toMillis(1)
+        while (deadline - android.os.SystemClock.elapsedRealtime() > quiet) {
+            check(activity.results.isEmpty()) { "Picker returned before interaction" }
+            val root = automation.rootInActiveWindow
+            if (root != null && root.packageName?.toString() == picker && root.childCount > 0) {
+                val remaining = deadline - android.os.SystemClock.elapsedRealtime()
+                if (remaining <= quiet) break
+                automation.waitForIdle(quiet, remaining)
+                val current = automation.rootInActiveWindow
+                if (current != null && current.packageName?.toString() == picker &&
+                    current.childCount > 0 && current.windowId == root.windowId
+                ) return picker
+            }
+            android.os.SystemClock.sleep(POLL_MILLIS)
+        }
+        error("DocumentsUI did not retain a populated active window")
+    }
+
+    private fun visibleFixture(name: String, picker: String): AccessibilityNodeInfo? {
         val root = instrumentation.uiAutomation.rootInActiveWindow
-        if (root == null || root.packageName?.toString()?.endsWith(".documentsui") != true) return null
+        if (root == null || root.packageName?.toString() != picker) return null
         return root.findAccessibilityNodeInfosByText(name).singleOrNull {
             it.isVisibleToUser && it.text?.toString() == name
         }
     }
 
-    private fun selectFixture(name: String) {
+    private fun selectFixture(name: String, picker: String) {
         val deadline = android.os.SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(WAIT_SECONDS)
         val automation = instrumentation.uiAutomation
         while (android.os.SystemClock.elapsedRealtime() < deadline) {
-            if (visibleFixture(name) != null) {
+            if (visibleFixture(name, picker) != null) {
                 // Downloads can replace the result tree while the initial loader finishes.
                 val remaining = deadline - android.os.SystemClock.elapsedRealtime()
                 if (remaining <= TimeUnit.SECONDS.toMillis(1)) break
                 automation.waitForIdle(TimeUnit.SECONDS.toMillis(1), remaining)
-                val match = visibleFixture(name)
+                val match = visibleFixture(name, picker)
                 if (match != null) {
                     val row = generateSequence(match) { it.parent }.first { it.isClickable }
                     assertTrue(row.performAction(AccessibilityNodeInfo.ACTION_CLICK))
@@ -93,7 +123,7 @@ class BackupPickerCandidateTest {
             }
             android.os.SystemClock.sleep(POLL_MILLIS)
         }
-        val focused = automation.rootInActiveWindow?.packageName?.toString()?.endsWith(".documentsui") == true
+        val focused = automation.rootInActiveWindow?.packageName?.toString() == picker
         error("Synthetic document not stable in Downloads, picker focused=$focused")
     }
 
@@ -102,8 +132,8 @@ class BackupPickerCandidateTest {
         val activity = instrumentation.startActivitySync(launch) as SyntheticPickerActivity
         try {
             val folder = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download")
-            instrumentation.runOnMainSync { activity.openPicker(folder) }
-            selectFixture(name)
+            val picker = openAndAwaitPicker(activity, folder)
+            selectFixture(name, picker)
             val result = checkNotNull(activity.results.poll(WAIT_SECONDS, TimeUnit.SECONDS))
             assertEquals(Activity.RESULT_OK, result.first)
             val selected = checkNotNull(result.second)
@@ -224,32 +254,13 @@ class BackupPickerCandidateTest {
         val launch = Intent(context, SyntheticPickerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val activity = instrumentation.startActivitySync(launch) as SyntheticPickerActivity
         try {
-            val automation = instrumentation.uiAutomation
-            val opened = automation.executeAndWaitForEvent(
-                { instrumentation.runOnMainSync { activity.openPicker() } },
-                { event ->
-                    event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-                        event.packageName?.toString()?.endsWith(".documentsui") == true
-                },
-                TimeUnit.SECONDS.toMillis(WAIT_SECONDS),
-            )
-            assertTrue(opened.packageName.toString().endsWith(".documentsui"))
-            val deadline = android.os.SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(WAIT_SECONDS)
-            while (automation.rootInActiveWindow?.packageName?.toString() != opened.packageName.toString()) {
-                check(android.os.SystemClock.elapsedRealtime() < deadline) { "Picker did not gain focus" }
-                instrumentation.waitForIdleSync()
-                android.os.SystemClock.sleep(POLL_MILLIS)
-            }
-            automation.waitForIdle(TimeUnit.SECONDS.toMillis(1), TimeUnit.SECONDS.toMillis(WAIT_SECONDS))
-            val root = checkNotNull(automation.rootInActiveWindow)
-            assertEquals(opened.packageName.toString(), root.packageName.toString())
-            assertTrue(root.childCount > 0)
-            val result = cancelPicker(activity, opened.packageName.toString())
+            val picker = openAndAwaitPicker(activity)
+            val result = cancelPicker(activity, picker)
             assertEquals(Activity.RESULT_CANCELED, result.first)
             assertNull(result.second)
             assertEquals(before, context.contentResolver.persistedUriPermissions.map { it.uri }.toSet())
         } finally {
-            instrumentation.runOnMainSync { activity.finish() }
+            instrumentation.runOnMainSync { activity.finishAndRemoveTask() }
             instrumentation.waitForIdleSync()
         }
     }
