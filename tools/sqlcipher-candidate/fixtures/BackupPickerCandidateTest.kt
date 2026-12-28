@@ -67,15 +67,24 @@ class BackupPickerCandidateTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
 
+    private fun visibleFixture(name: String): AccessibilityNodeInfo? {
+        val root = instrumentation.uiAutomation.rootInActiveWindow ?: return null
+        if (root.packageName?.toString()?.endsWith(".documentsui") != true) return null
+        return root.findAccessibilityNodeInfosByText(name).singleOrNull {
+            it.isVisibleToUser && it.text?.toString() == name
+        }
+    }
+
     private fun selectFixture(name: String) {
         val deadline = android.os.SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(WAIT_SECONDS)
         val automation = instrumentation.uiAutomation
         while (android.os.SystemClock.elapsedRealtime() < deadline) {
-            val root = automation.rootInActiveWindow
-            if (root?.packageName?.toString()?.endsWith(".documentsui") == true) {
-                val match = root.findAccessibilityNodeInfosByText(name).singleOrNull {
-                    it.isVisibleToUser && it.text?.toString() == name
-                }
+            if (visibleFixture(name) != null) {
+                // Downloads can replace the result tree while the initial loader finishes.
+                val remaining = deadline - android.os.SystemClock.elapsedRealtime()
+                if (remaining <= TimeUnit.SECONDS.toMillis(1)) break
+                automation.waitForIdle(TimeUnit.SECONDS.toMillis(1), remaining)
+                val match = visibleFixture(name)
                 if (match != null) {
                     val row = generateSequence(match) { it.parent }.first { it.isClickable }
                     assertTrue(row.performAction(AccessibilityNodeInfo.ACTION_CLICK))
@@ -84,7 +93,8 @@ class BackupPickerCandidateTest {
             }
             android.os.SystemClock.sleep(POLL_MILLIS)
         }
-        error("Synthetic document not visible in Downloads")
+        val focused = automation.rootInActiveWindow?.packageName?.toString()?.endsWith(".documentsui") == true
+        error("Synthetic document not stable in Downloads, picker focused=$focused")
     }
 
     private fun pickFixture(name: String): Uri {
