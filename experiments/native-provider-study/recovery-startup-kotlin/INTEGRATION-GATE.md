@@ -13,13 +13,15 @@ Baseline: 941e389380fc59505ff54e31a607e86b1c4d1a40. Verified CI evidence: run 51
 
 Only host regression baseline is PASS. F1 source inspection and all later gates remain OPEN. Existing architecture documents reviewed; no Android implementation changes. No additional CI requested by this documentation change.
 
-## Current gate status — 2026-12-27
+## Current gate status — 2026-12-28
 
 - F1 OPEN for production: partial source mapping (see INTEGRATION-SOURCE-AUDIT.md).
 - F2 bounded synthetic prototype accepted; production gate OPEN (see F2-CLOSURE-CRITERIA.md).
 - F3 bounded synthetic Android prototype accepted: run 51937308136, job 160579704070, tested e1141c38c0d88ed4ebe31d53877dbef66867c10f; 43/43 including six cross-process cases on x86_64 16 KiB, verified XML and logs. No production key lifecycle or orphan resolution acceptance (see F3-ANDROID-JOURNAL-DESIGN.md).
 - F4 bounded fail-closed synthetic policy accepted at 6c7479c50f2dafbd8dcf5bded5f8a2fa268a5ad2: host run 52111904676 (15/15 programs on the source fix), Android run 52112087550 (45/45, verified XML, x86_64 16 KiB). Independent persistent freshness source remains OPEN: no suitable portable offline provider established, coordinated rollback still indistinguishable. Missing/ambiguous evidence remains HOLD; no real key retirement, no production generation wiring or rollback-resistance claim. See ANCHOR-LIMITATIONS.md.
-- F5 OPEN: actual database recovery, broader fault boundaries and cross-device scenarios. Isolated synthetic fault-boundary study may proceed under the same HOLD policy; this does not discharge F4 or authorize production recovery.
+- F5 remains OPEN. See [F5 fault study](F5-FAULT-BOUNDARY-STUDY.md). F5.01–06 cover process interruption, reopening encrypted Room slots and retaining the old generation under synthetic controls. F5.07–09K cover fresh local keys, transfer between emulator runs, interrupted streams and provider death.
+- Next verify actual policy reset and interruption around DB_VERIFIED → POLICY_RESET. The F5.06 control advances a journal label only. Check durable policy state after restart, preserve both slots and deny premature writes. Reconcile malformed or missing staging and injected write errors against the existing evidence before adding cases.
+- Physical cross-device transfer remains open. Use the public synthetic export and a separate target with a fresh Keystore. Keep F4 HOLD for ambiguous freshness. Process termination provides no power-loss evidence.
 - F6 OPEN: independent security review and actual current ARM64 16 KiB runtime, licenses and release criteria.
 
 Production HOLD; no merge or real data authorized. The prior baseline paragraph remains historical.
