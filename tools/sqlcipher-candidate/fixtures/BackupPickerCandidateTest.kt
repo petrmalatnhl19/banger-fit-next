@@ -1,12 +1,15 @@
 package cz.banger.fit.data
 
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Process
 import android.provider.DocumentsContract
+import android.provider.MediaStore
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,11 +42,12 @@ private fun readableSelection(context: Context, code: Int, result: Intent?): Uri
 class SyntheticPickerActivity : Activity() {
     val results = LinkedBlockingQueue<Pair<Int, Uri?>>()
 
-    fun openPicker() {
+    fun openPicker(folder: Uri? = null) {
         val request = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/octet-stream"
             addFlags(READ)
+            if (folder != null) putExtra(DocumentsContract.EXTRA_INITIAL_URI, folder)
             putExtra(Intent.EXTRA_LOCAL_ONLY, true)
         }
         startActivityForResult(request, PICK_BACKUP)
@@ -61,6 +65,94 @@ class SyntheticPickerActivity : Activity() {
 class BackupPickerCandidateTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
+
+    private fun selectFixture(name: String) {
+        val deadline = android.os.SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(WAIT_SECONDS)
+        val automation = instrumentation.uiAutomation
+        while (android.os.SystemClock.elapsedRealtime() < deadline) {
+            val root = automation.rootInActiveWindow
+            if (root?.packageName?.toString()?.endsWith(".documentsui") == true) {
+                val match = root.findAccessibilityNodeInfosByText(name).singleOrNull {
+                    it.isVisibleToUser && it.text?.toString() == name
+                }
+                if (match != null) {
+                    val row = generateSequence(match) { it.parent }.first { it.isClickable }
+                    assertTrue(row.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                    return
+                }
+            }
+            android.os.SystemClock.sleep(POLL_MILLIS)
+        }
+        error("Synthetic document not visible in Downloads")
+    }
+
+    private fun pickFixture(name: String): Uri {
+        val launch = Intent(context, SyntheticPickerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val activity = instrumentation.startActivitySync(launch) as SyntheticPickerActivity
+        try {
+            val folder = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download")
+            instrumentation.runOnMainSync { activity.openPicker(folder) }
+            selectFixture(name)
+            val result = checkNotNull(activity.results.poll(WAIT_SECONDS, TimeUnit.SECONDS))
+            assertEquals(Activity.RESULT_OK, result.first)
+            val selected = checkNotNull(result.second)
+            context.contentResolver.takePersistableUriPermission(selected, READ)
+            return selected
+        } finally {
+            instrumentation.runOnMainSync { activity.finishAndRemoveTask() }
+            instrumentation.waitForIdleSync()
+        }
+    }
+
+    private fun verifyRelease(selected: Uri, bytes: ByteArray) {
+        val resolver = context.contentResolver
+        try {
+            assertTrue(resolver.persistedUriPermissions.any { it.uri == selected && it.isReadPermission })
+            checkNotNull(resolver.openInputStream(selected)).use {
+                org.junit.Assert.assertArrayEquals(bytes, it.readBytes())
+            }
+        } finally {
+            resolver.releasePersistableUriPermission(selected, READ)
+        }
+        val deadline = android.os.SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(WAIT_SECONDS)
+        while (context.checkUriPermission(selected, Process.myPid(), Process.myUid(), READ) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            check(android.os.SystemClock.elapsedRealtime() < deadline) { "Temporary grant survived task removal" }
+            android.os.SystemClock.sleep(POLL_MILLIS)
+        }
+        assertFalse(resolver.persistedUriPermissions.any { it.uri == selected })
+        try {
+            resolver.openInputStream(selected)?.close()
+            org.junit.Assert.fail("Document reopened without a grant")
+        } catch (_: SecurityException) {
+            assertNull(readableSelection(context, Activity.RESULT_OK, Intent().setData(selected).addFlags(READ)))
+        }
+    }
+
+    @Test
+    fun selectedBackupLosesAccessAfterReadGrantRelease() {
+        val resolver = context.contentResolver
+        val bytes = priorExport()
+        val name = "bf-${UUID.randomUUID()}.bngr"
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val source = checkNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
+        try {
+            checkNotNull(resolver.openOutputStream(source)).use { it.write(bytes) }
+            val publish = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+            assertEquals(1, resolver.update(source, publish, null, null))
+            verifyRelease(pickFixture(name), bytes)
+            checkNotNull(resolver.openInputStream(source)).use {
+                org.junit.Assert.assertArrayEquals(bytes, it.readBytes())
+            }
+        } finally {
+            assertEquals(1, resolver.delete(source, null, null))
+        }
+    }
 
     @Test
     fun systemPickerCancellationLeavesNoSelectionOrNewPersistedGrant() {
