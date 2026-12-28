@@ -198,6 +198,12 @@ Local Python verification of the embedded vector passed for the correct input an
 - DocumentsUI selected the unique public synthetic Downloads file. The test read matching bytes with a persisted read grant, released it after task removal, required SecurityException on reopening the document URI and verified unchanged source bytes via the owner URI before cleanup. External revocation, provider failure during import and physical device transfer remain separate.
 - Run #163 reported a system crash, then a cancellation timeout on retry. Back navigation is now bounded and restricted to the active picker. Run #164 attempt 1 passed the matrix but hit DeadObjectException starting subsequent instrumentation. Emulator instability remains under investigation. Production HOLD.
 
+## F5.09H — Read grant loss during segmented import
+
+- Added `revokedGrantDuringSegmentedImportPreservesExistingDatabase` to the required Android matrix (63 identities). It uses the actual system picker and an app-owned public synthetic Downloads export, reads and closes the first half, releases the persisted grant, waits for temporary access to disappear and requires SecurityException when reopening the document URI. This deliberately does not assume revocation invalidates an already-open descriptor.
+- A separate encrypted Room database is initialized with a synthetic row before the import. The test requires the fresh restore target to remain empty without a Keystore alias, retained original database/envelope/marker bytes to be identical, original key alias and row to remain readable, and the original export to remain unchanged.
+- Local verifier regressions: 7/7 XML, 11/11 ARM64 transcript. Android compilation, Detekt and runtime outcome pending in [run #165](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52279860289) for `2552275a9e3ef5b10b3b523200507196bded78b7`. No new ARM64 runtime evidence. This proves neither externally triggered revocation nor behavior of an already-open file descriptor, nor physical device or power-loss durability. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
