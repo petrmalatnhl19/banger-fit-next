@@ -65,6 +65,7 @@ expected = {
         "fileTransferRejectsIncompleteCopiesBeforeFreshRestore",
         "downloadsProviderRejectsPartialAndDeletedThenRestoresComplete",
         "remoteCopyDeathPreservesPartialAndAllowsFreshRetry",
+        "revokedGrantDuringSegmentedImportPreservesExistingDatabase",
     },
     "PortableBackupEnvelopeCandidateTest": {
         "pythonPortableFixturesAuthenticateOnAndroidAndRejectTampering",
