@@ -222,6 +222,13 @@ Local Python verification of the embedded vector passed for the correct input an
 - The non-exported debug provider ran in a distinct PID. After reading 106 synthetic bytes the client observed Binder death and a stream IOException. The fresh target remained empty without a key alias. A separate MediaStore read restored the expected row while the original encrypted files and row remained intact. The new case passed in all three attempts. Third-party providers, physical ARM64 transfer and power loss remain outside this evidence.
 - Attempt 1 passed 62/66 with four picker failures, memory pressure and a search process crash. Causality remains unresolved. Attempt 2 passed 65/66 with SIGSEGV in com.google.android.documentsui PID 2671 during selection. All attempts used unchanged code. Picker stability remains open. Production HOLD.
 
+## F5.09L — DocumentsUI selection stability
+
+- The picker fixture waits for one second of UI inactivity within the existing 15-second selection budget, then checks the active package and reacquires the unique synthetic filename before clicking. Focus diagnostics are included. No test retry was added.
+- Run #171 stopped at Detekt ReturnCount. Combined the missing-node and package guards without relaxing the rule.
+- [Run #172](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52302264750/job/161751812513) passed on the first attempt at `1e0adb3247fbdc5250075713a9361035a5b8df73`, including detektFoundation, Android compilation, 16384-byte emulator pages and the cold-copy check after force-stop. The connected XML reports 66 tests, zero failures, errors or skips. Artifact 18054366180 matched uploaded SHA-256 `26618d0fbd9909fbc27fb5ef388c47d91bf5997bf935583e727e9cac0dc58ca7`.
+- One passing run cannot establish that the earlier native DocumentsUI crash is resolved. Physical cross-device transfer and interruption around the actual policy reset remain open. Production remains on HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
