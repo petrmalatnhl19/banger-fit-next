@@ -2,6 +2,7 @@ package cz.banger.fit.data
 
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
@@ -24,9 +25,15 @@ internal class JournalPolicyCandidate(private val owner: File) {
         persist("deny,none,none,off")
     }
 
-    // Re-read under the same owner lock immediately before the caller advances the journal.
+    // Caller holds the owner lock for this read and the entire admitted operation.
+    fun isBlocked(): Boolean = try {
+        state.isFile && read() == "deny,none,none,off"
+    } catch (_: IOException) {
+        false
+    }
+
     fun completeIfBlocked(advance: () -> Boolean): Boolean =
-        state.isFile && read() == "deny,none,none,off" && advance()
+        isBlocked() && advance()
 
     private fun persist(value: String) {
         val temp = Files.createTempFile(owner.toPath(), ".policy-", ".tmp")

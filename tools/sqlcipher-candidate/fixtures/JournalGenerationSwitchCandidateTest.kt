@@ -68,7 +68,9 @@ class JournalGenerationSwitchCandidateTest {
     private fun admission(slot: Slot, pointer: File, journal: JournalFileStore, anchor: AnchorObservation) =
         JournalTransactionAdmissionCandidate(slot.backend) {
             val active = slot.binding.takeIf { pointer.readText(Charsets.US_ASCII) == slot.alias }
-            resolveVerifiedGeneration(journal.read(), anchor, active)
+            resolveVerifiedGeneration(journal.read(), anchor, active)?.takeIf {
+                JournalPolicyCandidate(checkNotNull(pointer.parentFile)).isBlocked()
+            }
         }
 
     private fun assertDenied(
@@ -138,7 +140,7 @@ class JournalGenerationSwitchCandidateTest {
         }
     }
 
-    // Phase advancement is a synthetic policy control, not a real reset or a freshness provider.
+    // Synthetic policy and anchor only. No OS settings or independent freshness provider.
     private fun completeForControl(
         journal: JournalFileStore,
         identity: RecoveryIdentity,
@@ -148,7 +150,13 @@ class JournalGenerationSwitchCandidateTest {
         JournalActivePointerCandidate.replace(pointer, identity.replacement.identity)
         val records = listOf(Phase.SWITCHED, Phase.DB_VERIFIED, Phase.POLICY_RESET, Phase.COMPLETE)
             .mapIndexed { index, phase -> JournalRecord(identity, index.toLong() + 1, phase) }
-        records.forEach { assertTrue(journal.write(it)) }
+        val policy = JournalPolicyCandidate(checkNotNull(pointer.parentFile))
+        policy.seed()
+        records.take(2).forEach { assertTrue(journal.write(it)) }
+        policy.reset()
+        assertTrue(policy.isBlocked())
+        assertTrue(journal.write(records[2]))
+        assertTrue(policy.completeIfBlocked { journal.write(records.last()) })
         assertEquals(JournalRead.Present(records.last()), journal.read())
         return records.last()
     }
@@ -172,7 +180,12 @@ class JournalGenerationSwitchCandidateTest {
     }
 
     @Test
-    fun completedTwoSlotRecoveryRequiresAnchorAndAdmitsOnlyReplacement() {
+    fun completedTwoSlotRecoveryRequiresAnchorAndAdmitsOnlyReplacement() = completedRecovery(false)
+
+    @Test
+    fun reopenedCompletedRecoveryRejectsPolicyDrift() = completedRecovery(true)
+
+    private fun completedRecovery(checkDrift: Boolean) {
         val owner = directory()
         val old = Slot(context, directory(), owner, 1)
         val replacement = Slot(context, directory(), owner, 2)
@@ -210,10 +223,40 @@ class JournalGenerationSwitchCandidateTest {
             }
             old.verifyRow()
             replacement.verifyRows(setOf(replacement.row.id, attempted.id))
+            if (checkDrift) {
+                val reopened = old.backend.exclusive {
+                    JournalPolicyCandidate(owner).seed()
+                    val key = checkNotNull(JournalAuthenticationKeyCandidate(authAlias, keys).existing())
+                    JournalFileStore(owner.toPath(), JournalAuthenticator(key))
+                }
+                val before = replacement.backend.exclusive { replacement.evidence() }
+                replacement.preflights = 0
+                val denied = JournalRow(UUID.randomUUID().toString(), "OTHER", 20000)
+                assertFalse(adapter.insert(replacement.binding.generation, denied))
+                assertDriftDenied(replacement, pointer, reopened, record, stable + before)
+                replacement.verifyRows(setOf(replacement.row.id, attempted.id))
+            }
             listOf(old.alias, replacement.alias, authAlias).forEach { assertTrue(keys.containsAlias(it)) }
         } finally {
             listOf(old.alias, replacement.alias, authAlias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
             listOf(old.directory, replacement.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
+        }
+    }
+
+    private fun assertDriftDenied(
+        replacement: Slot,
+        pointer: File,
+        reopened: JournalFileStore,
+        record: JournalRecord,
+        stable: Map<File, ByteArray>,
+    ) {
+        val owner = checkNotNull(pointer.parentFile)
+        assertDenied(replacement, pointer, reopened, record)
+        replacement.backend.exclusive {
+            assertEquals(JournalRead.Present(record), reopened.read())
+            assertEquals(replacement.alias, pointer.readText(Charsets.US_ASCII))
+            assertEquals("allow,consent,synthetic-token,scheduled", JournalPolicyCandidate(owner).read())
+            assertPreserved(stable)
         }
     }
 
