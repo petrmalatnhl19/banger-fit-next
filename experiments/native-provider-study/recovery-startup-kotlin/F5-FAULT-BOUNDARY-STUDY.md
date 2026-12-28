@@ -216,6 +216,12 @@ Local Python verification of the embedded vector passed for the correct input an
 - Downloaded artifact 18047318771 matched SHA-256 `9646715ca1f14fab089d664fb95807be4b34953c260e6f96a3f35d40bc7c4648`. Local XML replay confirmed 65/65 named cases with zero failures, errors or skips. Local verifier suites passed 7 XML and 11 transcript tests.
 - reliablePipeFailureBlocksRestoreUntilFreshRead passed in 2.294 s. Android closeWithError after half and all synthetic bytes caused the bounded reader to reject each transfer. The destination remained empty without an alias. A fresh MediaStore read restored the expected row. Original database, envelope and marker bytes matched and the original row reopened. The fault was injected on an in-process reliable pipe. External provider crashes and physical ARM64 transfer remain unverified here. Production HOLD.
 
+## F5.09K — Provider process death during an open transfer
+
+- [Run #170 attempt 3](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52292984852/job/161736909570) at `1d087ebb3f13a2da0ed141b4e112d0ea4582e988` passed compilation, Detekt, 16 KiB emulator tests and cold-copy recovery after force-stop. Artifact 18051177912 matched SHA-256 `0ca67e6a8723ca01b5afaef6f418420bc07ce343f638418d901d45d0c97caf8d`. Isolated XML replay confirmed 66/66 required identities with zero failures, errors or skips. Local verifier suites passed 7 XML and 11 transcript tests.
+- The non-exported debug provider ran in a distinct PID. After reading 106 synthetic bytes the client observed Binder death and a stream IOException. The fresh target remained empty without a key alias. A separate MediaStore read restored the expected row while the original encrypted files and row remained intact. The new case passed in all three attempts. Third-party providers, physical ARM64 transfer and power loss remain outside this evidence.
+- Attempt 1 passed 62/66 with four picker failures, memory pressure and a search process crash. Causality remains unresolved. Attempt 2 passed 65/66 with SIGSEGV in com.google.android.documentsui PID 2671 during selection. All attempts used unchanged code. Picker stability remains open. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
