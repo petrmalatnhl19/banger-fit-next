@@ -235,6 +235,13 @@ Local Python verification of the embedded vector passed for the correct input an
 - [Android #174](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52328189614/job/161840113627) on d84e2406161c8e37d8fa20a3e4fac110d62206ad passed Detekt, compilation and the 16384-byte emulator suite. Downloaded XML confirmed 67 tests with zero failures, errors or skips including remoteDeathDuringPolicyResetBlocksWritesUntilReview. Artifact 18062889941 matched upload SHA-256 4954c82fc857787a22b3b1e0d7dc1713e9c16c05319f945f170aa50bd6e0b73b.
 - After import denial the peer dies with synthetic consent, token and schedule still pending. Under the reacquired lock the caller verifies DB_VERIFIED, retries the reset, checks idempotence and records POLICY_RESET. Both slots remain intact and writes stay blocked. This exercises a disposable policy file only. OS permissions, actual scheduling, power loss and independent freshness remain outside this evidence.
 
+## F5.11 — Peer death after policy persistence and drift before completion
+
+- Tested 070054e43ee8e847d60eff5caaf85b1969a90011. [Host](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52332195065) passed all 15 programs. Local ARM64 transcript verifier tests passed 11/11.
+- [First attempt](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52332301257/job/161854227708) crashed before the new case. Artifact 18067495006 records SIGSEGV in libart.so Class::IsInSamePackage during encryptedRoundTripAndWrongKeyPreserveRecords. Root cause unresolved.
+- [Same-SHA retry](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52332301257/job/161861795236) passed Detekt, compilation, 16384-byte emulator tests and cold copy after force-stop. Artifact 18067167949 matched SHA-256 ce268dc6f8178b6bf63d08ac58252a7e4d6fc41a08a686832672d4d29be67527. XML matched all 68 required identities without errors, skips or failures.
+- The peer dies after reading back the blocked synthetic policy while the journal still says DB_VERIFIED. After retry and POLICY_RESET, re-enabling synthetic settings prevents the completion callback from running. Journal bytes and both slots remain unchanged and writes are denied. No power-loss, OS permission, physical ARM64 or independent freshness claim.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
