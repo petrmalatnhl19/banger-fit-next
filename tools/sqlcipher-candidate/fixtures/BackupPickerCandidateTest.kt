@@ -27,10 +27,11 @@ private const val READ = Intent.FLAG_GRANT_READ_URI_PERMISSION
 
 private fun readableSelection(context: Context, code: Int, result: Intent?): Uri? {
     if (code != Activity.RESULT_OK || result == null || (result.flags and READ) == 0) return null
-    val uri = result.data ?: return null
-    if (uri.scheme != "content" || !DocumentsContract.isDocumentUri(context, uri)) return null
-    val permission = context.checkUriPermission(uri, Process.myPid(), Process.myUid(), READ)
-    return uri.takeIf { permission == PackageManager.PERMISSION_GRANTED }
+    return result.data
+        ?.takeIf { it.scheme == "content" && DocumentsContract.isDocumentUri(context, it) }
+        ?.takeIf {
+            context.checkUriPermission(it, Process.myPid(), Process.myUid(), READ) == PackageManager.PERMISSION_GRANTED
+        }
 }
 
 /** Non-exported test activity, only staged in the disposable instrumentation APK. */
