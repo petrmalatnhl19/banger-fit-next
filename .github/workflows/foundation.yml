@@ -1233,7 +1233,12 @@ jobs:
           set -euo pipefail
           test -s "$ANDROID_AVD_HOME/room-api35.ini"
           adb start-server
-          "$ANDROID_HOME/emulator/emulator" -avd room-api35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/banger-room-emulator.log 2>&1 &
+          memory_args=()
+          if [[ "$GITHUB_REF" == refs/heads/engineering/07d6-backup-recovery-study ]]; then
+            # Keep the independent journal peer alive while DocumentsUI and system services start.
+            memory_args=(-memory 4096)
+          fi
+          "$ANDROID_HOME/emulator/emulator" -avd room-api35 "${memory_args[@]}" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/banger-room-emulator.log 2>&1 &
           emulator_pid=$!
           trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
           deadline=$((SECONDS + 300))
@@ -1286,6 +1291,7 @@ jobs:
             test "$pm" = true
             printf 'PAGE_SIZE=%s\nlinker_compat=%s\npm_compat_disabled=%s\n' "$pages" "$linker" "$pm" | tee build/reports/dependency-audit/16kb-runtime.txt
           fi
+          adb shell grep MemTotal /proc/meminfo
           adb shell input keyevent 82
           ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache :core:data:connectedDebugAndroidTest --stacktrace
           python3 tools/quality/room_test_evidence.py
