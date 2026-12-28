@@ -210,6 +210,12 @@ Local Python verification of the embedded vector passed for the correct input an
 - Local verifier tests passed 7/7 XML and 11/11 ARM64 transcript. Detekt stopped [run #166](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52282543016) on `ed9dcdc34b737c6c175377a96b963f3ec9cf203e`. NestedBlockDepth flagged withReselectableBackup before instrumentation. Extracted grant cleanup without suppressing the rule.
 - [Run #167](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52286924416/job/161700615629) passed compilation, Detekt, the exact 64-case matrix and cold-copy recovery after force-stop on `da57ce10e7863836d3fe343b67e6fc0b2b7f6056`. PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true. Downloaded artifact 18047267563 matched SHA-256 `42c22186834cfe68c1bb360df7eef95e09ac564ccfbb40d31d44eef6b85b2c6b`. XML confirmed 64 tests with zero failures, errors or skips. The reselected backup case passed in 14.401 s. This is a controlled test-only retry, not an implemented production import UI, external provider revocation or physical transfer. Production HOLD.
 
+## F5.09J — Android reliable pipe transfer errors
+
+- Run #168 stopped at Detekt LargeClass. Extracted stream and Downloads helpers without changing the rule. [Run #169](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52290716721/job/161713335900) passed compilation, Detekt and cold-copy recovery after force-stop at `d55ccc7a0101a9e9064b6a437b83e6e57070b710`. PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true.
+- Downloaded artifact 18047318771 matched SHA-256 `9646715ca1f14fab089d664fb95807be4b34953c260e6f96a3f35d40bc7c4648`. Local XML replay confirmed 65/65 named cases with zero failures, errors or skips. Local verifier suites passed 7 XML and 11 transcript tests.
+- reliablePipeFailureBlocksRestoreUntilFreshRead passed in 2.294 s. Android closeWithError after half and all synthetic bytes caused the bounded reader to reject each transfer. The destination remained empty without an alias. A fresh MediaStore read restored the expected row. Original database, envelope and marker bytes matched and the original row reopened. The fault was injected on an in-process reliable pipe. External provider crashes and physical ARM64 transfer remain unverified here. Production HOLD.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
