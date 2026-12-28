@@ -56,7 +56,40 @@ def coordinates():
     return scope
 
 
+def reconcile(scope, historical, additional):
+    seen = set()
+    for app, rows in ((True, historical), (False, additional)):
+        for row in rows:
+            key = (*row["module"].split(":"), row["version"])
+            if key in seen or key not in scope or scope[key][0] != app:
+                raise ValueError(f"Duplicate, extra or misplaced coordinate: {key}")
+            if row["declared_license_names"] not in NAMES or not re.fullmatch(
+                    r"https?://www\.apache\.org/licenses/LICENSE-2\.0\.txt", row["declared_license_urls"]):
+                raise ValueError(f"Review license declaration: {key}")
+            if not re.fullmatch("[0-9a-f]{64}", row["pom_sha256"]):
+                raise ValueError("Invalid POM digest")
+            if not app and row["pom_url"] != location(key):
+                raise ValueError("Unexpected data POM URL")
+            seen.add(key)
+    if seen != set(scope):
+        raise ValueError("Missing license declarations")
+    return len(seen)
+
+
+def main():
+    import sys
+    scope = coordinates()
+    with (HERE.parents[1] / "docs/audits/06c/release-license-inventory.tsv").open() as stream:
+        prior = list(csv.DictReader(stream, delimiter="\t"))
+    additional = json.loads((HERE / "data-pom-declarations.json").read_text())["declarations"]
+    count = reconcile(scope, prior, additional)
+    if sys.argv[1:] == ["--refresh-check"]:
+        if [fetch(key) for key in scope if not scope[key][0]] != additional:
+            raise ValueError("Publisher evidence changed")
+    elif sys.argv[1:]:
+        raise ValueError("Unexpected option")
+    print(f"PASS: {count} Apache-2.0 declarations, {len(additional)} data-only. RELEASE_HOLD")
+
+
 if __name__ == "__main__":
-    for key, (app, data) in coordinates().items():
-        if not app:
-            print("F605_POM " + json.dumps(fetch(key), sort_keys=True), flush=True)
+    main()
