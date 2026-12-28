@@ -17,3 +17,9 @@ On the recovery branch use room-arm64-transfer only to reproduce the F5.15 manua
 Run 52377167963 at a7eaf9eadb5cc3d7e4950bb8abbbc0ce924d50ca passed Detekt, compilation, 16 KiB alignment, signature and launcher checks. APK artifact 18083972672 matches evidence 18085830313. APK SHA-256 4a3d2d6b87c55b04664bd1d61b5a41d93b5efce4eaf059b2f222db61f33d7736. Package and instrumentation target are cz.banger.fit.data.f602. Local DEX inspection matched all 69 JUnit test names. Four deprecated window inset accessors remain in the diagnostic UI.
 
 Launching Banger F6.02 measures OS page size and attempts to load SQLCipher without executing tests. Record API, process architecture, page bytes and load status. Only 16384 bytes qualifies for the 16 KiB follow-up. Device provenance and a separately verified full instrumentation run are still required. Production HOLD.
+
+### Physical phone observation, 2026-12-28
+
+The user-provided F6.02 display reports Android API 35, aarch64, 4096-byte OS pages and successful SQLCipher loading. Database tests were not run. This confirms a 4 KiB load on this phone in its current configuration. The screenshot does not attest the installed APK digest.
+
+ARM64 16 KiB qualification remains OPEN. Foundation uses the x86_64 16 KiB system image for emulator tests and builds ARM64 separately. Do not combine these results. Require a measured 16384-byte ARM64 environment, matching APK provenance and a verified 69-test transcript. Identify virtual and physical evidence separately. See [Android test environments](https://developer.android.com/guide/practices/page-sizes).
