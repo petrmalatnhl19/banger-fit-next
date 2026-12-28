@@ -242,6 +242,13 @@ Local Python verification of the embedded vector passed for the correct input an
 - [Same-SHA retry](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52332301257/job/161861795236) passed Detekt, compilation, 16384-byte emulator tests and cold copy after force-stop. Artifact 18067167949 matched SHA-256 ce268dc6f8178b6bf63d08ac58252a7e4d6fc41a08a686832672d4d29be67527. XML matched all 68 required identities without errors, skips or failures.
 - The peer dies after reading back the blocked synthetic policy while the journal still says DB_VERIFIED. After retry and POLICY_RESET, re-enabling synthetic settings prevents the completion callback from running. Journal bytes and both slots remain unchanged and writes are denied. No power-loss, OS permission, physical ARM64 or independent freshness claim.
 
+## F5.12 — Policy drift after COMPLETE
+
+- The synthetic two-slot admission callback now reads policy under the owner lock on each eligible write. With an injected matching anchor the replacement accepts a control row. After drift both the existing adapter and one using a reopened authenticated journal reject writes before database preflight. Both slots and journal bytes are preserved and the final row sets are checked. This is a same-process reopen, not production wiring or independent freshness.
+- #176 failed byte comparison across intervening integrity opens. Moved those opens after the comparison and retained the row and byte checks. On 40d92cdf986f4c9001f50b25313017c80c929186 [host regression](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52340554873) passed 15/15. Local transcript verifier passed 11/11.
+- [#177 attempt 1](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52340689248/job/161882967130) passed the new test but selectedBackupLosesAccessAfterReadGrantRelease timed out with picker focused=false. Picker instability remains open.
+- [Same-SHA retry](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52340689248/job/161891068447) passed Detekt, compilation, 16384-byte emulator tests and cold copy after force-stop. XML matched all 69 required tests, zero failures, errors or skips. Artifact 18069884080 matched SHA-256 9beb803f38b4ae026527514c22e0afeb78854d8a346fe5fa8755d4ffae2abdb0.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
