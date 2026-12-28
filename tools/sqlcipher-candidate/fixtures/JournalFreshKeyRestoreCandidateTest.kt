@@ -155,16 +155,6 @@ class JournalFreshKeyRestoreCandidateTest {
         verifyPortableRestore(priorExport())
     }
 
-    private fun priorExport(): ByteArray {
-        // First public synthetic export from run 52164829468, artifact 17997758641.
-        val encoded =
-            "Qk5HUlRFU1QBAf4132BEjGBUhaiTUQunf822dsM2wXBp0W6jbmZe+39mR+/yoCQ6/KqdPU3yk/Aq" +
-            "1yYMWbZ29+2h/wy5BgtFe2kFauz95Lm89wAAAD46azh1S1MyECSGU9WBmKT9LSbrdzY3TLGk82gQ" +
-            "RPURtmIdINQkGBcb7USXB7ootfcHmdYbt0nU8yvl10okprQB/i+XHYSm4Vk28mvIPJTeCHLEe/Id" +
-            "ZoIGjBVExsIU4qkxcrZooyaMMcTvnJJdJNqCgb8U39McYSW28LYrUXs="
-        return Base64.decode(encoded, Base64.NO_WRAP)
-    }
-
     @Test
     fun fileTransferRejectsIncompleteCopiesBeforeFreshRestore() {
         val transfer = directory()
@@ -483,3 +473,13 @@ class JournalFreshKeyRestoreCandidateTest {
     }
 }
 
+
+internal fun priorExport(): ByteArray {
+    // First public synthetic export from run 52164829468, artifact 17997758641.
+    val encoded =
+        "Qk5HUlRFU1QBAf4132BEjGBUhaiTUQunf822dsM2wXBp0W6jbmZe+39mR+/yoCQ6/KqdPU3yk/Aq" +
+        "1yYMWbZ29+2h/wy5BgtFe2kFauz95Lm89wAAAD46azh1S1MyECSGU9WBmKT9LSbrdzY3TLGk82gQ" +
+        "RPURtmIdINQkGBcb7USXB7ootfcHmdYbt0nU8yvl10okprQB/i+XHYSm4Vk28mvIPJTeCHLEe/Id" +
+        "ZoIGjBVExsIU4qkxcrZooyaMMcTvnJJdJNqCgb8U39McYSW28LYrUXs="
+    return Base64.decode(encoded, Base64.NO_WRAP)
+}
