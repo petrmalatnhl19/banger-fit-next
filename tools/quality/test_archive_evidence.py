@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import zipfile
 
-from archive_evidence import collect, digest, inspect_archive
+from archive_evidence import EMOJI_TERMS, check_emoji_terms, collect, digest, inspect_archive
 
 
 def archive_bytes(entries):
@@ -16,6 +16,14 @@ def archive_bytes(entries):
 
 
 class ArchiveEvidenceTest(unittest.TestCase):
+    def test_emoji_asset_checks(self):
+        rows = [{"path": p, "sha256": sha} for p, sha in EMOJI_TERMS.items()]
+        check_emoji_terms({"notice_entries": rows})
+        alias = dict(rows[0], path=rows[0]["path"].upper())
+        for entries in (rows[1:], rows + [alias], [alias, rows[1]], [dict(rows[0], sha256="0" * 64), rows[1]]):
+            with self.subTest(entries=entries), self.assertRaises(ValueError):
+                check_emoji_terms({"notice_entries": entries})
+
     def test_nested_notice_inventory(self):
         nested = archive_bytes({"META-INF/NOTICE": b"fixture", "A.class": b"dummy"})
         report = inspect_archive(BytesIO(archive_bytes({"classes.jar": nested})))
