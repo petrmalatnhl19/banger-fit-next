@@ -81,3 +81,11 @@ The diagnostic APK contains LICENSE-junit.txt and three AndroidX LICENSE.txt ent
 Host run 52380158114 on 11c83f6 passed 15 host programs, 13 transcript tests and 32 notice/inventory tests. The native workflow now collects the five original files from the build tree before cleanup, verifies them against notice-inventory.json and retains partial-native-notices.zip separately. The live collection step awaits the next budget-approved native build. Check the retained ZIP with verify_notice_inventory.py before accepting it. No release assets or independent license clearance are implied.
 
 ARM64 16 KiB runtime remains open. AOSP Cuttlefish requires an ARM64 Linux host for that configuration. The inspected workspace is x86_64 without /dev/kvm. GitHub-hosted nested virtualization has no official support. No paid device or runner was provisioned.
+
+## F6.04 Native notice collection verified
+
+Build fe85238a0a10d018e5bcd086d52d6022f7063e84, ARM64 run 52380680696, retained evidence 18086386240. Downloaded evidence ZIP SHA-256 9a57b8c9a31fbe15f26778fdb9108a0c1985374498930ac92a0d06ac6299d3ce and nested partial-native-notices.zip SHA-256 bc31dd9a4069fe780b402f5968115e6f90a013fd50be3a4e3c6fbc3861927e8f agreed with the job log. Reverified all five pinned original payloads plus the exact STUDY_ONLY.txt marker. The dependency inventory and ARM64 provider digest match the F6.02 baseline.
+
+The strict study verifier checks the complete member set, regular file types, storage format, size budget and marker before checking payload hashes. The general APK verifier retains separate semantics. Host run 52380606962 passed all 15 host programs, 13 transcript checks and 34 notice/inventory tests, including extra content and altered marker cases.
+
+This closes F6.03 live collection only. Packaging is separate from application assets. Remaining work includes the 96 candidate dependency reviews, embedded third-party notices, runtime classification, distribution review, independent security review and ARM64 16 KiB execution. Production HOLD.
