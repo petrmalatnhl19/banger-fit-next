@@ -231,7 +231,7 @@ jobs:
             app/build/outputs/apk \
             build/reports/normal-cache-audit/archive-evidence.json
           python3 tools/quality/source_baseline.py > build/reports/normal-cache-audit/source-baseline.json
-          python3 tools/quality/shaded_archive_check.py "$GRADLE_USER_HOME/caches/modules-2/files-2.1" > build/reports/normal-cache-audit/shaded-emoji2.json
+          python3 tools/quality/shaded_archive_check.py "$GRADLE_USER_HOME/caches/modules-2/files-2.1" app/build/outputs/apk > build/reports/normal-cache-audit/shaded-emoji2.json
       - name: Check targeted resolution trace coverage
         if: always()
         run: python3 tools/quality/resolution_trace_check.py build/reports/normal-cache-audit/report.json build/reports/normal-cache-audit/resolution-trace.jsonl
