@@ -25,6 +25,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val POLL_MILLIS = 100L
+private const val MAX_BACK_STEPS = 4
 private const val PICK_BACKUP = 1
 private const val WAIT_SECONDS = 15L
 private const val READ = Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -154,6 +155,18 @@ class BackupPickerCandidateTest {
         }
     }
 
+    private fun cancelPicker(activity: SyntheticPickerActivity, picker: String): Pair<Int, Uri?> {
+        val automation = instrumentation.uiAutomation
+        repeat(MAX_BACK_STEPS) {
+            if (activity.results.isEmpty() && automation.rootInActiveWindow?.packageName?.toString() == picker) {
+                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            }
+            val result = activity.results.poll(1, TimeUnit.SECONDS)
+            if (result != null) return result
+        }
+        return checkNotNull(activity.results.poll(WAIT_SECONDS, TimeUnit.SECONDS))
+    }
+
     @Test
     fun systemPickerCancellationLeavesNoSelectionOrNewPersistedGrant() {
         val before = context.contentResolver.persistedUriPermissions.map { it.uri }.toSet()
@@ -180,8 +193,7 @@ class BackupPickerCandidateTest {
             val root = checkNotNull(automation.rootInActiveWindow)
             assertEquals(opened.packageName.toString(), root.packageName.toString())
             assertTrue(root.childCount > 0)
-            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-            val result = checkNotNull(activity.results.poll(WAIT_SECONDS, TimeUnit.SECONDS))
+            val result = cancelPicker(activity, opened.packageName.toString())
             assertEquals(Activity.RESULT_CANCELED, result.first)
             assertNull(result.second)
             assertEquals(before, context.contentResolver.persistedUriPermissions.map { it.uri }.toSet())
