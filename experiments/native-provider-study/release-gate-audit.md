@@ -89,3 +89,11 @@ Build fe85238a0a10d018e5bcd086d52d6022f7063e84, ARM64 run 52380680696, retained 
 The strict study verifier checks the complete member set, regular file types, storage format, size budget and marker before checking payload hashes. The general APK verifier retains separate semantics. Host run 52380606962 passed all 15 host programs, 13 transcript checks and 34 notice/inventory tests, including extra content and altered marker cases.
 
 This closes F6.03 live collection only. Packaging is separate from application assets. Remaining work includes the 96 candidate dependency reviews, embedded third-party notices, runtime classification, distribution review, independent security review and ARM64 16 KiB execution. Production HOLD.
+
+## F6.05 Declaration coverage
+
+Run 52382095144 retrieved all eight data-only POMs from Google Maven and checked group, artifact and version. data-pom-declarations.json retains the URLs, digests and declarations. The 88 app coordinates match docs/audits/06c/release-license-inventory.tsv. Of these, 75 are app-only and 13 are shared with data. All 96 unique captured candidates declare Apache-2.0.
+
+Run 52382322230 (9f6bea2335bf4d79879d69d4e5f8244d6a316d6d) passed the offline reconciliation, four additional tests, 34 notice/inventory tests, 13 transcript tests and all 15 host programs. Run python3 reconcile_declarations.py from this directory for the captured baseline. Optional --refresh-check compares the eight direct publisher responses again. A new Gradle graph requires reclassification and comparison to the baseline before relying on this result.
+
+The original candidate snapshot remains historical. This closes only the missing declaration records. Review bundled binaries and embedded code separately, including the 06C emoji2 repackaged JAR, notice obligations and final distribution assets. Native inputs remain separate. Production HOLD.
