@@ -217,3 +217,50 @@ class JournalLockProbeService : Service() {
         }
     }
 }
+
+/** A separate disposable writer. The test owns the only readable endpoint. */
+class SyntheticTransferProvider : android.content.ContentProvider() {
+    private var writer: android.os.ParcelFileDescriptor.AutoCloseOutputStream? = null
+
+    override fun onCreate(): Boolean = Application.getProcessName().endsWith(":transfer_probe")
+
+    override fun openFile(uri: android.net.Uri, mode: String): android.os.ParcelFileDescriptor {
+        require(mode == "r" && uri.path == "/fixture")
+        check(writer == null)
+        val (read, write) = android.os.ParcelFileDescriptor.createReliablePipe()
+        writer = android.os.ParcelFileDescriptor.AutoCloseOutputStream(write)
+        return read
+    }
+
+    override fun call(method: String, arg: String?, extras: android.os.Bundle?): android.os.Bundle {
+        check(Application.getProcessName().endsWith(":transfer_probe"))
+        check(android.os.Binder.getCallingUid() == Process.myUid())
+        when (method) {
+            "prefix" -> {
+                val bytes = checkNotNull(extras?.getByteArray("bytes"))
+                require(bytes.size == PUBLIC_EXPORT_BYTES / 2)
+                checkNotNull(writer).write(bytes)
+            }
+            "interrupt" -> {
+                check(writer != null)
+                Process.killProcess(Process.myPid())
+                error("Unexpected return after process termination")
+            }
+            else -> error("Unexpected transfer command")
+        }
+        return android.os.Bundle().apply { putInt("pid", Process.myPid()) }
+    }
+
+    override fun getType(uri: android.net.Uri) = "application/octet-stream"
+    override fun query(
+        uri: android.net.Uri, projection: Array<out String>?, selection: String?,
+        selectionArgs: Array<out String>?, sortOrder: String?,
+    ): android.database.Cursor? = null
+
+    override fun insert(uri: android.net.Uri, values: android.content.ContentValues?): android.net.Uri? = null
+    override fun delete(uri: android.net.Uri, selection: String?, selectionArgs: Array<out String>?) = 0
+    override fun update(
+        uri: android.net.Uri, values: android.content.ContentValues?,
+        selection: String?, selectionArgs: Array<out String>?,
+    ) = 0
+}
