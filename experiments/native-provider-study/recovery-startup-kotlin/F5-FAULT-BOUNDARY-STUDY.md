@@ -249,6 +249,12 @@ Local Python verification of the embedded vector passed for the correct input an
 - [#177 attempt 1](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52340689248/job/161882967130) passed the new test but selectedBackupLosesAccessAfterReadGrantRelease timed out with picker focused=false. Picker instability remains open.
 - [Same-SHA retry](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52340689248/job/161891068447) passed Detekt, compilation, 16384-byte emulator tests and cold copy after force-stop. XML matched all 69 required tests, zero failures, errors or skips. Artifact 18069884080 matched SHA-256 9beb803f38b4ae026527514c22e0afeb78854d8a346fe5fa8755d4ffae2abdb0.
 
+## F5.14 Staging and write failures
+
+Android coverage includes journal I/O failure after staging sync, remote interruption while holding the lock, preservation of malformed recovery artifacts and failed provider reads. The Linux encrypted staging model separately exercises injected I/O errors and process exits at 15 checkpoints, including failures around sync and replacement.
+
+Commit 3ea10b9 adds missing and truncated new.bin after intent:dir_synced and before the pointer switch. Both anchor inputs must yield BLOCKED, preserve surviving files and prevent restaging or switching. Local synthetic run of python -m unittest test_encrypted_stage_study passed 13/13. This covers the host model only. Physical storage faults and power loss remain unverified.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
