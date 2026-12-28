@@ -229,6 +229,12 @@ Local Python verification of the embedded vector passed for the correct input an
 - [Run #172](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52302264750/job/161751812513) passed on the first attempt at `1e0adb3247fbdc5250075713a9361035a5b8df73`, including detektFoundation, Android compilation, 16384-byte emulator pages and the cold-copy check after force-stop. The connected XML reports 66 tests, zero failures, errors or skips. Artifact 18054366180 matched uploaded SHA-256 `26618d0fbd9909fbc27fb5ef388c47d91bf5997bf935583e727e9cac0dc58ca7`.
 - One passing run cannot establish that the earlier native DocumentsUI crash is resolved. Physical cross-device transfer and interruption around the actual policy reset remain open. Production remains on HOLD.
 
+## F5.10 — Interrupted synthetic policy reset
+
+- Host [regression](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52307980796) passed 15/15 programs on e50d250. Android #173 stopped before instrumentation at Detekt TooManyFunctions. Extracted the policy interruption helper without changing thresholds.
+- [Android #174](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52328189614/job/161840113627) on d84e2406161c8e37d8fa20a3e4fac110d62206ad passed Detekt, compilation and the 16384-byte emulator suite. Downloaded XML confirmed 67 tests with zero failures, errors or skips including remoteDeathDuringPolicyResetBlocksWritesUntilReview. Artifact 18062889941 matched upload SHA-256 4954c82fc857787a22b3b1e0d7dc1713e9c16c05319f945f170aa50bd6e0b73b.
+- After import denial the peer dies with synthetic consent, token and schedule still pending. Under the reacquired lock the caller verifies DB_VERIFIED, retries the reset, checks idempotence and records POLICY_RESET. Both slots remain intact and writes stay blocked. This exercises a disposable policy file only. OS permissions, actual scheduling, power loss and independent freshness remain outside this evidence.
+
 ## Later F5 boundaries
 
 - Isolated database switch/reopen with old and replacement generations retained, explicit authenticated evidence and injected trust only for test controls.
