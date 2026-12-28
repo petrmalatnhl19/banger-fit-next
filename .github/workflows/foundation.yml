@@ -1114,6 +1114,13 @@ jobs:
           p=experiments/native-provider-study
           python3 -m unittest discover -s "$p/room-bridge" -v
           GIT_TERMINAL_PROMPT=0 BANGER_BUILD_JOBS=4 bash "$p/build_native_study.sh" "$RUNNER_TEMP/provider-native" "$RUNNER_TEMP/provider-inputs" "$STUDY_ABI" r30
+      - name: Collect verified native notices for review only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/reports/dependency-audit
+          python3 experiments/native-provider-study/collect_native_notices.py \
+            "$RUNNER_TEMP/provider-native" build/reports/dependency-audit/partial-native-notices.zip
       - name: Stage isolated synthetic Room fixture
         shell: bash
         run: |
