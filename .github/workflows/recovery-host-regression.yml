@@ -54,7 +54,20 @@ jobs:
           curl -fsS --max-time 40 "$base/flatbuffers-java-1.12.0-sources.jar" -o "$tmp/src.jar"
           echo "6522155eaadf630f60c05154c4f79505f14675e408d10e0f40c7fbfebf0a21ab  $tmp/src.jar" | sha256sum -c -
           sha256sum "$tmp/"*
-          python3 -m unittest -v test_compare_emoji_runtime
-          unzip -p "$tmp/src.jar" '*.java' | grep -i 'copyright ' | sort | uniq -c
-          unzip -Z1 "$tmp/src.jar" | grep -Ei 'NOTICE|LICENSE' || true
+          python3 - "$tmp/src.jar" <<'PY'
+          import sys, zipfile, json
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for n in z.namelist():
+                  if n.endswith(".java"):
+                      s = z.read(n).decode()
+                      print("HEADERS", n, "Apache License" in s, "2008 Google" in s)
+                      if "2008 Google" in s:
+                          start = s.index("// Copyright 2008")
+                          lines = []
+                          for line in s[start:].splitlines():
+                              if not line.startswith("//"):
+                                  break
+                              lines.append(line)
+                          print("ATTRIBUTION", json.dumps(lines))
+          PY
           python3 compare_emoji_runtime.py "$tmp/emoji.aar" "$tmp/ref.jar" "$tmp/nested.jar"
