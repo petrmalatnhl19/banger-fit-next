@@ -177,17 +177,22 @@ class BackupPickerCandidateTest {
             try {
                 block(select(), bytes, select)
             } finally {
-                selectedUris.forEach { selected ->
-                    if (resolver.persistedUriPermissions.any { it.uri == selected && it.isReadPermission }) {
-                        resolver.releasePersistableUriPermission(selected, READ)
-                    }
-                }
+                releaseSelectedGrants(selectedUris)
             }
             checkNotNull(resolver.openInputStream(source)).use {
                 org.junit.Assert.assertArrayEquals(bytes, it.readBytes())
             }
         } finally {
             assertEquals(1, resolver.delete(source, null, null))
+        }
+    }
+
+    private fun releaseSelectedGrants(selectedUris: Set<Uri>) {
+        val resolver = context.contentResolver
+        selectedUris.forEach { selected ->
+            if (resolver.persistedUriPermissions.any { it.uri == selected && it.isReadPermission }) {
+                resolver.releasePersistableUriPermission(selected, READ)
+            }
         }
     }
 
