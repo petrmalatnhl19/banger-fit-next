@@ -195,6 +195,28 @@ class JournalFreshKeyRestoreCandidateTest {
     }
 
     @Test
+    fun reselectedBackupRestoresFreshlyAfterReadGrantLoss() {
+        val picker = BackupPickerCandidateTest()
+        picker.withReselectableBackup { selected, bytes, reselect ->
+            val prefix = picker.readPrefixAndRelease(selected, bytes)
+            try {
+                context.contentResolver.openInputStream(selected)?.close()
+                fail("Released read grant unexpectedly survived")
+            } catch (_: SecurityException) {
+                // A fresh user selection must precede retry.
+            }
+            val retry = reselect()
+            assertEquals(selected, retry)
+            assertTrue(context.contentResolver.persistedUriPermissions.any { it.uri == retry && it.isReadPermission })
+            // Start over at byte zero, rather than trusting an earlier incomplete buffer.
+            val complete = checkNotNull(context.contentResolver.openInputStream(retry)).use { it.readBytes() }
+            assertArrayEquals(bytes, complete)
+            assertArrayEquals(bytes.copyOf(prefix.size), prefix)
+            verifyPortableRestore(complete)
+        }
+    }
+
+    @Test
     fun portableRowAuthenticatesBeforeCreationAndReopensWithLocalKey() {
         verifyPortableRestore(portableRow())
     }
