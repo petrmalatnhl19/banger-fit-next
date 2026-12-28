@@ -146,6 +146,55 @@ class JournalFreshKeyRestoreCandidateTest {
     }
 
     @Test
+    fun revokedGrantDuringSegmentedImportPreservesExistingDatabase() {
+        val owner = directory()
+        val source = Target(directory())
+        val destination = Target(directory())
+        val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val secret = MessageDigest.getInstance("SHA-256")
+            .digest("PUBLIC 07D7 INTEROP FIXTURE".toByteArray(Charsets.US_ASCII))
+        try {
+            val original = backend(source, owner)
+            val row = ActivityJournalEntry(UUID.randomUUID(), ActivityKind.OTHER, day)
+            assertEquals(KeyActivation.INITIALIZED, JournalKeyLifecycleCandidate(original).activate(true))
+            insert(original, row)
+            assertEquals(listOf(row), rows(original))
+            val before = original.exclusive { source.evidence() }
+            val picker = BackupPickerCandidateTest()
+            picker.withSelectedBackup { selected, bytes ->
+                val prefix = picker.readPrefixAndRelease(selected, bytes)
+                val reopened = try {
+                    checkNotNull(context.contentResolver.openInputStream(selected))
+                } catch (_: SecurityException) {
+                    null
+                }
+                if (reopened != null) {
+                    val suffix = reopened.use {
+                        val input = java.io.DataInputStream(it)
+                        assertEquals(prefix.size, input.skipBytes(prefix.size))
+                        input.readBytes()
+                    }
+                    restoreRow(prefix + suffix, secret, destination, owner)
+                    fail("Revoked document reached restore")
+                }
+                assertFalse(keys.containsAlias(destination.alias))
+                assertTrue(checkNotNull(destination.directory.listFiles()).isEmpty())
+                assertArrayEquals(bytes.copyOf(prefix.size), prefix)
+            }
+            original.exclusive {
+                val after = source.evidence()
+                before.forEach { (file, bytes) -> assertArrayEquals(bytes, checkNotNull(after[file])) }
+            }
+            assertTrue(keys.containsAlias(source.alias))
+            assertEquals(listOf(row), rows(backend(source, owner)))
+        } finally {
+            secret.fill(0)
+            listOf(source.alias, destination.alias).forEach { if (keys.containsAlias(it)) keys.deleteEntry(it) }
+            listOf(source.directory, destination.directory, owner).forEach { assertTrue(it.deleteRecursively()) }
+        }
+    }
+
+    @Test
     fun portableRowAuthenticatesBeforeCreationAndReopensWithLocalKey() {
         verifyPortableRestore(portableRow())
     }
