@@ -83,6 +83,21 @@ class TranscriptTests(unittest.TestCase):
             with self.subTest(line=line), self.assertRaises(ValueError):
                 verifier.verify(self.text + line, self.expected)
 
+    def test_contradictory_failure_markers(self):
+        for marker in ('INSTRUMENTATION_STATUS: Error=runner failed',
+                       'INSTRUMENTATION_STATUS: stack=AssertionError',
+                       'INSTRUMENTATION_RESULT: stream=FAILURES!!!',
+                       '  INSTRUMENTATION_ABORTED: process died',
+                       'INSTRUMENTATION_RESULT:  shortMsg=crash',
+                       'FAILURES!!!'):
+            with self.subTest(marker=marker), self.assertRaises(ValueError):
+                verifier.verify(marker + '\n' + self.text, self.expected)
+
+    def test_normal_runner_stream(self):
+        summary = 'INSTRUMENTATION_RESULT: stream=\nTime: 3.2\n\nOK (69 tests)\n'
+        text = self.text.replace('INSTRUMENTATION_CODE:', summary + 'INSTRUMENTATION_CODE:')
+        self.assertEqual(verifier.verify(text, self.expected)['tests_passed'], 69)
+
     def test_test_after_final_rejected(self):
         with self.assertRaisesRegex(ValueError, 'Status after final'):
             verifier.verify(self.text + bundle(self.cases[0], 1, 1), self.expected)
