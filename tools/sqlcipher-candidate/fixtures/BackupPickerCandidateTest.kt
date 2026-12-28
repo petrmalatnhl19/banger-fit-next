@@ -1,6 +1,5 @@
 package cz.banger.fit.data
 
-import android.accessibilityservice.AccessibilityService
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -8,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Process
 import android.provider.DocumentsContract
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -21,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
+private const val POLL_MILLIS = 100L
 private const val PICK_BACKUP = 1
 private const val WAIT_SECONDS = 15L
 private const val READ = Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -77,7 +78,17 @@ class BackupPickerCandidateTest {
                 TimeUnit.SECONDS.toMillis(WAIT_SECONDS),
             )
             assertTrue(opened.packageName.toString().endsWith(".documentsui"))
-            assertTrue(automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+            val deadline = android.os.SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(WAIT_SECONDS)
+            while (automation.rootInActiveWindow?.packageName?.toString() != opened.packageName.toString()) {
+                check(android.os.SystemClock.elapsedRealtime() < deadline) { "Picker did not gain focus" }
+                instrumentation.waitForIdleSync()
+                android.os.SystemClock.sleep(POLL_MILLIS)
+            }
+            automation.waitForIdle(TimeUnit.SECONDS.toMillis(1), TimeUnit.SECONDS.toMillis(WAIT_SECONDS))
+            val root = checkNotNull(automation.rootInActiveWindow)
+            assertEquals(opened.packageName.toString(), root.packageName.toString())
+            assertTrue(root.childCount > 0)
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             val result = checkNotNull(activity.results.poll(WAIT_SECONDS, TimeUnit.SECONDS))
             assertEquals(Activity.RESULT_CANCELED, result.first)
             assertNull(result.second)
