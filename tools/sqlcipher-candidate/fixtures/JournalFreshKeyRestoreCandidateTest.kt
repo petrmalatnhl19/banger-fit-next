@@ -353,7 +353,21 @@ class JournalFreshKeyRestoreCandidateTest {
 
     // Android 10+ system Downloads provider. Only private pending fixture rows are touched.
     @Test
-    fun reliablePipeFailureBlocksRestoreUntilFreshRead() {
+    fun reliablePipeFailureBlocksRestoreUntilFreshRead() = verifyTransferRetry { bytes ->
+        for (length in listOf(bytes.size / 2, bytes.size)) {
+            try {
+                failedPipe(bytes, length)
+                fail("Failed transfer returned data")
+            } catch (failure: java.io.IOException) {
+                assertTrue(failure.message.orEmpty().contains("synthetic transfer failure"))
+            }
+        }
+    }
+
+    @Test
+    fun providerDeathDuringReadPreservesDatabaseAndAllowsRetry() = verifyTransferRetry(::interruptProvider)
+
+    private fun verifyTransferRetry(verifyFailure: (ByteArray) -> Unit) {
         val owner = directory()
         val source = Target(directory())
         val destination = Target(directory())
@@ -368,20 +382,9 @@ class JournalFreshKeyRestoreCandidateTest {
             insert(original, row)
             assertEquals(listOf(row), rows(original))
             val before = original.exclusive { source.evidence() }
-            for (length in listOf(bytes.size / 2, bytes.size)) {
-                val result = try {
-                    failedPipe(bytes, length)
-                } catch (failure: java.io.IOException) {
-                    assertTrue(failure.message.orEmpty().contains("synthetic transfer failure"))
-                    null
-                }
-                if (result != null) {
-                    restoreRow(result, secret, destination, owner)
-                    fail("Failed transfer reached restore")
-                }
-                assertFalse(keys.containsAlias(destination.alias))
-                assertTrue(checkNotNull(destination.directory.listFiles()).isEmpty())
-            }
+            verifyFailure(bytes)
+            assertFalse(keys.containsAlias(destination.alias))
+            assertTrue(checkNotNull(destination.directory.listFiles()).isEmpty())
             withPendingExport(bytes) { uri ->
                 val retry = readExport(uri)
                 assertArrayEquals(bytes, retry)
@@ -616,5 +619,38 @@ private fun failedPipe(bytes: ByteArray, length: Int): ByteArray {
             writer.closeWithError("synthetic transfer failure")
         }
         readBoundedExport(input)
+    }
+}
+
+private fun interruptProvider(bytes: ByteArray) {
+    val context = InstrumentationRegistry.getInstrumentation().targetContext
+    val uri = Uri.parse("content://${context.packageName}.synthetic.transfer/fixture")
+    val prefix = bytes.copyOf(bytes.size / 2)
+    val payload = android.os.Bundle().apply { putByteArray("bytes", prefix) }
+    checkNotNull(context.contentResolver.acquireUnstableContentProviderClient(uri)).use { client ->
+        val descriptor = checkNotNull(client.openFile(uri, "r"))
+        ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { input ->
+            val pid = checkNotNull(client.call("prefix", null, payload)).getInt("pid")
+            assertTrue(pid > 0 && pid != android.os.Process.myPid())
+            val received = ByteArray(prefix.size)
+            java.io.DataInputStream(input).readFully(received)
+            assertArrayEquals(prefix, received)
+            requireProviderDeath(client)
+            try {
+                readBoundedExport(input)
+                fail("Dead provider returned a clean end of stream")
+            } catch (_: java.io.IOException) {
+                assertArrayEquals(prefix, received)
+            }
+        }
+    }
+}
+
+private fun requireProviderDeath(client: android.content.ContentProviderClient) {
+    try {
+        client.call("interrupt", null, null)
+        fail("Provider survived interruption")
+    } catch (_: android.os.DeadObjectException) {
+        // The remote Binder died while the read descriptor was open.
     }
 }
