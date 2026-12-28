@@ -7,6 +7,7 @@ root = Path("core/data/build/outputs/androidTest-results/connected")
 expected = {
     "BackupPickerCandidateTest": {
         "systemPickerCancellationLeavesNoSelectionOrNewPersistedGrant",
+        "selectedBackupLosesAccessAfterReadGrantRelease",
         "documentReferenceWithoutReadGrantIsRejected",
     },
     "EncryptedJournalCandidateTest": {
