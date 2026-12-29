@@ -3,6 +3,7 @@ private class FakeBackend : RecoveryBackend {
     var valid = true
     var writes = 0
     var failAt: Phase? = null
+    var anchorOverride: AnchorObservation? = null
     var independent = true
     var unavailable = false
     var afterVerify: () -> Unit = {}
@@ -12,7 +13,7 @@ private class FakeBackend : RecoveryBackend {
     private fun record(phase: Phase) = JournalRecord(identity, (phase.ordinal - Phase.INTENT.ordinal).toLong(), phase)
     override fun journalEvidence() = if (state.journal == Phase.NONE) JournalRead.Absent
         else JournalRead.Present(record(state.journal))
-    override fun anchorEvidence(): AnchorObservation = when {
+    override fun anchorEvidence(): AnchorObservation = anchorOverride ?: when {
         unavailable -> AnchorObservation.Unavailable
         state.anchor == Phase.NONE -> AnchorObservation.Absent
         independent -> AnchorObservation.Verified(record(state.anchor))
@@ -30,7 +31,41 @@ private class FakeBackend : RecoveryBackend {
         state = state.copy(journal = next, anchor = next)
     }
 }
+
+private fun checkInterruptedStartup() {
+    val switched = FakeBackend().state.copy(policy = Policy.BLOCKED)
+    val intent = switched.copy(journal = Phase.INTENT, anchor = Phase.INTENT)
+    val staged = intent.copy(storage = Storage.STAGED)
+
+    fun verify(label: String, snapshot: Snapshot, expected: RecoveryResult,
+               overrideEvidence: AnchorObservation? = null) {
+        val backend = FakeBackend()
+        backend.state = snapshot
+        backend.anchorOverride = overrideEvidence
+        val journal = backend.journalEvidence()
+        val anchor = backend.anchorEvidence()
+        repeat(2) {
+            val coordinator = RecoveryCoordinator(RecoveryGate(), backend)
+            check(coordinator.startup() == expected) { label }
+            check(coordinator.reviewPostSwitch(false) == expected) { label }
+            check(coordinator.reviewPostSwitch(true) == expected) { label }
+            check(backend.writes == 0 && backend.state == snapshot) { label }
+            check(backend.journalEvidence() == journal && backend.anchorEvidence() == anchor) { label }
+        }
+    }
+
+    verify("staged intent", staged, RecoveryResult.REVIEW_REQUIRED)
+    verify("pointer ahead of journal", intent, RecoveryResult.HOLD)
+    verify("orphan staging", staged.copy(journal = Phase.NONE, anchor = Phase.NONE), RecoveryResult.HOLD)
+    verify("stale phase", switched.copy(anchor = Phase.INTENT), RecoveryResult.HOLD)
+    val stale = FakeBackend().identity.copy(transaction = "prior-transaction")
+    verify("same phase, stale transaction", switched, RecoveryResult.HOLD,
+        AnchorObservation.Verified(JournalRecord(stale, 1L, Phase.SWITCHED)))
+    println("PASS: five interrupted recovery cases, repeated startup and review without writes")
+}
+
 fun main() {
+    checkInterruptedStartup()
     val b = FakeBackend()
     val gate = RecoveryGate()
     val c = RecoveryCoordinator(gate, b)
