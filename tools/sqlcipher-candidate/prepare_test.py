@@ -82,6 +82,7 @@ def main():
         "PortableBackupEnvelopeCandidateTest.kt",
         "JournalPeerProbeCandidate.kt",
         "BackupPickerCandidateTest.kt",
+        "PickerWindowTrace.kt",
         "JournalActivePointerCandidate.kt",
         "JournalPolicyCandidate.kt",
         "JournalAuthenticationKeyCandidate.kt",

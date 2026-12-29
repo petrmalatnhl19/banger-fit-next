@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Process
+import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.view.accessibility.AccessibilityNodeInfo
@@ -17,6 +18,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.util.UUID
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -39,8 +41,20 @@ private fun readableSelection(context: Context, code: Int, result: Intent?): Uri
         }
 }
 
-private fun android.app.UiAutomation.pickerWindow(picker: String): AccessibilityNodeInfo? =
-    rootInActiveWindow?.takeIf { it.packageName?.toString() == picker && it.childCount > 0 }
+private fun android.app.UiAutomation.pickerWindow(
+    picker: String,
+    trace: PickerWindowTrace,
+): AccessibilityNodeInfo? {
+    val root = rootInActiveWindow
+    val state = when {
+        root == null -> PickerWindowTrace.State.MISSING
+        root.packageName?.toString() != picker -> PickerWindowTrace.State.OTHER
+        root.childCount <= 0 -> PickerWindowTrace.State.EMPTY
+        else -> PickerWindowTrace.State.POPULATED
+    }
+    trace.sample(state, SystemClock.elapsedRealtime())
+    return root.takeIf { state == PickerWindowTrace.State.POPULATED }
+}
 
 /** Non-exported test activity, only staged in the disposable instrumentation APK. */
 class SyntheticPickerActivity : Activity() {
@@ -72,7 +86,44 @@ class BackupPickerCandidateTest {
 
     private fun openAndAwaitPicker(activity: SyntheticPickerActivity, folder: Uri? = null): String {
         val automation = instrumentation.uiAutomation
-        val opened = automation.executeAndWaitForEvent(
+        val started = SystemClock.elapsedRealtime()
+        val picker = try {
+            awaitWindowEvent(activity, folder)
+        } catch (timeout: TimeoutException) {
+            val elapsed = SystemClock.elapsedRealtime() - started
+            error("DocumentsUI event timeout after ${elapsed}ms (${timeout.javaClass.simpleName})")
+        }
+        val trace = PickerWindowTrace(SystemClock.elapsedRealtime())
+        val deadline = SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(WAIT_SECONDS)
+        val quiet = TimeUnit.SECONDS.toMillis(1)
+        while (deadline - SystemClock.elapsedRealtime() > quiet) {
+            check(activity.results.isEmpty()) {
+                "Picker returned early: ${trace.report(SystemClock.elapsedRealtime())}"
+            }
+            val root = automation.pickerWindow(picker, trace)
+            if (root != null) {
+                val remaining = deadline - SystemClock.elapsedRealtime()
+                if (remaining <= quiet) break
+                awaitPickerIdle(quiet, remaining, trace)
+                if (automation.pickerWindow(picker, trace)?.windowId == root.windowId) return picker
+                trace.changedAfterIdle()
+            }
+            SystemClock.sleep(POLL_MILLIS)
+        }
+        error("DocumentsUI unstable: ${trace.report(SystemClock.elapsedRealtime())}")
+    }
+
+    private fun awaitPickerIdle(quiet: Long, remaining: Long, trace: PickerWindowTrace) {
+        try {
+            instrumentation.uiAutomation.waitForIdle(quiet, remaining)
+        } catch (timeout: TimeoutException) {
+            val summary = trace.report(SystemClock.elapsedRealtime())
+            error("DocumentsUI idle ${timeout.javaClass.simpleName}: $summary")
+        }
+    }
+
+    private fun awaitWindowEvent(activity: SyntheticPickerActivity, folder: Uri?): String {
+        val opened = instrumentation.uiAutomation.executeAndWaitForEvent(
             { instrumentation.runOnMainSync { activity.openPicker(folder) } },
             { event ->
                 event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
@@ -80,21 +131,7 @@ class BackupPickerCandidateTest {
             },
             TimeUnit.SECONDS.toMillis(WAIT_SECONDS),
         )
-        val picker = checkNotNull(opened.packageName).toString()
-        val deadline = android.os.SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(WAIT_SECONDS)
-        val quiet = TimeUnit.SECONDS.toMillis(1)
-        while (deadline - android.os.SystemClock.elapsedRealtime() > quiet) {
-            check(activity.results.isEmpty()) { "Picker returned before interaction" }
-            val root = automation.pickerWindow(picker)
-            if (root != null) {
-                val remaining = deadline - android.os.SystemClock.elapsedRealtime()
-                if (remaining <= quiet) break
-                automation.waitForIdle(quiet, remaining)
-                if (automation.pickerWindow(picker)?.windowId == root.windowId) return picker
-            }
-            android.os.SystemClock.sleep(POLL_MILLIS)
-        }
-        error("DocumentsUI did not retain a populated active window")
+        return checkNotNull(opened.packageName).toString()
     }
 
     private fun visibleFixture(name: String, picker: String): AccessibilityNodeInfo? {

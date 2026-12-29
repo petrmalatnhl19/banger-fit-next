@@ -13,6 +13,8 @@ sources+=(InitialProfile.kt InitialProfileTest.kt)
 tests+=(InitialProfileTestKt)
 sources+=(DirectoryFixture.kt InitialDirectoryTest.kt)
 tests+=(InitialDirectoryTestKt)
+sources+=("$fixtures/PickerWindowTrace.kt" PickerWindowTraceTest.kt)
+tests+=(cz.banger.fit.data.PickerWindowTraceTestKt)
 kotlinc -version
 java -version
 timeout 120 kotlinc "${sources[@]}" -include-runtime -d "$tmp/tests.jar"
