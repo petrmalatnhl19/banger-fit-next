@@ -130,6 +130,11 @@ def verify_report(report, required):
 def verify_directory(directory, *, inventory=False):
     matrix = {**expected, "RoomJournalRepositoryTest": room_names()}
     if inventory:
+        matrix["JournalRepositoryAccessTest"] = {
+            "deniedAccessDiffersFromEmptyMissingAndDuplicate",
+            "changedGenerationRollsBackInsertAndDelete",
+            "cancelledDeletePreservesCommittedActivity",
+        }
         matrix["JournalInventoryCandidateTest"] = {
             "remoteLockBlocksInventoryUntilPeerDeath",
             "missingAndBusyLockLeaveStorageUnchanged",
