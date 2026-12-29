@@ -21,7 +21,7 @@ class JournalInventoryCandidateTest {
     private fun aliases(keys: KeyStore) = keys.aliases().asSequence().toSet()
 
     private fun fixture(block: (Path, KeyStore) -> Unit) {
-        val root = Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-inventory-").toRealPath()
+        val root = Files.createTempDirectory(context.noBackupFilesDir.toPath(), "synthetic-integrated-").toRealPath()
         try {
             block(root, KeyStore.getInstance("AndroidKeyStore").apply { load(null) })
         } finally {
@@ -80,5 +80,30 @@ class JournalInventoryCandidateTest {
                 check(!keys.containsAlias(alias))
             }
         }
+    }
+
+    @Test
+    fun remoteLockBlocksInventoryUntilPeerDeath() = fixture { root, keys ->
+        val lock = Files.write(root.resolve("journal.lock"), byteArrayOf(7))
+        val peer = JournalPeerProbeCandidate(context)
+        val intent = peer.peerIntent().putExtra("pendingDirectory", root.fileName.toString())
+        val names = aliases(keys)
+        val expected = mapOf(
+            "journal.lock" to listOf(7.toByte()),
+            "initialization.marker" to listOf(1.toByte()),
+        )
+        var checks = 0
+        peer.bindAndTerminate(intent, lock.toFile()) {
+            repeat(2) {
+                val report = JournalInventoryCandidate(root, root, keys).inspect()
+                check(report.status == Status.UNAVAILABLE && report.reason == JournalInventoryCandidate.Reason.BUSY)
+                check(report.ownerEntries.isEmpty() && report.generationEntries.isEmpty())
+                check(files(root) == expected && aliases(keys) == names)
+                checks++
+            }
+        }
+        check(checks == 2)
+        inspect(root, keys, Status.EVIDENCE)
+        check(files(root) == expected && aliases(keys) == names)
     }
 }
