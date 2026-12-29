@@ -253,3 +253,13 @@ Local run: `python3 -m unittest test_restore_attempt_study test_offline_restore_
 Scope: one process, one owner, synthetic events and object identity only. F6.18 predicates alone remain reusable. No persistent ownership, crash recovery guarantee, Android execution, independent freshness evidence or CI result claimed. Release HOLD.
 
 F6.20 proposal: test the gap between handoff and durable intent using existing synthetic file boundaries. Distinguish cancellation before handoff from restart review after intent. Do not retry a swap automatically.
+
+## F6.20 — Process exit across consent and intent, 2026-12-29
+
+[POSIX handoff tests](test_restore_handoff_study.py) join the F6.19 owner to the synthetic file swap under exclusive access. Local Python unittest discovery in the isolated six-suite workspace passed 39/39 (2 new methods, 37 regression). Run the new cases with `python3 -m unittest test_restore_handoff_study` from this directory.
+
+Ten child exits, each followed by two fresh in-memory owner checks in the parent. Cancellation, before consumption, after consumption and before intent left identical files. These histories cannot be distinguished on disk. No automatic retry. A fresh explicit attempt was required in the harness. Six later exits retained both payloads and blocked even newly presented consent: one incomplete intent, three old-active review states and two new-active review states. The blocked ticket was also invalidated.
+
+Test harness only. A process exit preserves OS caches and cannot establish power-loss durability. No independent checkpoint, cross-process exclusion, production wiring, Android execution or CI result inferred. Release HOLD.
+
+F6.21 proposal: compare these host outcomes with the Kotlin startup and transaction gates, identify any mismatches and prioritize outstanding integration evidence before adding further simulations.
