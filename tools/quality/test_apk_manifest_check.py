@@ -91,3 +91,22 @@ class ManifestPolicyTest(unittest.TestCase):
         app = r.find("application")
         app.remove(app.find("activity"))
         self.assertTrue(validate(r, "qa"))
+
+    def test_unreviewed_application_entry_points(self):
+        for attr, value in (("backupAgent", ".Backup"), ("manageSpaceActivity", ".Manage"),
+                            ("restoreAnyVersion", "true"), ("fullBackupOnly", "true")):
+            root = manifest("release")
+            root.find("application").set(A + attr, value)
+            with self.subTest(attr=attr):
+                self.assertTrue(validate(root, "release"))
+
+    def test_no_startup_provider_delegation(self):
+        for mode in ("grantUriPermissions", "grant-uri-permission", "path-permission"):
+            root = manifest("release")
+            provider = root.find("application/provider")
+            if mode == "grantUriPermissions":
+                provider.set(A + mode, "true")
+            else:
+                ET.SubElement(provider, mode, {A + "pathPrefix": "/"})
+            with self.subTest(mode=mode):
+                self.assertTrue(validate(root, "release"))
