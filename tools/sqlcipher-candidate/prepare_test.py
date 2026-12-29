@@ -62,6 +62,7 @@ def main():
         "KeyLifecycleCoordinatorCandidateTest.kt",
         "JournalExclusiveLockCandidate.kt",
         "JournalExclusiveLockCandidateTest.kt",
+        "JournalInventoryCandidate.kt",
         "JournalCrossProcessCandidateTest.kt",
         "JournalFileStateCandidate.kt",
         "JournalFileStateCandidateTest.kt",
