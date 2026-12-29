@@ -37,8 +37,12 @@ def resource_path(table, name):
         r"0x[0-9a-fA-F]+\s+(?:[\w.]+:)?xml/" + re.escape(name) + r"(?=\s|$)", block)]
     if len(matches) != 1:
         raise ValueError("Missing or ambiguous XML resource: " + name)
+    # Only the default configuration is decoded by the current APK workflow.
+    if len(re.findall(r"(?m)^[ \t]*\(", matches[0])) != 1:
+        raise ValueError("Unexpected XML configuration: " + name)
     paths = re.findall(r"(?m)^\s*\(\)\s+\(file\)\s+(res/[\w./-]+)\s+type=XML\s*$", matches[0])
-    if len(paths) != 1 or ".." in paths[0].split("/"):
+    if (len(paths) != 1 or not paths[0].endswith(".xml")
+            or any(part in {"", ".", ".."} for part in paths[0].split("/"))):
         raise ValueError("Missing or ambiguous XML path: " + name)
     return "/" + paths[0]
 
