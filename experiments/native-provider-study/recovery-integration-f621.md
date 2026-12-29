@@ -111,3 +111,13 @@ Supersedes the pending result above. [Foundation 189](https://github.com/petrmal
 - [Host 275](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52477831529) passed 16 Kotlin programs and 88 Python checks.
 
 This closes the disposable emulator inventory test only. Physical ARM64 16 KiB remains open with the historical F6.02 matrix unchanged. Release HOLD. Next: verify inventory under contention from the existing separate Android process fixture, including preservation after release. Same-thread rejection does not establish cross-process exclusion.
+
+### F6.28 — Cross-process inventory, 2026-12-29
+
+[Foundation 190, attempt 2](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52517025036/job/162485838970) passed at 2faa5d8a28ffaf00443bb921efdc74261bceffd9 on API 35 x86_64, 16384-byte pages, linker compatibility off and package compatibility disabled. Replayed the XML from artifact 18144398956 against the exact per-device validator. 72/72 in 19 classes, no failures, errors or skips. All three inventory cases ran. Separate cold copy recovery passed. Host regression 277 passed 16 programs and 88 checks.
+
+The new remoteLockBlocksInventoryUntilPeerDeath case ran once. A distinct PID held the owner lock. Two reads returned unavailable/busy with no file listings. After Binder death, inventory twice reported evidence. Lock bytes, pending marker and alias names remained unchanged. This tests synthetic files and alias names, not a live user database or key material.
+
+[Attempt 1](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52517025036/job/162476710462) artifact 18144186864 reported instrumentation aborted after 31 tests. Logcat recorded system_server SIGSEGV during the pointer-switch scenario before the new case. Root cause unresolved. Same-source rerun passed. Preserve this failure for comparison if it recurs.
+
+Release HOLD. Physical ARM64 16 KiB remains open. Next review the remaining integration gates and prioritize initial-generation continuity before production writes.
