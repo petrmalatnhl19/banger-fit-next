@@ -22,10 +22,17 @@ private const val LIGHT_FOREGROUND = 0xFF24152FL
 private const val LIGHT_SURFACE_VARIANT = 0xFFF0E7F5L
 private const val LIGHT_OUTLINE = 0xFF806A91L
 
+private const val DARK_PRIMARY_CONTAINER = 0xFF3B245BL
+private const val DARK_ON_PRIMARY_CONTAINER = 0xFFF6E9FFL
+private const val LIGHT_PRIMARY_CONTAINER = 0xFFEADAF8L
+private const val LIGHT_ON_PRIMARY_CONTAINER = 0xFF32154FL
+
 private val Dark =
     darkColorScheme(
         primary = Color(DARK_PRIMARY),
         onPrimary = Color(DARK_ON_PRIMARY),
+        primaryContainer = Color(DARK_PRIMARY_CONTAINER),
+        onPrimaryContainer = Color(DARK_ON_PRIMARY_CONTAINER),
         background = Color(DARK_BACKGROUND),
         onBackground = Color(DARK_FOREGROUND),
         surface = Color(DARK_SURFACE),
@@ -38,6 +45,8 @@ private val Light =
     lightColorScheme(
         primary = Color(LIGHT_PRIMARY),
         onPrimary = Color.White,
+        primaryContainer = Color(LIGHT_PRIMARY_CONTAINER),
+        onPrimaryContainer = Color(LIGHT_ON_PRIMARY_CONTAINER),
         background = Color(LIGHT_BACKGROUND),
         onBackground = Color(LIGHT_FOREGROUND),
         surface = Color.White,
@@ -52,5 +61,5 @@ fun BangerTheme(
     dark: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(colorScheme = if (dark) Dark else Light, content = content)
+    MaterialTheme(colorScheme = if (dark) Dark else Light, typography = bangerTypography, content = content)
 }
