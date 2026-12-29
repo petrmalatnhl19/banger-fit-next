@@ -146,3 +146,13 @@ Code 16a4cdb5c01559c237ed17a0f0ddc547a88361f7. [Host 280](https://github.com/pet
 [JournalRepositoryAccessTest](../../tools/sqlcipher-candidate/fixtures/JournalRepositoryAccessTest.kt) uses the real suspend repository inside a Room transaction on a disposable fixture. The three cases distinguish stale admission from empty history, duplicate insertion and missing deletion, check rollback after injected generation changes, and cancel a delete before commit. The injected counter is not independent continuity evidence. The blocking test harness must not be used on the UI thread.
 
 Pending: run Foundation validation on engineering/07d6-backup-recovery-study with mode room-integration. Require 75 exact x86_64 cases including three repository and three inventory cases, with zero skipped, failed or errored. Recheck cross-process behavior and force-stop recovery after the gate change. Historical F6.02 remains 69. No Android execution claimed. Production HOLD.
+
+### F6.30 — Android repository verification, 2026-12-29
+
+[Foundation 191 attempt 2](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52524629960/job/162507795283) passed on 29d8af3e251f5419789570d3a963836128701a50. Replayed artifact 18147063917 XML against the pinned per-device validator. Exact 75/75, zero failures, errors or skips. x86_64, 16384-byte pages, linker compatibility false and package compatibility disabled. Separate cold copy recovery after force-stop passed.
+
+All three JournalRepositoryAccessTest cases passed using the real repository on synthetic data. Stale admission was distinguishable from empty history, duplicate insert and missing deletion. An injected generation change rolled back insert and delete. Cancelling a delete preserved the committed row. The three inventory cases including remote lock contention passed again.
+
+[Attempt 1](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52524629960/job/162502458508) artifact 18146054186 recorded a system crash with zero instrumentation results. The same-source rerun completed despite a separate SIGSEGV in com.google.android.gms.persistent in logcat. No causal link established. Track emulator reliability independently.
+
+Only the isolated repository exercise is complete. Production HOLD. Next review the initial-generation trust decision before connecting the app. No durable reference, physical ARM64 16 KiB qualification or production integration is established by this run.
