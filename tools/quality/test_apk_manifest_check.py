@@ -29,6 +29,36 @@ class ManifestPolicyTest(unittest.TestCase):
             with self.subTest(v=v):
                 self.assertEqual(validate(manifest(v), v), [])
 
+    def test_shared_uid_and_package_queries(self):
+        for v in IDS:
+            r = manifest(v)
+            r.set(A + "sharedUserId", "example.shared")
+            self.assertTrue(validate(r, v))
+            r = manifest(v)
+            ET.SubElement(ET.SubElement(r, "queries"), "package", {A + "name": "example.other"})
+            self.assertTrue(validate(r, v))
+
+    def test_pre_unlock_access(self):
+        for path in ("application", "application/provider", "application/activity", "application/receiver"):
+            with self.subTest(path=path):
+                r = manifest("qa")
+                r.find(path).set(A + "directBootAware", "true")
+                self.assertTrue(validate(r, "qa"))
+        r = manifest("release")
+        r.find("application").set(A + "defaultToDeviceProtectedStorage", "true")
+        self.assertTrue(validate(r, "release"))
+
+    def test_release_shell_profiling(self):
+        r = manifest("release")
+        ET.SubElement(r.find("application"), "profileable", {A + "shell": "true"})
+        self.assertTrue(validate(r, "release"))
+
+    def test_explicit_disabled_boot_flags(self):
+        r = manifest("release")
+        r.find("application/receiver").set(A + "directBootAware", "false")
+        r.find("application").set(A + "defaultToDeviceProtectedStorage", "false")
+        self.assertEqual(validate(r, "release"), [])
+
     def test_wrong_package(self):
         self.assertTrue(validate(manifest("qa"), "release"))
 
