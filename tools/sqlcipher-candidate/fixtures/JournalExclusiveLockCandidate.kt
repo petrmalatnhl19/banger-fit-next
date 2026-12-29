@@ -7,7 +7,7 @@ import java.nio.channels.OverlappingFileLockException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.StandardOpenOption
-import java.util.concurrent.locks.ReentrantLock
+import java.util.concurrent.atomic.AtomicBoolean
 
 internal class JournalBusyException(cause: Throwable? = null) : IllegalStateException("Journal is busy", cause)
 
@@ -20,7 +20,7 @@ internal class JournalExclusiveLockCandidate(private val lockFile: File) {
     // One journal per app; serialize all initialization attempts in this process.
     // Avoid even opening a competing descriptor while a file lock is held.
     private companion object {
-        val processGate = ReentrantLock()
+        val processGate = AtomicBoolean(false)
     }
 
     fun <T> exclusive(block: () -> T): T = guarded { withFileLock(block) }
@@ -36,11 +36,11 @@ internal class JournalExclusiveLockCandidate(private val lockFile: File) {
     }
 
     private fun <T> guarded(block: () -> T): T {
-        if (processGate.isHeldByCurrentThread || !processGate.tryLock()) throw JournalBusyException()
+        if (!processGate.compareAndSet(false, true)) throw JournalBusyException()
         return try {
             block()
         } finally {
-            processGate.unlock()
+            processGate.set(false)
         }
     }
 
