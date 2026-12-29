@@ -88,5 +88,13 @@
     "source": "Exact file blob: 62161bb202bb868e9f43c47f18bfd9aa752fd74b",
     "object": "62161bb202bb868e9f43c47f18bfd9aa752fd74b",
     "type": "blob"
+  },
+  {
+    "path": "experiments/native-provider-study/verify_openssl_source.py",
+    "commit": "84287138312dd3fdc23f7524856aece991b52f67",
+    "blob": "89191980303ac8af4391290e3934eec01312fa44",
+    "line": 13,
+    "rule": "generic-api-key",
+    "line_sha256": "9c1d06ac70c8973c9d4127e209dec02cb96433a95134deac716737af07f26c1a"
   }
 ]

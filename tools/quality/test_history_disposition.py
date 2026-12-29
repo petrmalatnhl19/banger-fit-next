@@ -1,5 +1,6 @@
+import hashlib
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import subprocess
 from pathlib import Path
 
@@ -19,7 +20,7 @@ class HistoryDispositionTest(unittest.TestCase):
                     "Commit": self.entry["commit"]}
 
     def test_exact_git_and_blob_cases_all_reviewed_objects(self):
-        for entry in REVIEW:
+        for entry in (e for e in REVIEW if e.get("rule", RULE) == RULE):
             self.entry = entry
             self.data = [""] * entry["line"]
             self.data[-1] = entry["source"]
@@ -49,13 +50,41 @@ class HistoryDispositionTest(unittest.TestCase):
         self.git.side_effect = subprocess.CalledProcessError(1, ["git"])
         self.assertIsNone(reviewed_location("git", self.row, self.git))
 
+    def test_public_bundle_review_requires_exact_identity_and_line(self):
+        actual = next(e for e in REVIEW if e.get("rule") == "generic-api-key")
+        # A synthetic checksum exercises the exact-line matcher without
+        # duplicating the reviewed historical literal in the test source.
+        line = 'KEY_BUNDLE_SHA256 = "' + "a" * 64 + '"'
+        entry = dict(actual, line_sha256=hashlib.sha256(line.encode()).hexdigest())
+        data = "\n".join([""] * (entry["line"] - 1) + [line]).encode()
+        row = {"RuleID": entry["rule"], "StartLine": entry["line"],
+               "EndLine": entry["line"], "File": entry["path"], "Commit": entry["commit"]}
+        runner = Mock(side_effect=lambda *a: entry["blob"].encode()
+                      if a[0] == "rev-parse" else data)
+        with patch("history_disposition.REVIEW", [entry]):
+            self.assertEqual(reviewed_location("git", row, runner), key(entry))
+            directory = dict(row, File=f"/scan/blobs/{entry['blob']}/{Path(entry['path']).name}",
+                             Commit="")
+            self.assertEqual(reviewed_location("dir", directory, runner), key(entry))
+            for change in ({"RuleID": RULE}, {"File": "other.py"}, {"Commit": "b" * 40},
+                           {"StartLine": 12, "EndLine": 12}, {"EndLine": 14}):
+                self.assertIsNone(reviewed_location("git", dict(row, **change), runner))
+            self.assertIsNone(reviewed_location("dir", dict(directory, Commit=entry["commit"]), runner))
+            self.assertIsNone(reviewed_location("dir", dict(directory, File="/scan/blobs/other/file.py"), runner))
+            self.assertIsNone(reviewed_location("git", row, Mock(return_value=b"other")))
+            runner.side_effect = lambda *a: entry["blob"].encode() if a[0] == "rev-parse" else data + b" altered"
+            self.assertIsNone(reviewed_location("git", row, runner))
+            self.assertIsNone(reviewed_location("dir", directory, runner))
+            runner.side_effect = subprocess.CalledProcessError(1, ["git"])
+            self.assertIsNone(reviewed_location("git", row, runner))
+
     def test_gate_requires_exact_both_sets(self):
         locations = [{"review_key": n, "disposition": "reviewed_false_positive"}
                      for n in sorted(EXPECTED)]
         scan = {"status": "findings", "exit_code": 42, "finding_count": len(EXPECTED),
                 "locations": locations}
         self.assertEqual(gate({"git": scan, "dir": scan}), "pass_reviewed_false_positives")
-        self.assertEqual(gate({"git": scan, "dir": dict(scan, finding_count=11)}), "blocked")
+        self.assertEqual(gate({"git": scan, "dir": dict(scan, finding_count=len(EXPECTED) + 1)}), "blocked")
         self.assertEqual(gate({"git": scan, "dir": dict(scan, exit_code=1)}), "blocked")
         duplicate = [locations[0]] * len(EXPECTED)
         self.assertEqual(gate({"git": scan, "dir": dict(scan, locations=duplicate)}), "blocked")
