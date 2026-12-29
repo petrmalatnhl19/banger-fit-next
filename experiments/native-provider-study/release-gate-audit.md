@@ -202,3 +202,34 @@ Both export orders yield the same comparison against a fixed trusted reference. 
 Seven file boundaries plus two simulated reference boundaries were interrupted by exceptions. Two read-only startup evaluations per case preserved all captured files and both original payloads. Before intent the original remained selected. Pending work stayed on HOLD. These are repeated reads, not Android restarts or hardware durability tests. The reference is an in-memory assumption. Coordinated replay still produces an apparent match.
 
 Next F6.17: define the offline recovery decision table for unavailable history, lost keys, confirmed first use and deliberate historical import. Separate ability to read an export from permission to replace local data. No production integration or independent checkpoint yet. Release HOLD.
+
+## F6.17 — Proposed offline recovery decisions, 2026-12-29
+
+Scope: decision contract only. Apply [startup and key custody](android-recovery-architecture-study.md) before the [restore sequence](restore_contract_model.py). Destination safety, local journal continuity and export age are separate questions. No decision below grants automatic replacement.
+
+### Destination checks in priority order
+
+| Observation | Decision | Permitted action |
+| --- | --- | --- |
+| Pending intent, interrupted switch, conflicting evidence or missing required local transaction reference | REVIEW_REQUIRED | Retain both generations, keys and journal. Block new imports and background writes. Reconcile the interrupted transaction first. |
+| Existing data with a missing or unusable key, unreadable storage or uncertain inventory | UNKNOWN | Preserve originals. Never regenerate a key over an existing generation or reset automatically. A separately readable export cannot authorize overwriting this destination. |
+| Existing readable database with consistent local state | EXISTING | Read-only preflight. Require verified safety copy under exclusive access before staging can be accepted. |
+| Confirmed first use with verified absence of all local recovery evidence and runtime writes blocked | VERIFIED_EMPTY | Offer explicit creation or restore. Recheck emptiness under exclusive access. No automatic initialization. |
+| Reinstall or replacement phone | UNKNOWN until independently checked | An empty directory alone proves nothing. If all local absence checks pass, allow the verified-empty path after explicit selection. Keep source history unknown unless independently established. |
+| Anything else | UNKNOWN | Preserve evidence and stop. |
+
+### Export checks after destination classification
+
+| Evidence | User decision |
+| --- | --- |
+| Unreadable, unauthenticated or invalid content | Stop before staging. Allow selection of another file. No override. |
+| Matches trusted checkpoint | Offer normal restore review. A match does not establish that local edits are included. |
+| Older in the same lineage | Label historical. Require a deliberate historical selection in addition to final confirmation. Preserve the current checkpoint and record any approved import as a new local generation. |
+| No comparable source history or higher unconfirmed sequence | Display “Aktuálnost zálohy nelze ověřit.” Allow isolated preview after validation. On a verified-empty destination require explicit acknowledgement before import. On existing data keep replacement blocked pending a reviewed policy. |
+| Known fork or different lineage | Keep separate from ordinary restore. No automatic merge or replacement, even if the comparison model returns UNKNOWN. |
+
+Before any swap require explicit preparation, quiescence, baseline verification, staged reopen with a new local key and a distinct final confirmation bound to the exact export and destination generation. Recheck under the same owner. Changes invalidate confirmation. Cancellation before intent preserves the active data. After intent require review. Keep background writes blocked until startup and recovery checks pass. Never lower a trusted reference to the imported version.
+
+Local baseline at 65d32893332a669f7bc5b9bdbec7eab2b5954a5c: 22/22 existing Python tests passed across test_restore_contract_model, test_restore_freshness_study and test_restore_swap_study. These suites do not implement this table. No Android execution or independent reference provider. Release HOLD.
+
+F6.18 proposal: exercise the combined decision table in an isolated host model, including conflict precedence, explicit historical choice, changed input after confirmation and preservation on denial. Keep production wiring separate.
