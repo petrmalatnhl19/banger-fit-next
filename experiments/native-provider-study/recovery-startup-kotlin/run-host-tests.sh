@@ -6,6 +6,9 @@ tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 sources=(RecoveryClassifier.kt ClassifierTest.kt GenerationGate.kt GenerationGateTest.kt RecoveryCoordinator.kt CoordinatorTest.kt KeyLifecycle.kt KeyLifecycleTest.kt TransactionEvidence.kt TransactionEvidenceTest.kt JournalRecord.kt JournalRecordTest.kt JournalCodec.kt JournalCodecTest.kt JournalAuthenticator.kt JournalAuthenticatorTest.kt JournalFileStore.kt JournalFileStoreTest.kt JournalAnchor.kt JournalAnchorTest.kt JournalRestartTest.kt RecoveryWriteAdmission.kt RecoveryWriteAdmissionTest.kt RecoveryTransactionAdmission.kt RecoveryTransactionAdmissionTest.kt VerifiedGenerationResolver.kt VerifiedGenerationResolverTest.kt VerifiedRecoveryTransactionOwner.kt VerifiedRecoveryTransactionOwnerTest.kt)
 tests=(ClassifierTestKt GenerationGateTestKt CoordinatorTestKt KeyLifecycleTestKt TransactionEvidenceTestKt JournalRecordTestKt JournalCodecTestKt JournalAuthenticatorTestKt JournalFileStoreTestKt JournalAnchorTestKt JournalRestartTestKt RecoveryWriteAdmissionTestKt RecoveryTransactionAdmissionTestKt VerifiedGenerationResolverTestKt VerifiedRecoveryTransactionOwnerTestKt)
+fixtures=../../../tools/sqlcipher-candidate/fixtures
+sources+=("$fixtures/JournalExclusiveLockCandidate.kt" "$fixtures/JournalInventoryCandidate.kt" JournalInventoryTest.kt)
+tests+=(cz.banger.fit.data.JournalInventoryTestKt)
 kotlinc -version
 java -version
 timeout 120 kotlinc "${sources[@]}" -include-runtime -d "$tmp/tests.jar"
