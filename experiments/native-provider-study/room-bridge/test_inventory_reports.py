@@ -21,13 +21,15 @@ class InventoryReports(unittest.TestCase):
         matrix = dict(manifest["expected"], RoomJournalRepositoryTest=manifest["room_names"]())
         self.base = [(cls, name) for cls, names in matrix.items() for name in sorted(names)]
         self.extra = []
-        for cls in (CLASS, "JournalRepositoryAccessTest"):
+        for cls, count in ((CLASS, 3), ("JournalRepositoryAccessTest", 3), ("InitialReservationTest", 1)):
             source = (TOOLS / "fixtures" / (cls + ".kt")).read_text(encoding="utf-8")
             methods = re.findall(r"@Test\s+fun (\w+)", source)
-            self.assertEqual(len(set(methods)), 3)
+            self.assertEqual(len(methods), count, cls)
+            self.assertEqual(len(set(methods)), count, cls)
             self.extra.extend((cls, method) for method in methods)
         self.assertEqual(len(self.base), 69)
         self.full = self.base + self.extra
+        self.assertEqual(len(self.full), 76)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.cwd = Path(tmp.name)
@@ -60,11 +62,20 @@ class InventoryReports(unittest.TestCase):
         self.verify("", True)
         self.verify("arm64-v8a", True)
         self.verify("x86_64", False)
-        self.report(self.full[:-3])
+        self.report([case for case in self.full if case[0] != "JournalRepositoryAccessTest"])
         self.verify("x86_64", False)
         self.report(self.full)
         self.verify("x86_64", True)
         self.verify("arm64-v8a", False)
+
+    def test_reservation_required_on_each_x86_device(self):
+        self.report(self.full)
+        legacy = [case for case in self.full if case[0] != "InitialReservationTest"]
+        self.assertEqual(len(legacy), 75)
+        self.report(legacy, device="two")
+        self.verify("x86_64", False)
+        self.report(self.full, device="two")
+        self.verify("x86_64", True)
 
     def test_missing_duplicate_or_skipped(self):
         for cases in (self.full[:-1], self.full[:-1] + self.extra[:1], self.full + self.extra):
