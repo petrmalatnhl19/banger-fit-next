@@ -233,3 +233,13 @@ Before any swap require explicit preparation, quiescence, baseline verification,
 Local baseline at 65d32893332a669f7bc5b9bdbec7eab2b5954a5c: 22/22 existing Python tests passed across test_restore_contract_model, test_restore_freshness_study and test_restore_swap_study. These suites do not implement this table. No Android execution or independent reference provider. Release HOLD.
 
 F6.18 proposal: exercise the combined decision table in an isolated host model, including conflict precedence, explicit historical choice, changed input after confirmation and preservation on denial. Keep production wiring separate.
+
+## F6.18 — Offline decision model, 2026-12-29
+
+[Policy](offline_restore_policy.py) and [tests](test_offline_restore_policy.py) consume synthetic classifications and the existing restore sequence. Pending recovery or untrusted local continuity takes priority. Known forks must be classified as CONFLICT before age comparison. A verified-empty target does not need an old database key. A missing key on an existing target blocks preparation.
+
+Local command in this directory: `python3 -m unittest test_offline_restore_policy test_restore_contract_model test_restore_freshness_study test_restore_swap_study`. 28/28 passed (6 new, 22 regression). One test exhausts 480 decision combinations. Final confirmation is distinct from historical selection or acknowledgement. Eight changed observations denied intent with the synthetic state preserved.
+
+Limits: identities, validated classifications, staged state and exclusive ownership are supplied by the harness. Equality checks cannot prove provenance, detect a change that was reversed, enforce one-time consumption or persist an independent checkpoint. No Android execution, production authorization or CI result inferred. Release HOLD.
+
+Next F6.19: bind staged evidence to the exact preparation attempt and exercise cancellation, repeated confirmation use and stale sessions before any production integration.
