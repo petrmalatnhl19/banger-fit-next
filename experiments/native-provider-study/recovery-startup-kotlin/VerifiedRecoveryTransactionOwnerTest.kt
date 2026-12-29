@@ -26,7 +26,52 @@ private class VerifiedBackendFixture : VerifiedRecoveryBackend {
     }
 }
 
+// Startup candidates must not turn missing history into ordinary write permission.
+private fun verifyInitialWriteBoundary() {
+    val backend = VerifiedBackendFixture()
+    val admission = RecoveryTransactionAdmission(VerifiedRecoveryTransactionOwner(backend))
+    val empty = Snapshot(Storage.EMPTY, Keys.ABSENT, Phase.NONE, Phase.NONE, Identity.MATCH, Policy.BLOCKED)
+    val existing = empty.copy(storage = Storage.EXISTING, keys = Keys.EXISTING_VERIFIED)
+    check(classify(empty) == Decision.FRESH_ELIGIBLE)
+    check(classify(existing) == Decision.EXISTING_CANDIDATE)
+    check(classify(existing.copy(keys = Keys.UNKNOWN)) == Decision.HOLD)
+    check(classify(empty.copy(storage = Storage.STAGED)) == Decision.HOLD)
+
+    val absent = JournalRead.Absent
+    val noAnchor = AnchorObservation.Absent
+    check(compareAnchor(absent, noAnchor) == AnchorDecision.NO_TRANSACTION_EVIDENCE)
+    val incomplete = listOf(
+        absent to noAnchor,
+        absent to AnchorObservation.Unavailable,
+        absent to AnchorObservation.Verified(backend.record),
+        JournalRead.Present(backend.record) to noAnchor,
+        JournalRead.Unavailable to noAnchor,
+        JournalRead.Invalid to noAnchor,
+    )
+    var denied = 0
+    for ((journal, anchor) in incomplete) {
+        backend.journalState = journal
+        backend.anchorState = anchor
+        for (binding in listOf(null, backend.record.identity.old, backend.binding)) {
+            backend.active = binding
+            for (expected in 0L..2L) {
+                check(!admission.commit(expected) { error("missing history admitted a mutation") })
+                check(backend.writes == 0)
+                denied++
+            }
+        }
+    }
+    check(denied == 54)
+    backend.journalState = JournalRead.Present(backend.record)
+    backend.anchorState = AnchorObservation.Verified(backend.record)
+    backend.active = backend.binding
+    check(admission.commit(2) {})
+    check(backend.writes == 1)
+    println("PASS: initial write boundary, 54 denials and verified recovery control")
+}
+
 fun main() {
+    verifyInitialWriteBoundary()
     val backend = VerifiedBackendFixture()
     val admission = RecoveryTransactionAdmission(VerifiedRecoveryTransactionOwner(backend))
     check(!admission.commit(1) { error("stale") })
