@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 1.2 — 2026-12-29
+
+Visual Alpha 1.2: persistent localized development status in header and compact decorative hero; regression for status on all destinations. [Visual Alpha 1.2 evidence](docs/audits/06d/VISUAL_ALPHA1_HOME_CLARITY.md).
+
 ## Visual Alpha 1 — 2026-12-29
 
 UI-only: distinguished Coach tab, minimum navigation height, direct localized Home Coach shortcut and expanded selection regression. No real coaching, data or dependency changes. [Visual Alpha 1 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_NAVIGATION.md).

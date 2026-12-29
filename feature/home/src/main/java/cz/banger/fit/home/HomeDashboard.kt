@@ -60,12 +60,12 @@ private fun HomeActivitiesCard(onClick: () -> Unit) {
             Image(
                 painter = painterResource(R.drawable.banger_motion_art),
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth().height(60.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 contentScale = ContentScale.FillBounds,
             )
             Column(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
                     stringResource(R.string.preview_title),

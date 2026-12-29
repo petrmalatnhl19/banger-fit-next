@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 1.2 — 2026-12-29
+
+Visual Alpha 1.2: preserve Coach route, make preview status visible before scroll, then full native verification and visual review. [Visual Alpha 1.2 evidence](docs/audits/06d/VISUAL_ALPHA1_HOME_CLARITY.md).
+
 ## Visual Alpha 1 — 2026-12-29
 
 Visual Alpha 1: prioritize existing UI shell and explicit Coach entry, then full native Foundation validation and visual review before further UI slices. Keep isolated from recovery and release. [Visual Alpha 1 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_NAVIGATION.md).

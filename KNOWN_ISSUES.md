@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 1.2 — 2026-12-29
+
+Run #199 compact Home detailed preview notice was below first viewport but scroll-accessible. New persistent status/compact hero candidate awaits device proof; large font/TalkBack, physical and licensing gates remain open. [Visual Alpha 1.2 evidence](docs/audits/06d/VISUAL_ALPHA1_HOME_CLARITY.md).
+
 ## Visual Alpha 1 — 2026-12-29
 
 Visual Alpha 1 candidate: actual Android rendering, compact screen and large font/TalkBack still unverified on this change; no APK distribution pending release/notice/physical-device gates. [Visual Alpha 1 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_NAVIGATION.md).

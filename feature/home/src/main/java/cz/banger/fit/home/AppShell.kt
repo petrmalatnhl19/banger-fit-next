@@ -95,10 +95,18 @@ private fun ShellHeader(onNavigate: (ShellDestination) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             PreviewGlyph(R.drawable.banger_brand, Modifier.size(36.dp))
-            Text(
-                text = stringResource(R.string.foundation_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.foundation_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(R.string.preview_status),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.testTag("preview_header_status"),
+                )
+            }
         }
         TextButton(
             onClick = { onNavigate(ShellDestination.SETTINGS) },

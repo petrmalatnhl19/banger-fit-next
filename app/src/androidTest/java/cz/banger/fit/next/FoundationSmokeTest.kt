@@ -35,6 +35,17 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("preview_notice").performScrollTo().assertIsDisplayed()
     }
 
+    @Test fun previewStatusRemainsVisibleAcrossPagesAndScroll() {
+        compose.onNodeWithTag("preview_header_status").assertIsDisplayed()
+        compose.onNodeWithTag("preview_notice").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("preview_header_status").assertIsDisplayed()
+        listOf("PLAN", "COACH", "ACTIVITIES", "INSIGHTS", "SETTINGS", "HOME").forEach { destination ->
+            compose.onNodeWithTag("nav_$destination").performClick()
+            compose.onNodeWithTag("page_$destination").assertIsDisplayed()
+            compose.onNodeWithTag("preview_header_status").assertIsDisplayed()
+        }
+    }
+
     @Test fun homeShortcutsNavigate() {
         listOf("coach" to "COACH", "plan" to "PLAN", "insights" to "INSIGHTS").forEach { (shortcut, destination) ->
             compose.onNodeWithTag("nav_$destination").assertIsNotSelected()

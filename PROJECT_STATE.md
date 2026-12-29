@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 1.2 — 2026-12-29
+
+Run #199 verified prior exact Visual Alpha 1 candidate: 8/8 native tests, all required full Foundation steps, four artifact archives and nine emulator images inspected. New candidate keeps a visible preview header and compact Home hero; native validation pending. [Visual Alpha 1.2 evidence](docs/audits/06d/VISUAL_ALPHA1_HOME_CLARITY.md).
+
 ## Visual Alpha 1 — 2026-12-29
 
 Isolated UI candidate builds on PR #4: Coach navigation and Home shortcut implemented; 87/87 local policy tests and static checks pass. Native build, emulator and screenshot verification pending. Production/release gates unchanged. [Visual Alpha 1 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_NAVIGATION.md).
