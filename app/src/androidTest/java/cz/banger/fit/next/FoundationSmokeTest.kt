@@ -113,6 +113,19 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("sample_entry_0").assertIsDisplayed()
     }
 
+    @Test fun coachPreviewActionsStayNavigationOnly() {
+        compose.onNodeWithTag("nav_COACH").performClick().assertIsSelected()
+        compose.onNodeWithTag("coach_inactive_state").assertIsDisplayed()
+        compose.onNodeWithTag("coach_browse_activities").performScrollTo().performClick()
+        compose.onNodeWithTag("page_ACTIVITIES").assertIsDisplayed()
+        compose.onNodeWithTag("nav_ACTIVITIES").assertIsSelected()
+        compose.onNodeWithTag("nav_COACH").performClick().assertIsSelected()
+        compose.onNodeWithTag("coach_inactive_state").assertIsDisplayed()
+        compose.onNodeWithTag("coach_return_home").performScrollTo().performClick()
+        compose.onNodeWithTag("page_HOME").assertIsDisplayed()
+        compose.onNodeWithTag("nav_HOME").assertIsSelected()
+    }
+
     @Test fun appearanceAndPageSurviveRecreation() {
         compose.onNodeWithTag("nav_SETTINGS").performClick()
         compose.onNodeWithTag("appearance_DARK").performClick().assertIsSelected()

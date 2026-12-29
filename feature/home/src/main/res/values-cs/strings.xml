@@ -11,7 +11,7 @@
     <string name="home_heading">Tvůj pohyb</string>
     <string name="home_description">Tvoje aktivity na jednom místě.</string>
     <string name="plan_description">Prostor pro budoucí plánování aktivit.</string>
-    <string name="coach_description">Tato část zatím obsahuje pouze náhled navigace.</string>
+    <string name="coach_description">Náhled budoucí trenérky pro pohyb a odpočinek.</string>
     <string name="activities_description">Vyzkoušej druhy aktivit na ukázkových záznamech.</string>
     <string name="insights_description">Dočasný deník ukázkových aktivit.</string>
     <string name="settings_description">Přizpůsob vzhled tohoto technického náhledu.</string>
@@ -40,7 +40,8 @@
     <string name="insights_empty_title">Žádná historie aktivit</string>
     <string name="insights_empty_body">Skutečné záznamy zatím neukládáme. Můžeš vyzkoušet ukázkové položky.</string>
     <string name="coach_unavailable_title">Trenér není aktivní</string>
-    <string name="coach_unavailable_body">Trenér zatím není v náhledu dostupný. Nevytváří žádná osobní doporučení.</string>
+    <string name="coach_unavailable_body">V tomto náhledu se nevytvářejí osobní doporučení.</string>
+    <string name="coach_future_body">Budoucí návrhy budou mít vysvětlení, alternativy a možnost odmítnutí.</string>
     <string name="coach_shortcut">Náhled trenérky</string>
     <string name="plan_shortcut">Plánování aktivit</string>
     <string name="insights_shortcut">Historie aktivit</string>

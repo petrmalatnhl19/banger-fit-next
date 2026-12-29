@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 1.4 — 2026-12-29
+
+Run #201 verified exact Visual Alpha 1.3 source: 10/10 UI tests, all four evidence archives, both Plan dark locales reviewed. New Coach preview uses a distinct minimalist inactive card and real navigation; native validation pending. [Visual Alpha 1.4 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_PREVIEW.md).
+
 ## Visual Alpha 1.3 — 2026-12-29
 
 Run #200 verified exact Visual Alpha 1.2 source: 9/9 native tests, four artifact archives and nine images. Next isolated candidate implements distinct Plan empty state and two navigation actions, with no actual planner. Hosted validation pending. [Visual Alpha 1.3 evidence](docs/audits/06d/VISUAL_ALPHA1_PLAN_PREVIEW.md).

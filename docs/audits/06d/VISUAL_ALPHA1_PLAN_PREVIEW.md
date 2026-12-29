@@ -13,3 +13,7 @@ Plan dark screenshot in #200 showed a generic empty-state card. Give it a distin
 
 ## Next
 Run full Foundation mode, verify exact source, all ten native tests and ten screenshots (including Czech Plan). Check compact display, both actions, selected Plan tab and visible status; any skipped checks remain unverified. Larger-font/TalkBack, physical device, independent license review and production gates remain open. No distribution or merge.
+
+
+## Hosted result — run #201
+[Foundation run #201](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52630765768) completed successfully on exact source `94ebb43e03f292aa760d5c830907d8a06ca4752a`. Required verify steps passed; separate mode jobs skipped, not passed. Independently downloaded all four archives, checked SHA-256, byte length and ZIP CRC. JUnit 10/10 passed, zero failures/errors/skips, including separation of sample journal and planning. Ten 320×640 PNGs present. Reviewed both Czech and English dark Plan: correct inactive status, both action labels visible, selected Plan tab and persistent header. Czech detailed notice extends below first viewport; existing scroll regression passed. Coach dark image shows original minimal inactive card. Dependencies: 297 preflight, 324 total versions with no known OSV findings; 273/273 actual binary matches. No physical or release clearance.

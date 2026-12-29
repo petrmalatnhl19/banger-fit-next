@@ -38,17 +38,6 @@ internal fun InsightsPanel(
 }
 
 @Composable
-internal fun CoachPanel(onNavigate: (ShellDestination) -> Unit) {
-    SectionStateCard(
-        title = R.string.coach_unavailable_title,
-        body = R.string.coach_unavailable_body,
-        action = R.string.nav_home,
-        tag = "coach_return_home",
-    ) { onNavigate(ShellDestination.HOME) }
-    PreviewNotice()
-}
-
-@Composable
 private fun SectionStateCard(
     @StringRes title: Int,
     @StringRes body: Int,

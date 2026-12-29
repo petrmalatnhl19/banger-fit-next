@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 1.4 — 2026-12-29
+
+Visual Alpha 1.4: dedicated Coach status panel, truthful future capability text, browse activities and return Home, Czech screenshot and navigation regression. No actual recommendations or conversation inputs. [Visual Alpha 1.4 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_PREVIEW.md).
+
 ## Visual Alpha 1.3 — 2026-12-29
 
 Visual Alpha 1.3: dedicated calendar-themed Plan preview, direct sample journal entry, Czech/English resources and Czech Plan screenshot coverage; no actual plan or data changes. [Visual Alpha 1.3 evidence](docs/audits/06d/VISUAL_ALPHA1_PLAN_PREVIEW.md).

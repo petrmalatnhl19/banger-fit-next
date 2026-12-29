@@ -11,7 +11,7 @@
     <string name="home_heading">Your movement</string>
     <string name="home_description">Your movement, all in one place.</string>
     <string name="plan_description">A space for future activity planning.</string>
-    <string name="coach_description">This section currently shows navigation only.</string>
+    <string name="coach_description">A preview of the future activity and rest guide.</string>
     <string name="activities_description">Try activity types using sample records.</string>
     <string name="insights_description">Temporary sample activity journal.</string>
     <string name="settings_description">Customize the appearance of this technical preview.</string>
@@ -40,7 +40,8 @@
     <string name="insights_empty_title">No activity history</string>
     <string name="insights_empty_body">Real records are not stored yet. Try adding sample entries.</string>
     <string name="coach_unavailable_title">Coach is not active</string>
-    <string name="coach_unavailable_body">The coaching feature is not available in this preview. No personal recommendations are generated.</string>
+    <string name="coach_unavailable_body">No personal recommendations are generated in this preview.</string>
+    <string name="coach_future_body">Future suggestions will include explanations, alternatives and the option to decline.</string>
     <string name="coach_shortcut">Coach preview</string>
     <string name="plan_shortcut">Activity planning</string>
     <string name="insights_shortcut">Activity history</string>
