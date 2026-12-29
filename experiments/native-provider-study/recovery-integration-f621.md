@@ -138,3 +138,11 @@ Reviewed fe00c4f15e4e9cb8e7ec73ea0b921df0ac6b99c7. Isolated core:data work can p
 | Parallel release gates | Qualify physical ARM64 16 KiB against an identified build. Retain the 69-case F6.02 baseline separately from the 72-case emulator result. Reconcile shipped components, SBOM and notices, independent security and distribution reviews, migration and recovery acceptance before release. |
 
 No new emulator run required for this graph review. Run 190 attempt 1 remains an unresolved emulator crash. No changes to app, CI policy, secrets or production.
+
+### F6.30 — Repository access tests staged, Android pending
+
+Code 16a4cdb5c01559c237ed17a0f0ddc547a88361f7. [Host 280](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52523460497) passed 16 Kotlin programs and 88 Python checks. The disposable process gate now uses a shared atomic claim with release in finally. The existing OS file lock remains. A second thread was refused and inspection succeeded after an injected exception. Three local synthetic report tests passed including rejection of the old 72-case x86_64 matrix.
+
+[JournalRepositoryAccessTest](../../tools/sqlcipher-candidate/fixtures/JournalRepositoryAccessTest.kt) uses the real suspend repository inside a Room transaction on a disposable fixture. The three cases distinguish stale admission from empty history, duplicate insertion and missing deletion, check rollback after injected generation changes, and cancel a delete before commit. The injected counter is not independent continuity evidence. The blocking test harness must not be used on the UI thread.
+
+Pending: run Foundation validation on engineering/07d6-backup-recovery-study with mode room-integration. Require 75 exact x86_64 cases including three repository and three inventory cases, with zero skipped, failed or errored. Recheck cross-process behavior and force-stop recovery after the gate change. Historical F6.02 remains 69. No Android execution claimed. Production HOLD.
