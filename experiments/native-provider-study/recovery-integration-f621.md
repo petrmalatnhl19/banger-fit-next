@@ -164,3 +164,13 @@ Only the isolated repository exercise is complete. Production HOLD. Next review 
 Only a complete clean inventory with blocked writes permits a choice. Unknown history requires separate acknowledgement for an isolated new profile. Unavailable history, prior evidence, changed target or pending work prevents staging. Reopen checks require a verified existing key and independent identity before and after read-only verification under exclusive ownership. A positive candidate does not grant writes. No change to the ordinary admission path.
 
 The fixture supplies synthetic evidence and simulates pending state. There is no physical database creation, persistent reference or new Android result here. F6.32: exercise exclusive new-only directory reservation and interruption before key creation in a disposable fixture. Preserve prior directories, refuse name collisions and require explicit review of incomplete state. Keep Android production writes on HOLD.
+
+## F6.32 — New-only reservation before key creation
+
+[Host regression 285](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52534582976) passed at a1627e41982ada00ba1b6fdb2a8ffe07b66e11d6 with 18 Kotlin programs and 88 Python tests.
+
+InitialDirectoryTest uses a disposable private directory and pre-existing journal lock. Unknown history requires explicit acknowledgement. A stale request preserves a prior directory, file, dangling link or unrelated entry. Two concurrent requests yield one reservation. A child JVM halts immediately after directory creation. Two subsequent inspections reacquire the lock and keep the empty directory on HOLD for review. No automatic retry or cleanup by the backend.
+
+This covers process death on the host filesystem only. Power loss, Android storage, key creation and database initialization remain unverified by this test. Production writes remain on HOLD.
+
+F6.33: exercise this boundary in the isolated Android fixture with synthetic data, including restart and preservation checks. Keep physical ARM64 16 KiB validation separate.
