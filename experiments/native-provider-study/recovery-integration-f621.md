@@ -121,3 +121,20 @@ The new remoteLockBlocksInventoryUntilPeerDeath case ran once. A distinct PID he
 [Attempt 1](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52517025036/job/162476710462) artifact 18144186864 reported instrumentation aborted after 31 tests. Logcat recorded system_server SIGSEGV during the pointer-switch scenario before the new case. Root cause unresolved. Same-source rerun passed. Preserve this failure for comparison if it recurs.
 
 Release HOLD. Physical ARM64 16 KiB remains open. Next review the remaining integration gates and prioritize initial-generation continuity before production writes.
+
+### F6.29 — Integration readiness, 2026-12-29
+
+Reviewed fe00c4f15e4e9cb8e7ec73ea0b921df0ac6b99c7. Isolated core:data work can proceed. Production wiring and release remain on HOLD.
+
+- MainActivity starts PreviewRoot. The five Gradle module declarations contain no dependency path from app to core:data. Local replay of [check_graph](../../tools/quality/check.py) with [policy.json](../../tools/quality/policy.json) accepted the current graph and rejected each proposed direct edge from app or feature:home to core:data. No graph changes. This was a targeted check, not a full build.
+- Room schema v1 and [RoomJournalRepository](../../core/data/src/main/java/cz/banger/fit/data/RoomJournalRepository.kt) exist. Its suspend DAO calls insert, listBetween and delete directly. [Synthetic admission](../../tools/sqlcipher-candidate/fixtures/JournalTransactionAdmissionCandidate.kt) covers an injected generation and raw SQL insert only. It does not guard those repository calls. The DAO ignores duplicate IDs while the fixture uses plain INSERT. Preserve repository semantics.
+- [Staging](../../tools/sqlcipher-candidate/prepare_test.py) places the candidate provider and selected shared code in Android tests. F6.28 demonstrated inventory contention on an emulator. It did not establish production authorization or encrypted storage for the UI.
+
+| Priority | Work and exit evidence |
+| --- | --- |
+| P0 first use | Separate explicit new-profile creation from recovery. Define how trusted initial state survives restart and becomes superseded. No invented COMPLETE record, automatic reset or ordinary writes on unknown history. Any weaker local-only guarantee requires an explicit product decision. |
+| P0 repository | F6.30 first step: trace actual DAO operations under one owner in isolated tests. Reject stale insert and delete without mutation. Distinguish denial from duplicate insert and missing row. Reject stale reads without presenting an empty journal. Verify cancellation and generation change before commit. Do not hold a thread-bound lock across coroutine suspension. |
+| P1 application | After both P0 gates, review a narrowly scoped app composition dependency and corresponding policy regression tests together. Keep feature:home dependent on the domain interface. Verify a synthetic record after restart and recovery without exposing database handles. |
+| Parallel release gates | Qualify physical ARM64 16 KiB against an identified build. Retain the 69-case F6.02 baseline separately from the 72-case emulator result. Reconcile shipped components, SBOM and notices, independent security and distribution reviews, migration and recovery acceptance before release. |
+
+No new emulator run required for this graph review. Run 190 attempt 1 remains an unresolved emulator crash. No changes to app, CI policy, secrets or production.
