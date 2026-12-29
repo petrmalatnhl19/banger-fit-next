@@ -33,9 +33,13 @@ fun main() {
         verify(Status.EMPTY_OBSERVED, JournalInventoryCandidate(owner, owner, keys))
         verify(Status.UNAVAILABLE, JournalInventoryCandidate(owner, tmp.resolve("missing"), keys))
         check(Files.notExists(tmp.resolve("missing")))
-        verify(Status.UNAVAILABLE, JournalInventoryCandidate(owner, data, KeyStore.getInstance("JCEKS")))
+        val unloaded = JournalInventoryCandidate(owner, data, KeyStore.getInstance("JCEKS"))
+        verify(Status.UNAVAILABLE, unloaded)
+        check(unloaded.inspect().reason == JournalInventoryCandidate.Reason.KEYSTORE)
+        check(probe.inspect().reason == null)
         JournalExclusiveLockCandidate(lock.toFile()).exclusive {
-            check(probe.inspect().status == Status.UNAVAILABLE)
+            val busy = probe.inspect()
+            check(busy.status == Status.UNAVAILABLE && busy.reason == JournalInventoryCandidate.Reason.BUSY)
         }
         for (name in listOf("journal.db-wal", "journal.db-shm", "journal.db-journal",
             "initialization.marker.new", "initialization.marker.bak", "journal.envelope.new",
