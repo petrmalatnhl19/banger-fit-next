@@ -4,6 +4,8 @@ import cz.banger.fit.data.JournalInventoryCandidate.Status
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.KeyStore
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import javax.crypto.spec.SecretKeySpec
 
 private fun snapshot(root: Path) = Files.newDirectoryStream(root).use { stream ->
@@ -41,6 +43,18 @@ fun main() {
             val busy = probe.inspect()
             check(busy.status == Status.UNAVAILABLE && busy.reason == JournalInventoryCandidate.Reason.BUSY)
         }
+        val gate = JournalExclusiveLockCandidate(lock.toFile())
+        val sentinel = IllegalStateException("synthetic cancellation")
+        val failure = runCatching {
+            gate.existingOnly {
+                val second = CompletableFuture.supplyAsync { probe.inspect() }.get(5, TimeUnit.SECONDS)
+                check(second.reason == JournalInventoryCandidate.Reason.BUSY)
+                throw sentinel
+            }
+        }.exceptionOrNull()
+        check(failure === sentinel)
+        verify(Status.EMPTY_OBSERVED)
+        println("PASS: cross-thread refusal and owner release after failure")
         for (name in listOf("journal.db-wal", "journal.db-shm", "journal.db-journal",
             "initialization.marker.new", "initialization.marker.bak", "journal.envelope.new",
             "journal.envelope.bak", "journal.db", "unrecognized")) {
