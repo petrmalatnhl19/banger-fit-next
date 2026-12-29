@@ -42,3 +42,28 @@ Proposed initial-generation evidence: a reference outside the rollback domain mu
 [Transaction owner tests](recovery-startup-kotlin/VerifiedRecoveryTransactionOwnerTest.kt) at 1fc7e2567eb94a3d450a3080ef59abb9b2ef2617 passed [CI](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52467198288/job/162309968790). Six incomplete evidence pairs × three active bindings × three requested generations yielded 54 denials without mutation. One verified completed restore admitted a control write. All 15 host programs passed. No device execution. Release HOLD.
 
 F6.24: evaluate which continuity guarantees are feasible within the offline, no-account design. Separate detection of interrupted local updates from full-state rollback and record any product tradeoff before wiring the initial write path.
+
+## F6.24 — Offline continuity feasibility, 2026-12-29
+
+Decision proposed for review against [SECURITY.md](../../SECURITY.md) TH-02, TH-03, TH-04 and TH-10. Preserve offline operation, no account, no new service cost and all existing release gates. No permission change.
+
+| Problem | Offline evidence and action | Limit |
+| --- | --- | --- |
+| Interrupted creation or swap | Inventory main and sidecar files, staging, intent, active selection and key bindings under one owner. Reopen read-only, retain both versions on mismatch and block writes. | Process-exit coverage does not prove durability on Android. |
+| Missing key or partial restore | Treat unreadable evidence as unknown. Keep original files. Offer separate validation of a portable encrypted export. | No automatic key replacement or reset. |
+| Valid old export on a replacement phone | Show “Aktuálnost zálohy nelze ověřit.” Require explicit choice on a verified-empty destination. Keep replacement of an existing profile blocked when age is unknown. | A valid export and its own timestamp do not prove it is newest. |
+| All local observations restored together | Retain the F6.13 host suite replay counterexample in [resolver tests](recovery-startup-kotlin/VerifiedGenerationResolverTest.kt). | Identical observations cannot distinguish old from current state. No general offline freshness guarantee demonstrated. |
+
+### Platform evidence
+
+- [Android Keystore](https://developer.android.com/privacy-and-security/keystore) protects non-exportable key material. A successful key operation does not certify the latest database generation.
+- [KeyMint rollback resistance](https://source.android.com/docs/security/features/keystore/implementer-ref#rollback-resistance) concerns reuse of deleted keys. It supplies no general application database version counter. Do not delete the previous recovery key to simulate one.
+- [Auto Backup](https://developer.android.com/identity/data/autobackup) includes database locations by default and excludes getNoBackupFilesDir. Exclusions reduce unintended restoration, but provide no independent continuity evidence. Verify cloud and device-transfer exclusions on the actual package.
+
+### Recommendation and boundary
+
+Keep the existing independent-reference gate. Explore an explicitly selected new profile only in an isolated test namespace, with a unique identity and no overwrite. Label local consistency separately from independent freshness. Do not map local observations to AnchorObservation.Verified. A separately kept receipt can establish a known historical checkpoint only, unless its own currency and trust are established. A remote authority adds availability and operational dependencies and is outside this proposal.
+
+No first-write path is approved here. If no independent evidence is available, a local-only first-write policy would change the F6.23 assurance requirement and needs an explicit product decision before enablement. Keep ordinary writes blocked under the existing resolver.
+
+F6.25: inspect existing Android test fixtures for a read-only inventory of database, sidecars, recovery evidence and keys. Identify any operation that creates missing state during inspection. Prioritize a non-mutating check before first-write experiments. Static assessment only. Release HOLD.
