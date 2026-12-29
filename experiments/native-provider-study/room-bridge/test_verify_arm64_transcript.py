@@ -102,3 +102,26 @@ class TranscriptTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Status after final'):
             verifier.verify(self.text + bundle(self.cases[0], 1, 1), self.expected)
 
+    def test_conflicting_runner_counts(self):
+        for summary in ('OK (68 tests)', 'OK (70 tests)', 'Tests run: 69,  Failures: 1',
+                        'OK (69 tests)\nOK (69 tests)'):
+            with self.subTest(summary=summary), self.assertRaises(ValueError):
+                tail = 'INSTRUMENTATION_RESULT: stream=\n' + summary + '\nINSTRUMENTATION_CODE:'
+                verifier.verify(self.text.replace('INSTRUMENTATION_CODE:', tail), self.expected)
+
+    def test_result_outside_terminal_phase(self):
+        result = 'INSTRUMENTATION_RESULT: stream=OK (69 tests)\n'
+        for text in (result + self.text, self.text + result,
+                     self.text.replace('INSTRUMENTATION_CODE:', result * 2 + 'INSTRUMENTATION_CODE:')):
+            with self.subTest(tail=text[-100:]), self.assertRaises(ValueError):
+                verifier.verify(text, self.expected)
+
+    def test_inline_summary_and_crlf(self):
+        tail = 'INSTRUMENTATION_RESULT: stream=OK (69 tests)\nINSTRUMENTATION_CODE:'
+        text = self.text.replace('INSTRUMENTATION_CODE:', tail).replace('\n', '\r\n')
+        self.assertEqual(verifier.verify(text, self.expected)['tests_passed'], 69)
+
+    def test_stream_cannot_supply_final_code(self):
+        fake = 'INSTRUMENTATION_RESULT: stream=INSTRUMENTATION_CODE: -1'
+        with self.assertRaises(ValueError):
+            verifier.verify(self.text.replace('INSTRUMENTATION_CODE: -1', fake), self.expected)
