@@ -105,7 +105,12 @@ def prepare(root, vendor, vendor_module, native, evidence, *, abi="x86_64"):
     build.write_text(text.replace(VENDOR_LINE, replacement))
     fixture = root / "core/data/src/androidTest/java/cz/banger/fit/data/EncryptedJournalCandidateTest.kt"
     if abi == "x86_64":
-        for name in ("JournalInventoryCandidateTest.kt", "JournalRepositoryAccessTest.kt"):
+        shared = fixture.parent / "recoveryshared"
+        for name in ("InitialProfile.kt", "DirectoryFixture.kt"):
+            source = root / "experiments/native-provider-study/recovery-startup-kotlin" / name
+            with (shared / name).open("x", encoding="utf-8") as target:
+                target.write("package cz.banger.fit.data.recoveryshared\n\n" + source.read_text(encoding="utf-8"))
+        for name in ("JournalInventoryCandidateTest.kt", "JournalRepositoryAccessTest.kt", "InitialReservationTest.kt"):
             source = root / "tools/sqlcipher-candidate/fixtures" / name
             with fixture.with_name(name).open("xb") as target:
                 target.write(source.read_bytes())

@@ -11,7 +11,7 @@ sources+=("$fixtures/JournalExclusiveLockCandidate.kt" "$fixtures/JournalInvento
 tests+=(cz.banger.fit.data.JournalInventoryTestKt)
 sources+=(InitialProfile.kt InitialProfileTest.kt)
 tests+=(InitialProfileTestKt)
-sources+=(InitialDirectoryTest.kt)
+sources+=(DirectoryFixture.kt InitialDirectoryTest.kt)
 tests+=(InitialDirectoryTestKt)
 kotlinc -version
 java -version
