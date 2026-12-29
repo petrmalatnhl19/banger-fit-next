@@ -25,3 +25,20 @@ Static review at 04eff9beb99f573f57b52996108d45559b616971. No new runtime or CI 
 Each case recreates the coordinator twice over a synthetic backend. Startup and both review choices retained the snapshot, journal and anchor with zero writes. STAGED with matching INTENT requires review. SWITCHED with INTENT, staging without journal or anchor, a stale phase and a different transaction at the same phase all held. Preserve the evidence and stop background writes. Do not retry the switch or advance the journal from pointer state alone.
 
 No production logic changed. This does not resolve a held state or prove physical storage durability. Next F6.23: specify which independent observations are required to distinguish an initial generation from missing recovery history and where ordinary writes must remain blocked. Release HOLD.
+
+## F6.23 — First use and continuity decision, 2026-12-29
+
+Local absence cannot distinguish first installation from complete loss of local history. FRESH_ELIGIBLE is permission to offer a choice only. It never authorizes ordinary writes or proves that a user has no earlier data.
+
+| Observation under exclusive ownership | Decision |
+| --- | --- |
+| Any unreadable inventory, pending staging, inconsistent pointer or known prior lineage with missing evidence | HOLD. Preserve files and keys, offer review. Never initialize over the evidence. |
+| Verified absence of database, sidecars, staged files, pointer, keys and transaction evidence with runtime writes blocked | Offer restore or explicit creation in a new isolated lineage. If prior history is unknown, explain that the new profile cannot recover earlier data. Recheck before creation. |
+| Readable existing generation but no transaction history | Read-only candidate. Require independent initial-generation evidence before ordinary writes. Missing evidence alone cannot enroll an existing database. |
+| Completed restore | Existing resolver requires a matching independently verified record and active replacement binding. Keep this path separate. |
+
+Proposed initial-generation evidence: a reference outside the rollback domain must bind the lineage, initial generation, database identity and key binding to the same completed creation attempt. It must distinguish an active initial generation from one superseded by recovery. A local marker, generation number, clock or user confirmation alone cannot provide this. Reopen and verify the database under the same owner, recheck reference and absence of pending recovery, then admit only the bound generation. Interrupted creation requires review. Never synthesize a COMPLETE recovery record. No provider selected or first-write implementation enabled.
+
+[Transaction owner tests](recovery-startup-kotlin/VerifiedRecoveryTransactionOwnerTest.kt) at 1fc7e2567eb94a3d450a3080ef59abb9b2ef2617 passed [CI](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52467198288/job/162309968790). Six incomplete evidence pairs × three active bindings × three requested generations yielded 54 denials without mutation. One verified completed restore admitted a control write. All 15 host programs passed. No device execution. Release HOLD.
+
+F6.24: evaluate which continuity guarantees are feasible within the offline, no-account design. Separate detection of interrupted local updates from full-state rollback and record any product tradeoff before wiring the initial write path.
