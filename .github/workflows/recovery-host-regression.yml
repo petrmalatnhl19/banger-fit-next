@@ -5,6 +5,8 @@ on:
     branches:
       - engineering/07d-openssl-feasibility
     paths:
+      - 'tools/quality/*apk_manifest*.py'
+      - 'tools/quality/*apk_backup*.py'
       - 'experiments/native-provider-study/*compare_emoji_runtime.py'
       - 'experiments/native-provider-study/emoji2-review/**'
       - 'experiments/native-provider-study/run184-emoji2-evidence.json'
@@ -66,3 +68,6 @@ jobs:
               raise ValueError("Recheck Emoji2 provenance")
           print("PASS: 45 runtime and 4 metadata class records, review only")
           PY
+      - name: Check packaged Android privacy rules
+        working-directory: tools/quality
+        run: python3 -m unittest -v test_apk_manifest_check test_apk_backup_policy_variants
