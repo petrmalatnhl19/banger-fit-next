@@ -131,3 +131,11 @@ This supersedes F6.07's packaging gap for these two texts only. The foundation A
 Reject additional backup XML configurations until all alternatives can be inspected. Reject ambiguous paths, unexpected backup agents, restore flags, storage management activities and startup provider URI grants or path permissions.
 
 Local replay of decoded debug, QA and release outputs from foundation run 52386843613 (artifact 18087103700) passed both updated validators. No fresh APK build or device test. This covers packaged declarations only. Independent security review, freshness protection, distribution review and ARM64 16 KiB runtime evidence remain open. Production HOLD.
+
+## F6.10 — Foundation isolation declarations
+
+[Recovery host regression 52461663248](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52461663248) passed at `4cf4115d7433d027fb58e924902277ddb69b295a`. Logs confirm 15 host programs and suites of 13, 34, 4, 3 and 22 tests.
+
+The manifest checker rejects shared UID, package visibility queries, direct boot access on the application or its components, device-protected default storage and any release profileable declaration. These are foundation policy restrictions. Four added synthetic tests exposed seven failures before the fix. All 22 policy tests passed after it. Local replay of the three decoded manifests from foundation run 52386843613 passed.
+
+Static checks only. No new APK build, runtime storage verification or independent review. F6.09 release gates remain open. Production HOLD.
