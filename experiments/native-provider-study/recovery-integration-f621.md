@@ -174,3 +174,9 @@ InitialDirectoryTest uses a disposable private directory and pre-existing journa
 This covers process death on the host filesystem only. Power loss, Android storage, key creation and database initialization remain unverified by this test. Production writes remain on HOLD.
 
 F6.33: exercise this boundary in the isolated Android fixture with synthetic data, including restart and preservation checks. Keep physical ARM64 16 KiB validation separate.
+
+### F6.33 — Android reservation staged, runtime pending
+
+[Host 287](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52536742270) passed 18 Kotlin programs and 88 Python checks at 71c51b7e055a57cb1acecccf854a3d2ea41adb75. The x86_64 bridge stages the shared DirectoryFixture and InitialProfile contract. The XML gate requires 76 cases including InitialReservationTest. A separate cold run must show the reserved directory survives force-stop and two inspections return HOLD after restart. Force-stop follows successful staging, so the Android case does not simulate death while holding the lock. No key or database is created by the reservation test.
+
+Pending Foundation room-integration on this branch. Check XML, 16 KiB runtime flags and both cold results. Physical ARM64 and production admission remain open.
