@@ -20,10 +20,13 @@ class InventoryReports(unittest.TestCase):
         manifest = runpy.run_path(str(SCRIPT))
         matrix = dict(manifest["expected"], RoomJournalRepositoryTest=manifest["room_names"]())
         self.base = [(cls, name) for cls, names in matrix.items() for name in sorted(names)]
-        source = (TOOLS / "fixtures" / (CLASS + ".kt")).read_text(encoding="utf-8")
-        self.extra = [(CLASS, name) for name in re.findall(r"@Test\s+fun (\w+)", source)]
+        self.extra = []
+        for cls in (CLASS, "JournalRepositoryAccessTest"):
+            source = (TOOLS / "fixtures" / (cls + ".kt")).read_text(encoding="utf-8")
+            methods = re.findall(r"@Test\s+fun (\w+)", source)
+            self.assertEqual(len(set(methods)), 3)
+            self.extra.extend((cls, method) for method in methods)
         self.assertEqual(len(self.base), 69)
-        self.assertEqual(len(set(self.extra)), 3)
         self.full = self.base + self.extra
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -56,6 +59,8 @@ class InventoryReports(unittest.TestCase):
         self.report(self.base)
         self.verify("", True)
         self.verify("arm64-v8a", True)
+        self.verify("x86_64", False)
+        self.report(self.full[:-3])
         self.verify("x86_64", False)
         self.report(self.full)
         self.verify("x86_64", True)
