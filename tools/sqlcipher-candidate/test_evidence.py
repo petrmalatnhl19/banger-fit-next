@@ -1,5 +1,6 @@
 """Require execution evidence for all synthetic Android security tests."""
 import ast
+import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -126,8 +127,13 @@ def verify_report(report, required):
         raise ValueError("Duplicate, missing or unexpected Android test identity")
 
 
-def verify_directory(directory):
+def verify_directory(directory, *, inventory=False):
     matrix = {**expected, "RoomJournalRepositoryTest": room_names()}
+    if inventory:
+        matrix["JournalInventoryCandidateTest"] = {
+            "missingAndBusyLockLeaveStorageUnchanged",
+            "existingAliasAndRecoveryArtifactsSurviveInventory",
+        }
     required = {("cz.banger.fit.data." + cls, test) for cls, tests in matrix.items() for test in tests}
     reports = list(directory.rglob("TEST-*.xml"))
     if not reports:
@@ -135,10 +141,10 @@ def verify_directory(directory):
     # Require each device's own complete matrix. Never combine partial runs.
     for report in reports:
         verify_report(report, required)
-    for cls, names in expected.items():
+    for cls, names in matrix.items():
         print(f"{cls} Android tests executed successfully: {len(names)}")
 
 
 if __name__ == "__main__":
-    verify_directory(root)
+    verify_directory(root, inventory=os.environ.get("STUDY_ABI") == "x86_64")
 
