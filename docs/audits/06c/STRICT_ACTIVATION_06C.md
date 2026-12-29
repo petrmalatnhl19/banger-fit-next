@@ -1,0 +1,10 @@
+# 06C strict verification activation candidate — 2026-12-19
+
+Original Actions archives independently downloaded again: #15 artifact 17304029394 (SHA-256 89621a7a2c653ecbc0deef46d4a1995a0c9cc667d3a9d4182f3be6c6653d4ebf) and #19 artifact 17307389760 (SHA-256 ae6c5ca2c569cbe1974652f44d991f45a6619e807acea574966f9b4539182984). Original comparison and publisher report are retained alongside this document. The active Gradle XML is the original candidate byte-for-byte, SHA-256 b89f46a48df0fe770b067b899179bdc486a9ba1ce1bb68fcba7bab42d14ec4af.
+
+- Original XML parsed with existing verification_candidate.py: 461 components, 762 unique artifact keys, exactly one SHA-256 per key, metadata verification enabled, no trust exceptions.
+- Exact key/hash equality with 665 prior reviewed ledger rows and 97 original publisher results; each of the 97 has status matched and identical publisher/candidate SHA-256. No mismatch or unavailable result. The original report has empty method fields; the earlier reconstructed TSV inferred a method label, so the original JSON is authoritative.
+- Canonical sorted TSV digest (no trailing LF): c236d455cccccd441740894ce84322956ace23c731531eaaf3fbe23810d4a390.
+- Run 16 retained normal cache: 283/283 exact artifact key/hash matches to original XML. This is historical coverage, not proof of future metadata completeness.
+- CI: assert exact metadata file digest before Gradle and after build, explicit strict mode on all four Gradle invocations, fresh cache, unchanged budget gate, OSV, manifests, tests and trace. No bootstrap, auto-dispatch, APK publishing or trust exception.
+- Strict Gradle run and current full dependency coverage not yet verified. Signature verification is not enabled; checksum policy is not proof of vulnerability absence. Run 16 recorded five affected toolchain/test versions with six advisories. Keep PR #3 draft; do not merge or advance to 06D until remediation and all security/quality gates pass. Changes are isolated to the development branch.

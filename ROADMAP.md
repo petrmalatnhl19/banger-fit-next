@@ -1,12 +1,47 @@
 # ROADMAP — BANGER FIT
 
-Stage 00–05: owner approved (see PROJECT_STATE). Stage 06: private remote and exact foundation import verified (61/61); prior real build and emulator tests passed; Gradle security update validated in run #7; dependency audit completed; 13 affected buildscript versions block acceptance. Stage 06 exit: verified private remote, reviewed bootstrap commit, budget-safe CI, reproducible Android build, tests/logs, separation of IDs, no secrets. No release.
+## Final normal build — 2026-12-19
+
+[Run #32](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50527420094) PASS on 8201144: 76/76 Python tests, 0 architecture errors, 273/273 actual binary matches, 324 versions / 0 known findings, DEV/QA/unsigned release build, Lint/Detekt/domain/emulator 1/1. All four artifact ZIPs independently verified. Exact shaded Emoji2 inventory obtained (49 relocated classes, no recognized nested notices; upstream version and attribution unresolved). Stacked PRs clean mergeable but still draft. Latest physical test, current-head history review and release attribution remain open. No distribution or merge. See [RUN32_HANDOFF](docs/audits/06c/RUN32_HANDOFF.md).
+
+## R8 and final foundation candidate — 2026-12-19
+
+Run #31: R8 minification PASS, overall workflow FAIL at report parsing. Original artifact verified and reprocessed offline with corrected duplicate-header handling: 10,928 unique class headers, 1,431 repeated observations, 13 project-namespace classes; no safe source deletion established. 76/76 local policy tests, static architecture PASS. See [R8 evidence](docs/audits/06c/UNUSED_CODE_BASELINE.md). Next: normal full build on updated branch, exact shaded inventory, remaining physical and stacked review. No APK distribution or merge. Earlier evidence applies to its exact recorded input only.
+
+## Remaining 06C review — 2026-12-19
+
+Run #30 ktlint PASS, 12 files, zero violations. R8 run #31 dispatched on 88ed66f. Exact #24 runtime license reconciliation 88/88 matched; 57 binary archives, 19 lack outer notice paths; targeted Emoji2 nested JAR collector prepared for next full build. See [NOTICE_AND_DECLARATION_REVIEW](docs/audits/06c/NOTICE_AND_DECLARATION_REVIEW.md). No source dependency deletions, merge or APK distribution. Remaining: review R8, final normal build, notices and physical evidence/stacked review.
+
+## Domain coverage checkpoint — 2026-12-19
+
+[Run #27](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50504378717) PASS on cd545ad, two JVM tests, 3/3 executable domain lines, 32/32 instructions, no executable branches. This does not measure Android UI. Source-style baseline prepared, native ktlint execution pending. Remaining: lint/unused-code scope, final notice/shaded review, latest phone and stacked review. No new APK or merge. See [domain coverage](docs/audits/06c/DOMAIN_COVERAGE_BASELINE.md).
+
+## Security and policy coverage checkpoint — 2026-12-19
+
+[Run 26](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50497755070) passed native history review on exact input f729e4d: 51 commits / 298 blobs / ten exact independently reviewed false positives in both raw scans, zero unreviewed detections. Raw exit codes 42 retained; downstream verdict distinguishes reviewed findings from clean scan. Other jobs skipped. Local Python policy line-event baseline 563/773 (72.83%), 69/69 tests. This is not Kotlin coverage. See [RUN26_HANDOFF](docs/audits/06c/RUN26_HANDOFF.md). Next: Kotlin coverage, formatter, compiler-backed unused analysis, final license notice/shaded review, phone/stacked review. No new Android build or merge.
+
+## Latest hosted checkpoint — run #24 (2026-12-19)
+
+[Run 50490298081](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50490298081) PASS on exact build input `7ee74e7`. 61/61 Python tests, 0 architecture errors, 273/273 exact binary checksum matches, 324 Maven versions / 0 known findings; DEV/QA/unsigned release build, Lint, Detekt, domain and emulator UI 1/1 PASS. APK sizes: DEV 26,502,784 B, QA 26,502,780 B, release unsigned 20,858,453 B. 57 runtime archives reviewed by collector, 47 notice paths (one unique digest); APKs retain five matching paths each. 31 absent direct binaries classified as named variant candidates or POMs. Evidence is not full license clearance. Remaining code coverage, ktlint, compiler-backed unused analysis, final notice/shaded review, native history recurring false positives (raw gate fails), latest phone/stacked review. No APK published or merge. See [RUN24_HANDOFF](docs/audits/06c/RUN24_HANDOFF.md).
+
+## Native history scan — reviewed checkpoint, run #23 (2026-12-19)
+
+[Run 50488975406](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50488975406): raw scanner FAIL (exit 42 in both modes), sanitized artifact independently SHA-256 verified. 45 commits, 265 unique reachable blobs, 5,757,753 bytes across the checked refs. All five distinct candidates (ten detections across the two modes) independently verified as existing Git commit IDs in an audit document. Manual disposition: no confirmed credential in the scanned scope. Automated gate remains fail-closed; no ignore rules, scanner changes or exception applied. New findings require review. See [RUN23_REVIEW](docs/audits/06c/RUN23_REVIEW.md). Remaining: quality baselines, license notices/shaded content, latest device evidence, stacked PR review, and explicit resolution of recurring automated false positives before treating the gate as green.
+
+## Latest verified checkpoint — 2026-12-19, run #21
+Exact build input commit: `486513e1e80bfcf49f1f803cabc31d9a2632b17d`. [Hosted run 50487213311](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50487213311) passed every required foundation job step. 54/54 Python policy tests, zero architecture errors, 42 resolution scopes, 297 preflight Maven versions / 0 unresolved / 0 findings; complete fresh-cache OSV union 324 versions / 0 known findings; 273/273 actual binary artifacts match active strict XML (767 checksums), no unknown or mismatched binary. DEV/QA/unsigned release build, labels/IDs and privacy manifest gates, Lint, Detekt, domain tests, API35 emulator test 1/1 passed. All four artifact archives independently SHA-256 verified. Publisher-only job and failure-report upload correctly skipped, not counted as passed. No APK uploaded or production release.
+
+Current remaining 06C acceptance gates: native reachable-history credential scan (manual disposition complete in run #23; automated gate still blocked), ktlint/coverage/duplication/unused-code and build-size baseline per TESTING.md, complete license notice/shaded-content review, latest physical DEV/QA evidence or explicit documented acceptance of remaining limitations, stacked PR review. Run #16 findings superseded by Lint-scope remediation verified in runs #18 and #21. Strict checksum activation verified, not a proof of signature verification or absence of unknown vulnerabilities. No merge or 06D yet. See [RUN21_HANDOFF](docs/audits/06c/RUN21_HANDOFF.md).
+
+## Historical record (superseded where noted)
+
+Stage 00–05: owner approved (see PROJECT_STATE). Stage 06: private remote and exact foundation import verified (61/61); prior real build and emulator tests passed; Gradle security update validated in run #7; dependency audit completed; run #14 on isolated modernization passed all hosted gates and reported zero known OSV findings; DEV device smoke user-confirmed; remaining security/quality gates pending. Stage 06 exit: verified private remote, reviewed bootstrap commit, budget-safe CI, reproducible Android build, tests/logs, separation of IDs, no secrets. No release.
 
 | Stage | Deliverable | Gate |
 |---|---|---|
 | 06A | Private repository and local package import — PASS | verified owner, privacy, no original changes |
 | 06B | Exact remote import — PASS | 61/61 manifest blob IDs match |
-| 06C | Gradle wrapper, CI, real build and SPIKE-01 — BUILD TOOLCHAIN REMEDIATION | trusted toolchain, verified budget, build/tests, install DEV and smoke UI test |
+| 06C | Gradle wrapper, CI, real build and SPIKE-01 — STRICT HOSTED PASS; FINAL ACCEPTANCE GATES PENDING | trusted toolchain, verified budget, build/tests, install DEV and smoke UI test |
 | 06D | Technical spikes 02–07 in isolated branches | motion assets, session restore, encrypted storage/backup, Health Connect, notification/update, performance/accessibility evidence |
 | 07 | App shell, navigation, shared UI | design tokens, offline and theme tests |
 | 08 | Profile and personalization | synthetic test fixtures, approved privacy gate |
@@ -21,3 +56,5 @@ Stage 00–05: owner approved (see PROJECT_STATE). Stage 06: private remote and 
 | 17 | Future expansions | independent cost/privacy/architecture review |
 
 Milestones: pre-alpha → 0.1 FOUNDATION (MVP 12–16 reviewed exercises and animated guide, no external AI) → 0.2 MOTION expansion (40–60 target) → 0.3 CONNECTED WELLNESS → 0.4 PERSONAL EXPERIENCE → 1.0 private stable → later AI, extra characters, iOS/public subject to review. Stage and release numbers are different. Technical spikes do not authorize deployment or real data collection. Exact scope in PRODUCT_SPEC.
+
+Run #16 (2026-12-19; exact 30de6eb4ebb47a0e5f0d302610d4b074535cdc9c) failed at final normal-cache security gate: 283 matching downloaded binaries, 37 extra versions beyond preflight, 334 union scanned, 5 affected versions / 6 advisory IDs confirmed present in normal validation (not proven executed or release-runtime dependencies). Preflight/real Android builds, manifest, Lint, domain/Detekt and 1/1 emulator PASS. Exact scoped graph unchanged; no APK upload. Trace-only next candidate retains gates and records actual scope/direct parent/chain for the five old versions. Extracted static 0 errors and 48/48 policy/unit tests (5 new), YAML/bash/gate ordering PASS; hosted trace NOT RUN. 665/762 independent checksum matches unchanged; 97 pending; no strict verification metadata, merge or 06D. See docs/audits/06c/RUN16_HANDOFF.md.

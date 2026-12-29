@@ -1,0 +1,268 @@
+[
+  {
+    "name": "com.android.tools.androidtest:android-test-engine",
+    "version": "1.0.8",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.androidtest:android-test-engine-result-listener",
+    "version": "1.0.8",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.androidtest:test-result-event-proto",
+    "version": "1.0.8",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.androidtest:test-result-proto",
+    "version": "1.0.8",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.build:aapt2",
+    "version": "9.5.3-16666295",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.external.com-intellij:intellij-core",
+    "version": "32.5.3",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.external.com-intellij:kotlin-compiler",
+    "version": "32.5.3",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.external.org-jetbrains:uast",
+    "version": "32.5.3",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.lint:lint",
+    "version": "32.5.3",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.lint:lint-api",
+    "version": "32.5.3",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.lint:lint-checks",
+    "version": "32.5.3",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.lint:lint-gradle",
+    "version": "32.5.3",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools.utp:gradle-work-action",
+    "version": "32.5.3",
+    "advisories": []
+  },
+  {
+    "name": "com.android.tools:play-sdk-proto",
+    "version": "32.5.3",
+    "advisories": []
+  },
+  {
+    "name": "com.google.errorprone:error_prone_annotations",
+    "version": "2.36.0",
+    "advisories": []
+  },
+  {
+    "name": "com.google.guava:failureaccess",
+    "version": "1.0.2",
+    "advisories": []
+  },
+  {
+    "name": "com.google.guava:guava",
+    "version": "33.4.0-jre",
+    "advisories": [
+      "GHSA-xxph-c9ww-hj94"
+    ]
+  },
+  {
+    "name": "com.google.j2objc:j2objc-annotations",
+    "version": "3.0.0",
+    "advisories": []
+  },
+  {
+    "name": "org.apache.commons:commons-lang3",
+    "version": "3.16.0",
+    "advisories": [
+      "GHSA-j288-q9x7-2f5v"
+    ]
+  },
+  {
+    "name": "org.apache.groovy:groovy",
+    "version": "4.0.29",
+    "advisories": []
+  },
+  {
+    "name": "org.apache.httpcomponents:httpclient",
+    "version": "4.5.6",
+    "advisories": [
+      "GHSA-7r82-7xv7-xcpj"
+    ]
+  },
+  {
+    "name": "org.bouncycastle:bcpkix-jdk18on",
+    "version": "1.80.2",
+    "advisories": [
+      "GHSA-wg6q-6289-32hp"
+    ]
+  },
+  {
+    "name": "org.bouncycastle:bcprov-jdk18on",
+    "version": "1.80.2",
+    "advisories": [
+      "GHSA-9pwp-9qqc-pr26",
+      "GHSA-qp49-qgx5-5m26"
+    ]
+  },
+  {
+    "name": "org.bouncycastle:bcutil-jdk18on",
+    "version": "1.80.2",
+    "advisories": []
+  },
+  {
+    "name": "org.checkerframework:checker-qual",
+    "version": "3.43.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:compose-group-mapping",
+    "version": "2.5.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-build-tools-api",
+    "version": "2.4.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-build-tools-cri-impl",
+    "version": "2.4.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-build-tools-impl",
+    "version": "2.4.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-compiler-embeddable",
+    "version": "2.4.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-compiler-runner",
+    "version": "2.4.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable",
+    "version": "2.5.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-daemon-client",
+    "version": "2.4.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-daemon-embeddable",
+    "version": "2.4.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-klib-commonizer-embeddable",
+    "version": "2.5.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-reflect",
+    "version": "2.2.10",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-script-runtime",
+    "version": "2.4.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-script-runtime",
+    "version": "2.5.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-scripting-common",
+    "version": "2.5.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable",
+    "version": "2.5.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable",
+    "version": "2.5.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-scripting-jvm",
+    "version": "2.5.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-stdlib",
+    "version": "2.2.10",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-stdlib",
+    "version": "2.4.0",
+    "advisories": []
+  },
+  {
+    "name": "org.jetbrains.kotlin:kotlin-stdlib",
+    "version": "2.4.20",
+    "advisories": []
+  },
+  {
+    "name": "org.junit.platform:junit-platform-commons",
+    "version": "1.13.3",
+    "advisories": []
+  },
+  {
+    "name": "org.junit.platform:junit-platform-engine",
+    "version": "1.13.3",
+    "advisories": []
+  },
+  {
+    "name": "org.junit.platform:junit-platform-launcher",
+    "version": "1.13.3",
+    "advisories": []
+  },
+  {
+    "name": "org.opentest4j:opentest4j",
+    "version": "1.3.0",
+    "advisories": []
+  },
+  {
+    "name": "org.ow2.asm:asm",
+    "version": "9.9.1",
+    "advisories": []
+  },
+  {
+    "name": "org.ow2.asm:asm-tree",
+    "version": "9.9.1",
+    "advisories": []
+  }
+]

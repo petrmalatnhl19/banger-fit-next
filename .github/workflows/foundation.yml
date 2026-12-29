@@ -1,6 +1,18 @@
 name: Foundation validation (budget gated)
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Validation mode
+        type: choice
+        options:
+          - foundation
+          - publisher-integrity
+          - history-security
+          - domain-coverage
+          - source-style
+          - unused-code
+        default: foundation
 permissions:
   contents: read
 concurrency:
@@ -8,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    if: ${{ vars.BANGER_CI_APPROVED == 'true' }}
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'foundation' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -25,18 +37,40 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
           test -d "$ANDROID_HOME/platforms/android-36"
+          if [[ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]]; then
+            sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            if [[ ! -x "$sdkmanager" ]]; then
+              sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+            fi
+            test -x "$sdkmanager"
+            "$sdkmanager" --install 'build-tools;36.0.0'
+          fi
+          test -d "$ANDROID_HOME/build-tools/36.0.0"
       - name: Verify pinned Gradle wrapper
         run: |
-          echo 'ad16bca46cb71bb5887c546860d93992aeee35c1fdaf4a242b0a612375d937e0  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
           test -x gradlew
+      - name: Verify approved metadata and create fresh Gradle cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Enforce approved metadata from a fresh cache; never regenerate during CI.
+          test -s gradle/verification-metadata.xml
+          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          fresh="$RUNNER_TEMP/banger-gradle-normal"
+          test ! -e "$fresh"
+          mkdir -p "$fresh"
+          printf 'GRADLE_USER_HOME=%s\n' "$fresh" >> "$GITHUB_ENV"
+          mkdir -p build/reports/normal-cache-audit
+          printf 'BANGER_TRACE_FILE=%s\n' "$GITHUB_WORKSPACE/build/reports/normal-cache-audit/resolution-trace.jsonl" >> "$GITHUB_ENV"
       - name: Inventory resolved Maven dependencies
         timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p build/reports/dependency-audit
-          ./gradlew --no-daemon --no-build-cache buildEnvironment --console=plain | tee build/reports/dependency-audit/build-environment.txt
-          ./gradlew --no-daemon --no-build-cache -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
+          BANGER_TRACE_PHASE=build-environment ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle buildEnvironment --console=plain | tee build/reports/dependency-audit/build-environment.txt
+          BANGER_TRACE_PHASE=inventory ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
       - name: Scan resolved public Maven versions (OSV)
         timeout-minutes: 5
         run: python3 tools/quality/dependency_audit.py
@@ -48,8 +82,8 @@ jobs:
           path: build/reports/dependency-audit/
           if-no-files-found: warn
           retention-days: 7
-      - name: Build and verify
-        run: ./gradlew --no-daemon --no-build-cache :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :app:detekt :core:domain:detekt :core:designsystem:detekt :feature:home:detekt --stacktrace
+      - name: Build and verify (strict dependency verification)
+        run: BANGER_TRACE_PHASE=assemble-lint-domain-detekt ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle :app:assembleDebug :app:assembleQa :app:assembleRelease :app:lintDebug :core:domain:test :detektFoundation --stacktrace
       - name: Verify merged APK manifests
         shell: bash
         run: |
@@ -59,6 +93,8 @@ jobs:
             analyzer=$(find "$ANDROID_HOME/cmdline-tools" -type f -name apkanalyzer | sort -V | tail -1)
           fi
           test -x "$analyzer"
+          aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          test -x "$aapt"
           mkdir -p build/reports/apk-manifests
           for variant in debug qa release; do
             mapfile -t apks < <(find "app/build/outputs/apk/$variant" -maxdepth 1 -name '*.apk')
@@ -66,6 +102,13 @@ jobs:
             report="build/reports/apk-manifests/$variant.xml"
             "$analyzer" manifest print "${apks[0]}" > "$report"
             python3 tools/quality/apk_manifest_check.py "$variant" "$report"
+            case "$variant" in
+              debug) expected_label="BANGER FIT DEV" ;;
+              qa) expected_label="BANGER FIT QA" ;;
+              release) expected_label="BANGER FIT" ;;
+            esac
+            LC_ALL=C "$aapt" dump badging "${apks[0]}" > "build/reports/apk-manifests/$variant-badging.txt"
+            grep -Fx "application-label:'${expected_label}'" "build/reports/apk-manifests/$variant-badging.txt"
           done
       - name: Retain merged manifest evidence
         if: always()
@@ -131,7 +174,7 @@ jobs:
             sleep 5
           done
           adb shell input keyevent 82
-          ./gradlew --no-daemon --no-build-cache :app:connectedDebugAndroidTest --stacktrace
+          BANGER_TRACE_PHASE=connected-test ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/resolution_trace.init.gradle :app:connectedDebugAndroidTest --stacktrace
       - name: Retain UI test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -143,12 +186,187 @@ jobs:
             /tmp/banger-emulator.log
           if-no-files-found: warn
           retention-days: 3
-      - name: Upload validated APKs
+      - name: Audit normal-build Maven cache and rescan additional binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s gradle/verification-metadata.xml
+          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          python3 tools/quality/cache_binary_audit.py \
+            "$GRADLE_USER_HOME/caches/modules-2/files-2.1" \
+            build/reports/dependency-audit/inventory.json \
+            docs/audits/06c/run15-captured-binaries.tsv \
+            build/reports/normal-cache-audit/report.json
+      - name: Inventory runtime archive notices and actual APK sizes
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/quality/archive_evidence.py \
+            "$GRADLE_USER_HOME/caches/modules-2/files-2.1" \
+            build/reports/dependency-audit/inventory.json \
+            build/reports/normal-cache-audit/report.json \
+            app/build/outputs/apk \
+            build/reports/normal-cache-audit/archive-evidence.json
+          python3 tools/quality/source_baseline.py > build/reports/normal-cache-audit/source-baseline.json
+          python3 tools/quality/shaded_archive_check.py "$GRADLE_USER_HOME/caches/modules-2/files-2.1" > build/reports/normal-cache-audit/shaded-emoji2.json
+      - name: Check targeted resolution trace coverage
+        if: always()
+        run: python3 tools/quality/resolution_trace_check.py build/reports/normal-cache-audit/report.json build/reports/normal-cache-audit/resolution-trace.jsonl
+      - name: Retain Gradle dependency verification failure report
+        if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: banger-fit-foundation-apks
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/qa/*.apk
+          name: foundation-strict-verification-report
+          path: build/reports/dependency-verification/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Retain normal-build cache audit (not release)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-normal-cache-audit
+          path: build/reports/normal-cache-audit/
+          if-no-files-found: warn
+          retention-days: 7
+  publisher_integrity:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'publisher-integrity' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Offline regression tests
+        run: python3 -m unittest discover -s tools/quality -p test_publisher_integrity_check.py
+      - name: Compare pending hashes with Maven Central
+        run: |
+          mkdir -p audit-output
+          python3 tools/quality/publisher_integrity_check.py docs/audits/06c/run15-checksums-pending-1.tsv audit-output/publisher-report.json
+      - name: Retain audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: publisher-integrity-evidence
+          path: audit-output/publisher-report.json
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 7
+
+  history_security:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'history-security' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test strict historical disposition rules
+        run: python3 -m unittest discover -s tools/quality -p test_history_disposition.py
+      - name: Native history scan (no secret values retained)
+        run: bash tools/quality/history_security.sh
+      - name: Retain sanitized scan evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-history-security
+          path: build/reports/history-security/summary.json
+          if-no-files-found: error
+          retention-days: 7
+
+  domain_coverage:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'domain-coverage' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify pinned Gradle wrapper and metadata
+        run: |
+          echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          test -x gradlew
+          test -d "$JAVA_HOME_17_X64"
+          test -d "$ANDROID_HOME/platforms/android-36"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          fresh="$RUNNER_TEMP/banger-gradle-coverage"
+          test ! -e "$fresh"
+          mkdir "$fresh"
+          echo "GRADLE_USER_HOME=$fresh" >> "$GITHUB_ENV"
+      - name: Measure JVM domain coverage (test only)
+        run: bash tools/quality/domain_coverage.sh
+      - name: Retain coverage evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-domain-coverage
+          path: |
+            build/reports/domain-coverage/
+            core/domain/build/test-results/test/TEST-*.xml
+          if-no-files-found: error
+          retention-days: 7
+
+  source_style:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'source-style' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check Kotlin source style (read only)
+        run: bash tools/quality/source_style.sh
+      - name: Retain style evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-source-style
+          path: build/reports/source-style/
+          if-no-files-found: error
+          retention-days: 7
+
+  unused_code:
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'unused-code' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify pinned Gradle wrapper and metadata
+        run: |
+          echo '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          echo 'f5c46e59dab265e41ac0e290a147ec40ccc802771bf85fe735f3e09fea94f46e  gradle/verification-metadata.xml' | sha256sum --check
+          test -x gradlew
+          test -d "$JAVA_HOME_17_X64"
+          test -d "$ANDROID_HOME/platforms/android-36"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          fresh="$RUNNER_TEMP/banger-gradle-unused"
+          test ! -e "$fresh"
+          mkdir "$fresh"
+          echo "GRADLE_USER_HOME=$fresh" >> "$GITHUB_ENV"
+      - name: Measure release reachability in isolated unsigned build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/reports/unused-code
+          ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache \
+            -I tools/quality/unused_code.init.gradle :app:assembleRelease --console=plain --stacktrace | tee build/reports/unused-code/build.txt
+          grep -E '^> Task :app:minifyReleaseWithR8$' build/reports/unused-code/build.txt
+          test -s app/build/outputs/mapping/release/usage.txt
+          python3 tools/quality/unused_code_report.py app/build/outputs/mapping/release/usage.txt > build/reports/unused-code/summary.json
+          cat build/reports/unused-code/summary.json
+          git diff --exit-code
+      - name: Retain reachability evidence (no APK)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-unused-code
+          path: |
+            build/reports/unused-code/
+            app/build/outputs/mapping/release/usage.txt
+          if-no-files-found: warn
+          retention-days: 7

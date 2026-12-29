@@ -59,7 +59,7 @@ gradle.projectsEvaluated {
             ])) + '\n'
             def required = [':app:debugRuntimeClasspath', ':app:qaRuntimeClasspath',
                 ':app:releaseRuntimeClasspath', ':app:debugAndroidTestRuntimeClasspath',
-                ':core:domain:testRuntimeClasspath', '::buildscript:classpath']
+                ':core:domain:testRuntimeClasspath', '::buildscript:classpath', '::detekt']
             def missing = required.findAll { scope ->
                 !configurations.any { it.scope == scope && it.modules > 0 }
             }

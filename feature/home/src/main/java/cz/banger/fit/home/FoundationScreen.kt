@@ -19,12 +19,12 @@ fun FoundationScreen() {
     Scaffold { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 text = stringResource(R.string.foundation_title),
                 style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.testTag("foundation_title")
+                modifier = Modifier.testTag("foundation_title"),
             )
             Text(stringResource(R.string.foundation_status))
             if (!BuildStage.FOUNDATION.allowsPersonalData) {

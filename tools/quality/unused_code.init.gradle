@@ -1,0 +1,12 @@
+// Opt-in diagnostic only. Never applied by standard production or DEV builds.
+gradle.beforeProject { p ->
+    if (p.path == ':app') {
+        p.pluginManager.withPlugin('com.android.application') {
+            p.extensions.getByName('androidComponents').finalizeDsl { dsl ->
+                def release = dsl.buildTypes.getByName('release')
+                release.setMinifyEnabled(true)
+                release.proguardFiles(dsl.getDefaultProguardFile('proguard-android-optimize.txt'))
+            }
+        }
+    }
+}

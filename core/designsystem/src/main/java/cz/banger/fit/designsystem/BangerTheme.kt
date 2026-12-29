@@ -22,22 +22,35 @@ private const val LIGHT_FOREGROUND = 0xFF24152FL
 private const val LIGHT_SURFACE_VARIANT = 0xFFF0E7F5L
 private const val LIGHT_OUTLINE = 0xFF806A91L
 
-private val Dark = darkColorScheme(
-    primary = Color(DARK_PRIMARY), onPrimary = Color(DARK_ON_PRIMARY),
-    background = Color(DARK_BACKGROUND), onBackground = Color(DARK_FOREGROUND),
-    surface = Color(DARK_SURFACE), onSurface = Color(DARK_FOREGROUND),
-    surfaceVariant = Color(DARK_SURFACE_VARIANT), onSurfaceVariant = Color(DARK_ON_SURFACE_VARIANT),
-    outline = Color(DARK_OUTLINE)
-)
-private val Light = lightColorScheme(
-    primary = Color(LIGHT_PRIMARY), onPrimary = Color.White,
-    background = Color(LIGHT_BACKGROUND), onBackground = Color(LIGHT_FOREGROUND),
-    surface = Color.White, onSurface = Color(LIGHT_FOREGROUND),
-    surfaceVariant = Color(LIGHT_SURFACE_VARIANT), onSurfaceVariant = Color(LIGHT_ON_SURFACE_VARIANT),
-    outline = Color(LIGHT_OUTLINE)
-)
+private val Dark =
+    darkColorScheme(
+        primary = Color(DARK_PRIMARY),
+        onPrimary = Color(DARK_ON_PRIMARY),
+        background = Color(DARK_BACKGROUND),
+        onBackground = Color(DARK_FOREGROUND),
+        surface = Color(DARK_SURFACE),
+        onSurface = Color(DARK_FOREGROUND),
+        surfaceVariant = Color(DARK_SURFACE_VARIANT),
+        onSurfaceVariant = Color(DARK_ON_SURFACE_VARIANT),
+        outline = Color(DARK_OUTLINE),
+    )
+private val Light =
+    lightColorScheme(
+        primary = Color(LIGHT_PRIMARY),
+        onPrimary = Color.White,
+        background = Color(LIGHT_BACKGROUND),
+        onBackground = Color(LIGHT_FOREGROUND),
+        surface = Color.White,
+        onSurface = Color(LIGHT_FOREGROUND),
+        surfaceVariant = Color(LIGHT_SURFACE_VARIANT),
+        onSurfaceVariant = Color(LIGHT_ON_SURFACE_VARIANT),
+        outline = Color(LIGHT_OUTLINE),
+    )
 
 @Composable
-fun BangerTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun BangerTheme(
+    dark: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
     MaterialTheme(colorScheme = if (dark) Dark else Light, content = content)
 }

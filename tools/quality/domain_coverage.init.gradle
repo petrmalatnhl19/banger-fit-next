@@ -1,0 +1,9 @@
+import org.gradle.api.tasks.testing.Test
+
+gradle.projectsEvaluated {
+    gradle.rootProject.project(':core:domain').tasks.named('test', Test).configure {
+        maxParallelForks = 1
+        forkEvery = 0
+        jvmArgs "-javaagent:${System.getenv('BANGER_JACOCO_AGENT')}=destfile=${System.getenv('BANGER_JACOCO_EXEC')},append=false,includes=cz.banger.fit.domain.*"
+    }
+}

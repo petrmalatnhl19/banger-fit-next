@@ -1,0 +1,84 @@
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.DependencyResolutionListener
+import org.gradle.api.artifacts.ResolvableDependencies
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+
+// Diagnostics only: observe resolved edges without forcing or downloading versions.
+class BangerResolutionTrace implements DependencyResolutionListener {
+    static final Set<String> TARGETS = [
+        'com.google.guava:guava:33.4.0-jre',
+        'org.apache.commons:commons-lang3:3.16.0',
+        'org.apache.httpcomponents:httpclient:4.5.6',
+        'org.bouncycastle:bcpkix-jdk18on:1.80.2',
+        'org.bouncycastle:bcprov-jdk18on:1.80.2'
+    ] as Set
+    final File output
+    final String phase
+
+    BangerResolutionTrace(File output, String phase) {
+        this.output = output
+        this.phase = phase
+    }
+
+    @Override
+    void beforeResolve(ResolvableDependencies dependencies) {}
+
+    static String label(Object id) {
+        if (id instanceof ModuleComponentIdentifier) {
+            return "${id.group}:${id.module}:${id.version}".toString()
+        }
+        if (id instanceof ProjectComponentIdentifier) {
+            return "project ${id.projectPath}".toString()
+        }
+        return 'other-component'
+    }
+
+    synchronized void retain(Map row) {
+        output.parentFile.mkdirs()
+        output.append(JsonOutput.toJson(row) + '\n', 'UTF-8')
+    }
+
+    @Override
+    void afterResolve(ResolvableDependencies dependencies) {
+        try {
+            def graph = dependencies.resolutionResult
+            def edges = graph.allDependencies.findAll { it instanceof ResolvedDependencyResult && !it.constraint }
+            def targets = edges.findAll { TARGETS.contains(label(it.selected.id)) }
+            if (targets.isEmpty()) return
+            def root = graph.rootComponent.get().id
+            def outgoing = edges.groupBy { it.from.id }
+            def paths = [(root): [label(root)]]
+            def queue = new ArrayDeque()
+            queue.add(root)
+            while (!queue.isEmpty()) {
+                def current = queue.removeFirst()
+                (outgoing[current] ?: []).each { edge ->
+                    def selected = edge.selected.id
+                    if (!paths.containsKey(selected)) {
+                        paths[selected] = paths[current] + [label(selected)]
+                        queue.addLast(selected)
+                    }
+                }
+            }
+            targets.each { edge ->
+                def selected = label(edge.selected.id)
+                def parent = edge.from.id
+                retain([schema: 1, phase: phase, scope: dependencies.path,
+                        target: selected, parent: label(parent),
+                        chain: paths.containsKey(parent) ? paths[parent] + [selected] : []])
+            }
+        } catch (Exception error) {
+            // No secret-bearing exception messages or paths outside the Gradle scope.
+            retain([schema: 1, phase: phase, error: error.class.simpleName])
+        }
+    }
+}
+
+def tracePath = System.getenv('BANGER_TRACE_FILE')
+def tracePhase = System.getenv('BANGER_TRACE_PHASE')
+if (!tracePath || !tracePhase) {
+    throw new GradleException('Resolution trace requires explicit output and phase')
+}
+gradle.addListener(new BangerResolutionTrace(new File(tracePath), tracePhase))

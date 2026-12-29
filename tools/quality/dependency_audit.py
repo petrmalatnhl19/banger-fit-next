@@ -16,6 +16,7 @@ REQUIRED = {
     ":app:debugRuntimeClasspath", ":app:qaRuntimeClasspath",
     ":app:releaseRuntimeClasspath", ":app:debugAndroidTestRuntimeClasspath",
     ":core:domain:testRuntimeClasspath", "::buildscript:classpath",
+    "::detekt",
 }
 
 
