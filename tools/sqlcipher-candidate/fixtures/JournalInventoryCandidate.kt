@@ -13,11 +13,14 @@ internal class JournalInventoryCandidate(
 ) {
     enum class Status { EMPTY_OBSERVED, EVIDENCE, UNAVAILABLE }
 
+    enum class Reason { BUSY, KEYSTORE, IO, ACCESS, OTHER }
+
     data class Report(
         val status: Status,
         val ownerEntries: Set<String> = emptySet(),
         val generationEntries: Set<String> = emptySet(),
         val syntheticAliases: Int = 0,
+        val reason: Reason? = null,
     )
 
     private fun requirePrivatePath(path: Path) {
@@ -51,6 +54,14 @@ internal class JournalInventoryCandidate(
             Report(status, evidence, files, aliases)
         }
     } catch (failure: Exception) {
-        Report(Status.UNAVAILABLE)
+        // Keep only a category. Exception messages may contain paths or aliases.
+        val reason = when (failure) {
+            is JournalBusyException, is java.nio.channels.OverlappingFileLockException -> Reason.BUSY
+            is java.security.KeyStoreException -> Reason.KEYSTORE
+            is java.io.IOException -> Reason.IO
+            is SecurityException -> Reason.ACCESS
+            else -> Reason.OTHER
+        }
+        Report(Status.UNAVAILABLE, reason = reason)
     }
 }
