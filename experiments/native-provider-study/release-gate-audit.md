@@ -123,3 +123,11 @@ Run 52386843613 on 1806b59c58c53f87eedb9824a4fcfe1b53cb1746 passed 93 quality te
 The UI XML (18090385000), manifest reports (18087103700) and archive evidence (18087698884) ZIP digests matched the workflow log. Debug, QA and release contain both exact assets under assets/licenses/emoji2/ (10175-byte Apache license and 1974-byte FlatBuffers notice). All three manifests retain allowBackup=false and usesCleartextTraffic=false. Release APK SHA-256 c0528fbdbafea2bef099da62f866fc33f8853e0945688fbe650f39f909cd51b8.
 
 This supersedes F6.07's packaging gap for these two texts only. The foundation APK is separate from the experimental native recovery build. Remaining gates include distribution review, native notices at integration, independent security review, independent freshness protection and ARM64 16 KiB runtime evidence. Production HOLD.
+
+## F6.09 — Packaged manifest and backup policy regression checks
+
+[Recovery host regression 52461195102](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52461195102) passed at `c68144bff0a0aee11a41e175850d9cd6930d828f`. Logs confirm 15 host programs and five suites of 13, 34, 4, 3 and 18 tests. The last suite checks manifest and backup policy with synthetic fixtures. PR #5 now runs it on relevant checker changes.
+
+Reject additional backup XML configurations until all alternatives can be inspected. Reject ambiguous paths, unexpected backup agents, restore flags, storage management activities and startup provider URI grants or path permissions.
+
+Local replay of decoded debug, QA and release outputs from foundation run 52386843613 (artifact 18087103700) passed both updated validators. No fresh APK build or device test. This covers packaged declarations only. Independent security review, freshness protection, distribution review and ARM64 16 KiB runtime evidence remain open. Production HOLD.
