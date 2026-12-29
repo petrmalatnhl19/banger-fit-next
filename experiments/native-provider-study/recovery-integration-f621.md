@@ -67,3 +67,18 @@ Keep the existing independent-reference gate. Explore an explicitly selected new
 No first-write path is approved here. If no independent evidence is available, a local-only first-write policy would change the F6.23 assurance requirement and needs an explicit product decision before enablement. Keep ordinary writes blocked under the existing resolver.
 
 F6.25: inspect existing Android test fixtures for a read-only inventory of database, sidecars, recovery evidence and keys. Identify any operation that creates missing state during inspection. Prioritize a non-mutating check before first-write experiments. Static assessment only. Release HOLD.
+
+## F6.25 — Android inventory side effects, 2026-12-29
+
+Static review at 9ba2e46f351a1fdb79f7530cfcd54af3c23f242b of the [disposable Android fixtures](../../tools/sqlcipher-candidate/fixtures) staged by [prepare_test.py](../../tools/sqlcipher-candidate/prepare_test.py). No installed app or device state inspected.
+
+| Path | Observed behavior | Inventory decision |
+| --- | --- | --- |
+| JournalFileStateCandidate.inspect | Reads attributes without following final links. Counts -wal, -shm and -journal. An existing main file can mask regular sidecars in MAIN_PRESENT. | Record each sidecar separately. Reject unknown types and errors. |
+| JournalIntegratedBackendCandidate.snapshot | Looks up the specified alias, inspects envelope, database and initialization marker. Envelope and marker check .new and .bak without AtomicFile recovery. | No explicit key generation here. One alias and four fields cannot establish complete absence. Include the authentication alias, journal, pointer, staging and other generations separately. |
+| JournalPersistentCandidate.read and lifecycle activation | Both enter ownership. JournalExclusiveLockCandidate opens journal.lock with [RandomAccessFile rw](https://developer.android.com/reference/java/io/RandomAccessFile). A missing file may be created. Missing journal directory or key yields Unavailable. | A read call can create lock metadata. Never equate Unavailable with Absent. |
+| JournalReadOnlyPreflightCandidate.verify | Rejects missing or empty main and ambiguous sidecars before OPEN_READONLY. | Separate integrity check. No byte-preservation claim without device evidence. |
+| JournalKeyLifecycleCandidate.activate(false) | Prevents fresh initialization only. Existing verification continues through JournalExistingOpenFactoryCandidate OPEN_READWRITE, optional WAL and writableDatabase schema query. | Exclude from inspection. A SELECT does not guarantee a read-only open. |
+| Explicit initialization | Pending marker, wrapped key creation, create-capable database open and ready marker are separate transitions. | Keep these outside inventory. No evidence that inspection alone generated a key or main database. |
+
+F6.26: implement an isolated fixture inventory over supplied, already resolved private paths under existing ownership. Do not remove locking. If ownership cannot be obtained without creation, report unavailable. Distinguish an advisory empty listing from permission to initialize. Exercise missing lock, orphan sidecars, marker/envelope remnants, .active-*.tmp, .journal-*.tmp, inaccessible paths and missing aliases. Compare file names, bytes and alias sets before and after without collecting real data. No production changes. Release HOLD.
