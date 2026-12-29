@@ -48,15 +48,17 @@ class InitialRequest(private val displayed: InitialEvidence) {
     private val used = java.util.concurrent.atomic.AtomicBoolean(false)
 
     fun submit(backend: InitialBackend, choice: InitialChoice): InitialStatus {
-        if (!used.compareAndSet(false, true)) return InitialStatus.HOLD
+        val firstSubmission = used.compareAndSet(false, true)
         val allowed = when (initialOffer(displayed)) {
             InitialStatus.OFFER -> choice == InitialChoice.CREATE
             InitialStatus.OFFER_WITH_WARNING -> choice == InitialChoice.CREATE_ACKNOWLEDGING_UNKNOWN
             else -> false
         }
-        if (!allowed) return InitialStatus.HOLD
+        if (!firstSubmission || !allowed) return InitialStatus.HOLD
         return backend.exclusive {
-            if (backend.observe() != displayed || backend.independentlyCurrent() != null) return@exclusive InitialStatus.HOLD
+            if (backend.observe() != displayed || backend.independentlyCurrent() != null) {
+                return@exclusive InitialStatus.HOLD
+            }
             backend.stageNewOnly(displayed.target)
             InitialStatus.STAGED
         }
@@ -66,8 +68,8 @@ class InitialRequest(private val displayed: InitialEvidence) {
 // Readiness assessment only. Never cache this decision or use it as an ordinary write ticket.
 fun initialReopenCandidate(backend: InitialBackend, expected: InitialIdentity): Boolean = backend.exclusive {
     val e = backend.observe()
-    if (!e.clean() || e.target != expected || e.history != PriorHistory.PRIOR_FOUND ||
-        classify(e.snapshot) != Decision.EXISTING_CANDIDATE ||
+    val matches = e.clean() && e.target == expected && e.history == PriorHistory.PRIOR_FOUND
+    if (!matches || classify(e.snapshot) != Decision.EXISTING_CANDIDATE ||
         backend.independentlyCurrent() != expected
     ) return@exclusive false
     backend.reopenReadOnly(expected) && backend.observe() == e && backend.independentlyCurrent() == expected

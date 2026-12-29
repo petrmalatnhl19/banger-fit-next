@@ -2,7 +2,11 @@ package cz.banger.fit.data
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import cz.banger.fit.data.recoveryshared.*
+import cz.banger.fit.data.recoveryshared.DirectoryFixture
+import cz.banger.fit.data.recoveryshared.InitialChoice
+import cz.banger.fit.data.recoveryshared.InitialRequest
+import cz.banger.fit.data.recoveryshared.InitialStatus
+import cz.banger.fit.data.recoveryshared.initialOffer
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID

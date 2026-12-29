@@ -1,5 +1,7 @@
 import cz.banger.fit.data.JournalExclusiveLockCandidate
-import java.nio.file.*
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.Path
 
 // Disposable private root only. The directory itself is the unfinished reservation.
 internal class DirectoryFixture(private val root: Path, lineage: String = "synthetic-one",
