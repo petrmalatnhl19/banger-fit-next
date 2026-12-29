@@ -54,14 +54,15 @@ internal class JournalInventoryCandidate(
             Report(status, evidence, files, aliases)
         }
     } catch (failure: Exception) {
-        // Keep only a category. Exception messages may contain paths or aliases.
-        val reason = when (failure) {
-            is JournalBusyException, is java.nio.channels.OverlappingFileLockException -> Reason.BUSY
-            is java.security.KeyStoreException -> Reason.KEYSTORE
-            is java.io.IOException -> Reason.IO
-            is SecurityException -> Reason.ACCESS
-            else -> Reason.OTHER
-        }
-        Report(Status.UNAVAILABLE, reason = reason)
+        Report(Status.UNAVAILABLE, reason = classifyFailure(failure))
+    }
+
+    // Keep only a category. Exception messages may contain paths or aliases.
+    private fun classifyFailure(failure: Exception): Reason = when (failure) {
+        is JournalBusyException, is java.nio.channels.OverlappingFileLockException -> Reason.BUSY
+        is java.security.KeyStoreException -> Reason.KEYSTORE
+        is java.io.IOException -> Reason.IO
+        is SecurityException -> Reason.ACCESS
+        else -> Reason.OTHER
     }
 }
