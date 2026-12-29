@@ -155,3 +155,18 @@ Decoded backup XML and manifest replay passed locally for debug, QA and release 
 Seven synthetic cases showed acceptance of conflicting counts, a failure summary, repeated summaries or duplicate/misplaced result fields. Result fields now follow the complete 69-case matrix and precede the final instrumentation code. The optional JUnit OK summary must match the matrix count if present. Tests also cover inline CRLF summaries and a simulated final code inside stream text.
 
 All 17 transcript tests passed locally and in CI. This checks text consistency only. APK provenance, device identity and physical ARM64 16 KiB execution of the 69 tests remain separate requirements. Production HOLD.
+
+## F6.14 — Completion review, 2026-12-29
+
+Baseline 2841deb665e20f5f82ab7da81462f250c5b6c303, draft PR #5. F6 remains open. Production HOLD. Prior entries are historical evidence. Priorities below sequence work, all applicable release gates still apply.
+
+[Host regression](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52463346093/job/162297314481) passed for F6.13, including 4 synthetic preflight, 17 transcript and 67 other Python tests. No physical execution in this job. See [manual evidence](../../tools/sqlcipher-candidate/manual/README.md).
+
+| Priority | Outstanding evidence | Acceptance |
+| --- | --- | --- |
+| P0 device | F6.02 on physical ARM64 | Verify provenance, installed digest against run 52377167963, 16384-byte pages and compatibility mode off. Retain same-session evidence of all 69 expected tests passing without skips and check transcript. Preflight alone cannot bind the results to the device. The recorded API 35 phone at 4096 bytes only demonstrated loading. |
+| P0 recovery | Protection against rollback | Document what trusted state survives each restore scenario and how an older valid snapshot is detected. Cover restart, interrupted restore, lost state and migration. Require explicit handling of unknown freshness before integration. |
+| P1 inventory | Native and embedded components | Reconcile linked inputs and embedded code with original notices. Reconcile 96 candidates with the eventual shipped binaries, versions and hashes. Verify the final SBOM and recipient-accessible notices against that package. Five study texts and the foundation dialog are partial evidence. |
+| P1 review | Independent security and distribution reviews | Supply build provenance, provider configuration, dependency findings, recovery and key lifecycle evidence and notice inventory. Record independent findings, resolutions and release decision before lifting HOLD. |
+
+Next proposed F6.15: map existing recovery tests to rollback scenarios and identify missing cases before selecting a freshness mechanism. This can proceed without hardware. Preserve existing x86_64 evidence. No repeat installation on the unchanged 4 KiB configuration.
