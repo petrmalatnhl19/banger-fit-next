@@ -23,3 +23,11 @@ Launching Banger F6.02 measures OS page size and attempts to load SQLCipher with
 The user-provided F6.02 display reports Android API 35, aarch64, 4096-byte OS pages and successful SQLCipher loading. Database tests were not run. This confirms a 4 KiB load on this phone in its current configuration. The screenshot does not attest the installed APK digest.
 
 ARM64 16 KiB qualification remains OPEN. Foundation uses the x86_64 16 KiB system image for emulator tests and builds ARM64 separately. Do not combine these results. Require a measured 16384-byte ARM64 environment, matching APK provenance and a verified 69-test transcript. Identify virtual and physical evidence separately. See [Android test environments](https://developer.android.com/guide/practices/page-sizes).
+
+### F6.13 — Read-only installed APK preflight
+
+On an authorized test host, select the transport_id shown by `adb devices -l`. From the repository root run `python3 experiments/native-provider-study/room-bridge/arm64_preflight.py --transport N` replacing N with that positive ID. Do not publish the ADB device listing.
+
+This checks the single installed base APK against the F6.02 digest from run 52377167963, primary ABI, page size, API, emulator indicators and package path stability. Missing ADB tools or unreadable APKs leave the check incomplete. Do not elevate privileges. A transport ID selects a connection, not a persistent identity. A successful report cannot establish physical provenance, attest the device or bind a separately captured transcript to this session.
+
+[Host regression 52463346093](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52463346093) at `d9231fc48afd75aa4dc45bbbbeda369c6382a7c7` passed 15 host programs, 4 synthetic preflight tests, 17 transcript tests and the remaining 67 checks. No live ADB probe or device instrumentation was performed. Physical ARM64 16 KiB qualification remains open.
