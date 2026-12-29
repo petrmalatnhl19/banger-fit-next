@@ -100,3 +100,14 @@ F6.27: exercise the same fixture in disposable Android instrumentation with Andr
 [Host regression](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52470508898) passed on 2ca7619069cfb793cd659f67c6b3d583b30b73f8. Seven local synthetic report checks passed, including incomplete and duplicate case rejection. These establish validator behavior only. The ARM64 baseline retains 69 identities.
 
 [Foundation run 186](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52470727578) requested on the same commit with room-integration. Queued at handoff. Inspect this run before retrying. Require the exact 71 identities per x86_64 device, zero skips or failures, and explicit JournalInventoryCandidateTest count 2 in the evidence log. Verify the 16 KiB runtime and compatibility flags separately. No Android pass claimed. Release HOLD.
+
+### F6.27 — Android inventory verified, 2026-12-29
+
+Supersedes the pending result above. [Foundation 189](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52477886099/job/162344995912) passed at fd3645dba4577e7e52249c11d5a96d5b93767338. Runs 186 and 187 exposed swallowed exception handling. Run 188 exposed excess method complexity. The fixture now reports a sanitized category and delegates classification to a separate function. Detekt passed without relaxing the limit.
+
+- x86_64 emulator, PAGE_SIZE=16384, linker_compat=false, pm_compat_disabled=true.
+- 71/71 across 19 classes under the exact identity and zero failure/error/skip checks. Includes both JournalInventoryCandidateTest cases for missing/busy lock and AndroidKeyStore alias plus recovery artifacts. The separate cold copy recovery after force-stop also passed.
+- [Evidence artifact](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52477886099/artifacts/18127825058) listed by GitHub. Results verified from job logs and validator source. Archive not independently replayed.
+- [Host 275](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52477831529) passed 16 Kotlin programs and 88 Python checks.
+
+This closes the disposable emulator inventory test only. Physical ARM64 16 KiB remains open with the historical F6.02 matrix unchanged. Release HOLD. Next: verify inventory under contention from the existing separate Android process fixture, including preservation after release. Same-thread rejection does not establish cross-process exclusion.
