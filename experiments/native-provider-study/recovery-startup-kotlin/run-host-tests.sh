@@ -9,6 +9,8 @@ tests=(ClassifierTestKt GenerationGateTestKt CoordinatorTestKt KeyLifecycleTestK
 fixtures=../../../tools/sqlcipher-candidate/fixtures
 sources+=("$fixtures/JournalExclusiveLockCandidate.kt" "$fixtures/JournalInventoryCandidate.kt" JournalInventoryTest.kt)
 tests+=(cz.banger.fit.data.JournalInventoryTestKt)
+sources+=(InitialProfile.kt InitialProfileTest.kt)
+tests+=(InitialProfileTestKt)
 kotlinc -version
 java -version
 timeout 120 kotlinc "${sources[@]}" -include-runtime -d "$tmp/tests.jar"
