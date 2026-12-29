@@ -243,3 +243,13 @@ Local command in this directory: `python3 -m unittest test_offline_restore_polic
 Limits: identities, validated classifications, staged state and exclusive ownership are supplied by the harness. Equality checks cannot prove provenance, detect a change that was reversed, enforce one-time consumption or persist an independent checkpoint. No Android execution, production authorization or CI result inferred. Release HOLD.
 
 Next F6.19: bind staged evidence to the exact preparation attempt and exercise cancellation, repeated confirmation use and stale sessions before any production integration.
+
+## F6.19 — Single-use confirmation study, 2026-12-29
+
+[In-memory owner](restore_attempt_study.py) and [tests](test_restore_attempt_study.py) wrap F6.18. Each preparation starts a new sequence. The owner accepts events only for its current handle. An identical retry invalidates old handles and even value-equal approvals. Cancellation before handoff revokes consent. An observed mismatch consumes the approval. Successful handoff seals that owner for review, without writing intent or changing storage.
+
+Local run: `python3 -m unittest test_restore_attempt_study test_offline_restore_policy test_restore_contract_model test_restore_freshness_study test_restore_swap_study` passed 37/37 (9 new, 28 regression). Repeated both concurrency cases 100 times each with 200/200 passes: exactly one of eight consumers won and cancellation versus handoff had exactly one winner.
+
+Scope: one process, one owner, synthetic events and object identity only. F6.18 predicates alone remain reusable. No persistent ownership, crash recovery guarantee, Android execution, independent freshness evidence or CI result claimed. Release HOLD.
+
+F6.20 proposal: test the gap between handoff and durable intent using existing synthetic file boundaries. Distinguish cancellation before handoff from restart review after intent. Do not retry a swap automatically.
