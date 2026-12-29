@@ -15,6 +15,10 @@ def validate(root, variant):
     internal = package + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
     if root.tag != "manifest" or root.get("package") != package:
         errors.append("Unexpected package or manifest root")
+    if A + "sharedUserId" in root.attrib:
+        errors.append("Unexpected shared UID")
+    if root.findall("queries"):
+        errors.append("Unexpected package visibility queries")
     sdk = root.findall("uses-sdk")
     if len(sdk) != 1 or sdk[0].get(A+"minSdkVersion") != "28" or sdk[0].get(A+"targetSdkVersion") != "36":
         errors.append("Unexpected SDK requirements")
@@ -36,6 +40,13 @@ def validate(root, variant):
     if len(apps) != 1:
         return errors + ["Expected exactly one application"]
     app = apps[0]
+    if app.get(A + "defaultToDeviceProtectedStorage", "false") != "false":
+        errors.append("Unexpected device-protected default storage")
+    if variant == "release" and app.findall("profileable"):
+        errors.append("Unexpected release profiling declaration")
+    for node in [app] + [child for child in app if child.tag in COMPONENTS]:
+        if node.get(A + "directBootAware", "false") != "false":
+            errors.append("Unexpected direct boot access: " + node.tag)
     for attr in ("allowBackup", "usesCleartextTraffic"):
         if app.get(A+attr) != "false":
             errors.append(attr + " must explicitly be false")
