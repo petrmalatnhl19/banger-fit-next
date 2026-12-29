@@ -23,7 +23,7 @@ class InventoryReports(unittest.TestCase):
         source = (TOOLS / "fixtures" / (CLASS + ".kt")).read_text(encoding="utf-8")
         self.extra = [(CLASS, name) for name in re.findall(r"@Test\s+fun (\w+)", source)]
         self.assertEqual(len(self.base), 69)
-        self.assertEqual(len(set(self.extra)), 2)
+        self.assertEqual(len(set(self.extra)), 3)
         self.full = self.base + self.extra
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -47,7 +47,7 @@ class InventoryReports(unittest.TestCase):
         if success:
             self.assertEqual(result.returncode, 0, result.stderr)
             if abi == "x86_64":
-                self.assertIn(CLASS + " Android tests executed successfully: 2", result.stdout)
+                self.assertIn(CLASS + " Android tests executed successfully: 3", result.stdout)
         else:
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("ValueError:", result.stderr)
