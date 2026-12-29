@@ -139,3 +139,11 @@ Local replay of decoded debug, QA and release outputs from foundation run 523868
 The manifest checker rejects shared UID, package visibility queries, direct boot access on the application or its components, device-protected default storage and any release profileable declaration. These are foundation policy restrictions. Four added synthetic tests exposed seven failures before the fix. All 22 policy tests passed after it. Local replay of the three decoded manifests from foundation run 52386843613 passed.
 
 Static checks only. No new APK build, runtime storage verification or independent review. F6.09 release gates remain open. Production HOLD.
+
+## F6.11 — Backup XML structure and exclusion coverage
+
+[Recovery host regression 52462163596](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52462163596) passed at `2ccfcfd2c615d315d17559e35aafd148f1b665d2`. Logs confirm 15 host programs and suites of 13, 34, 4, 3 and 26 tests.
+
+Synthetic tests exercise narrower paths in nine domains across legacy backup, cloud backup and device transfer (27 combinations). The existing checker rejected these. Seven additional cases exposed acceptance of nested include elements and extra container attributes. The checker now requires leaf exclusions and attribute-free containers for the current foundation policy. All 26 policy tests passed locally and in CI.
+
+Decoded backup XML and manifest replay passed locally for debug, QA and release from run 52386843613. No new APK build or device transfer test. These results concern static policy enforcement only. Production HOLD.
