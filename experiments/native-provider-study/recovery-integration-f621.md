@@ -92,3 +92,11 @@ Any regular artifact other than the owner lock or any visible synthetic alias re
 [CI 52470062879](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52470062879/job/162319293191) at 7d9c7b010a17ebe63cbec7ad928cfb13d14bf621 passed all 16 Kotlin host programs. [Inventory test](recovery-startup-kotlin/JournalInventoryTest.kt) repeatedly compares file names, bytes and JCEKS alias sets, covering 13 artifacts, missing paths, unsupported links, uninitialized keystore and nested contention. This does not establish AndroidKeyStore behavior, physical durability or Android compilation. Release HOLD.
 
 F6.27: exercise the same fixture in disposable Android instrumentation with AndroidKeyStore, scoped synthetic aliases and existing-lock contention. Verify test discovery and keep historical F6.02 evidence pinned to its original suite.
+
+## F6.27 — Android inventory evidence pending, 2026-12-29
+
+[Source](../../tools/sqlcipher-candidate/fixtures/JournalInventoryCandidateTest.kt) staged for disposable x86_64 builds only. The two cases check missing and busy locks, scoped alias creation and cleanup, and unchanged file bytes and alias sets during inventory. The alias is synthetic and unique to the test. No production changes.
+
+[Host regression](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52470508898) passed on 2ca7619069cfb793cd659f67c6b3d583b30b73f8. Seven local synthetic report checks passed, including incomplete and duplicate case rejection. These establish validator behavior only. The ARM64 baseline retains 69 identities.
+
+[Foundation run 186](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52470727578) requested on the same commit with room-integration. Queued at handoff. Inspect this run before retrying. Require the exact 71 identities per x86_64 device, zero skips or failures, and explicit JournalInventoryCandidateTest count 2 in the evidence log. Verify the 16 KiB runtime and compatibility flags separately. No Android pass claimed. Release HOLD.
