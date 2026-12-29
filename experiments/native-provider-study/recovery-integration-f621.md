@@ -156,3 +156,11 @@ All three JournalRepositoryAccessTest cases passed using the real repository on 
 [Attempt 1](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52524629960/job/162502458508) artifact 18146054186 recorded a system crash with zero instrumentation results. The same-source rerun completed despite a separate SIGSEGV in com.google.android.gms.persistent in logcat. No causal link established. Track emulator reliability independently.
 
 Only the isolated repository exercise is complete. Production HOLD. Next review the initial-generation trust decision before connecting the app. No durable reference, physical ARM64 16 KiB qualification or production integration is established by this run.
+
+### F6.31 — Initial profile decision boundary, 2026-12-29
+
+[Host 283](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52530932045/job/162523928477) passed at 3650fce58dca778ad5e2f734b87ecebb5b44dbc7 with 17 Kotlin programs and 88 Python checks. [InitialProfile.kt](recovery-startup-kotlin/InitialProfile.kt) is a host contract. [Tests](recovery-startup-kotlin/InitialProfileTest.kt) cover 12 history/choice combinations, ten changed observations, conflicting prior evidence, one-use requests, interrupted staging and continuity checks.
+
+Only a complete clean inventory with blocked writes permits a choice. Unknown history requires separate acknowledgement for an isolated new profile. Unavailable history, prior evidence, changed target or pending work prevents staging. Reopen checks require a verified existing key and independent identity before and after read-only verification under exclusive ownership. A positive candidate does not grant writes. No change to the ordinary admission path.
+
+The fixture supplies synthetic evidence and simulates pending state. There is no physical database creation, persistent reference or new Android result here. F6.32: exercise exclusive new-only directory reservation and interruption before key creation in a disposable fixture. Preserve prior directories, refuse name collisions and require explicit review of incomplete state. Keep Android production writes on HOLD.
