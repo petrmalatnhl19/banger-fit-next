@@ -170,3 +170,23 @@ Baseline 2841deb665e20f5f82ab7da81462f250c5b6c303, draft PR #5. F6 remains open.
 | P1 review | Independent security and distribution reviews | Supply build provenance, provider configuration, dependency findings, recovery and key lifecycle evidence and notice inventory. Record independent findings, resolutions and release decision before lifting HOLD. |
 
 Next proposed F6.15: map existing recovery tests to rollback scenarios and identify missing cases before selecting a freshness mechanism. This can proceed without hardware. Preserve existing x86_64 evidence. No repeat installation on the unchanged 4 KiB configuration.
+
+## F6.15 — Rollback coverage and remaining cases, 2026-12-29
+
+Reviewed at d3803202854d0257bfff87e93617cd8801c9055f against the F6.13 host log linked above. These checks cover local recovery transactions. They do not establish which portable backup is newest.
+
+| Scenario | Existing host evidence | Limit |
+| --- | --- | --- |
+| Interrupted update or old journal | [JournalRestartTest](recovery-startup-kotlin/JournalRestartTest.kt) retains prior bytes and orphan evidence. Either direction of journal/anchor mismatch and a missing journal with a verified anchor yield HOLD. | Simulated restart only. No durable external reference or device power-loss result. |
+| Missing trust | [JournalAnchor](recovery-startup-kotlin/JournalAnchor.kt) distinguishes both absent from a match. [Owner test](recovery-startup-kotlin/VerifiedRecoveryTransactionOwnerTest.kt) rejects authenticated-only evidence, stale generation and unknown binding before commit. | Both absent cannot establish first installation. |
+| Coordinated replay | [Resolver test](recovery-startup-kotlin/VerifiedGenerationResolverTest.kt) rejects the old journal with a current reference or current binding. Replaying all three inputs, including an old reference supplied as Verified, resolves generation 2 after 3. | Expected counterexample. No independent freshness provider demonstrated. |
+| Replacement phone | [F5.15](../../tools/sqlcipher-candidate/manual/README.md) records synthetic transfer and fresh local key reopen. | Successful import does not prove recency or continuity with the source. |
+
+### F6.16 proposed acceptance cases before Android integration
+
+1. Compare two valid exports from one lineage in both orders. With a trusted later checkpoint, flag the older export and preserve the active database. Without comparable evidence report unknown. Never infer order from file timestamps or a valid signature alone.
+2. Model reinstall, key loss and a replacement device separately from a confirmed first install. With no trustworthy history, prohibit automatic replacement and retain existing data. An intentional historical restore requires a separate explicit decision.
+3. Interrupt before and after each durable update of the journal, database selection and independent checkpoint. Restart twice. Require consistent selection or HOLD with preserved evidence and no background writes.
+4. Retain the coordinated replay counterexample. A local copy restored with the database cannot provide independent evidence. Review the offline trust model before implementing a provider.
+
+No new runtime checks, production changes or release approval. F6 remains open.
