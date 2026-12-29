@@ -99,16 +99,18 @@ class CapturePreviewTest(unittest.TestCase):
     def test_large_english_hierarchy(self):
         result, names = self.run_capture()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 9)
+        self.assertEqual(len(names), 10)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
+        self.assertIn('plan-cs-dark.png', names)
 
     def test_czech_navigation(self):
         result, names = self.run_capture(czech=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 9)
+        self.assertEqual(len(names), 10)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
+        self.assertIn('plan-cs-dark.png', names)
 
     def test_unavailable_czech_locale_rejected(self):
         result, names = self.run_capture(locale_unsupported=True)

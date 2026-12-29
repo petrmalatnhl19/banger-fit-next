@@ -34,7 +34,9 @@
     <string name="activity_other">Jiná aktivita</string>
     <string name="activity_other_description">Další druhy pohybu.</string>
     <string name="plan_empty_title">Zatím bez plánu</string>
-    <string name="plan_empty_body">Plánování v náhledu zatím není aktivní. Prohlédni si druhy aktivit.</string>
+    <string name="plan_empty_body">Plánování v náhledu zatím není aktivní.</string>
+    <string name="plan_available_title">Dostupné v náhledu</string>
+    <string name="plan_history_action">Otevřít ukázkový deník</string>
     <string name="insights_empty_title">Žádná historie aktivit</string>
     <string name="insights_empty_body">Skutečné záznamy zatím neukládáme. Můžeš vyzkoušet ukázkové položky.</string>
     <string name="coach_unavailable_title">Trenér není aktivní</string>

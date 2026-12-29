@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 1.3 — 2026-12-29
+
+Run #200 passed 9/9 UI tests; all four evidence archives verified. New Plan regression and tenth Czech screenshot now required in next Foundation run; pending native execution. [Visual Alpha 1.3 evidence](docs/audits/06d/VISUAL_ALPHA1_PLAN_PREVIEW.md).
+
 ## Visual Alpha 1.2 — 2026-12-29
 
 Run #199 passed 8/8 native UI tests, all four archive hashes/CRC, nine 320×640 images. Candidate adds one native test; execution pending. [Visual Alpha 1.2 evidence](docs/audits/06d/VISUAL_ALPHA1_HOME_CLARITY.md).

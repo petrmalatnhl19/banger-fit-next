@@ -20,17 +20,6 @@ import androidx.compose.ui.unit.dp
 import cz.banger.fit.domain.SampleActivityJournal
 
 @Composable
-internal fun PlanPanel(onNavigate: (ShellDestination) -> Unit) {
-    SectionStateCard(
-        title = R.string.plan_empty_title,
-        body = R.string.plan_empty_body,
-        action = R.string.open_activities,
-        tag = "plan_browse_activities",
-    ) { onNavigate(ShellDestination.ACTIVITIES) }
-    PreviewNotice()
-}
-
-@Composable
 internal fun InsightsPanel(
     journal: SampleActivityJournal,
     onRemove: (Int) -> Unit,

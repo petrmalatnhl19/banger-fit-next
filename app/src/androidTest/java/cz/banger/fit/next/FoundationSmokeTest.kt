@@ -97,6 +97,22 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("page_HOME").assertIsDisplayed()
     }
 
+    @Test fun planPreviewKeepsJournalAndPlanningSeparate() {
+        compose.onNodeWithTag("nav_PLAN").performClick().assertIsSelected()
+        compose.onNodeWithTag("plan_empty_state").assertIsDisplayed()
+        compose.onNodeWithTag("plan_open_journal").performScrollTo().performClick()
+        compose.onNodeWithTag("page_INSIGHTS").assertIsDisplayed()
+        compose.onNodeWithTag("nav_INSIGHTS").assertIsSelected()
+        compose.onNodeWithTag("insights_browse_activities").performScrollTo().performClick()
+        compose.onNodeWithTag("activity_type_WALK").performScrollTo().performClick()
+        compose.onNodeWithTag("add_sample_activity").performScrollTo().performClick()
+        compose.onNodeWithTag("sample_entry_0").assertIsDisplayed()
+        compose.onNodeWithTag("nav_PLAN").performClick().assertIsSelected()
+        compose.onNodeWithTag("plan_empty_state").assertIsDisplayed()
+        compose.onNodeWithTag("plan_open_journal").performScrollTo().performClick()
+        compose.onNodeWithTag("sample_entry_0").assertIsDisplayed()
+    }
+
     @Test fun appearanceAndPageSurviveRecreation() {
         compose.onNodeWithTag("nav_SETTINGS").performClick()
         compose.onNodeWithTag("appearance_DARK").performClick().assertIsSelected()

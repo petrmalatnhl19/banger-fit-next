@@ -110,6 +110,7 @@ capture_section settings-dark 'Settings|Nastavení' 'System default|Podle systé
 adb shell cmd locale set-app-locales "$package" --user 0 --locales cs-CZ
 capture yes home-cs-dark 'Tvůj pohyb'
 capture_section activities-cs-dark 'Aktivity' 'Vyber typ aktivity' bottom
+capture_section plan-cs-dark 'Plán' 'Zatím bez plánu' bottom
 python3 - "$output" <<'PYTHON'
 import hashlib
 import pathlib
@@ -121,7 +122,7 @@ root = pathlib.Path(sys.argv[1])
 digests = set()
 names = (
     'home-light', 'home-dark', 'activities-dark', 'plan-dark', 'coach-dark',
-    'overview-dark', 'settings-dark', 'home-cs-dark', 'activities-cs-dark',
+    'overview-dark', 'settings-dark', 'home-cs-dark', 'activities-cs-dark', 'plan-cs-dark',
 )
 for screen in names:
     name = screen + '.png'
