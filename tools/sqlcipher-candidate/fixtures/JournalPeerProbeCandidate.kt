@@ -47,7 +47,7 @@ internal class JournalPeerProbeCandidate(private val context: Context) {
         return checkNotNull(replies.poll(15, TimeUnit.SECONDS))
     }
 
-    private fun terminatePeerWhileHoldingLock(binder: IBinder, path: File, command: Int = 2) {
+    private fun terminatePeerWhileHoldingLock(binder: IBinder, path: File, command: Int, whileHeld: () -> Unit) {
         val endpoint = Messenger(binder)
         val pid = remotePid(endpoint)
         assertTrue(pid > 0)
@@ -55,20 +55,24 @@ internal class JournalPeerProbeCandidate(private val context: Context) {
         assertBlocked(path)
         val death = CountDownLatch(1)
         binder.linkToDeath({ death.countDown() }, 0)
-        endpoint.send(Message.obtain(null, command))
-        assertTrue("Independent process did not terminate", death.await(15, TimeUnit.SECONDS))
+        try {
+            whileHeld()
+        } finally {
+            endpoint.send(Message.obtain(null, command))
+            assertTrue("Independent process did not terminate", death.await(15, TimeUnit.SECONDS))
+        }
     }
 
     fun peerIntent(): Intent = Intent().setComponent(
         ComponentName(context.packageName, "cz.banger.fit.data.JournalLockProbeService"),
     )
 
-    fun bindAndTerminate(intent: Intent, path: File, command: Int = 2) {
+    fun bindAndTerminate(intent: Intent, path: File, command: Int = 2, whileHeld: () -> Unit = {}) {
         val connection = PeerConnection()
         assertTrue(context.bindService(intent, connection, Context.BIND_AUTO_CREATE))
         try {
             val binder = checkNotNull(connection.connected.poll(15, TimeUnit.SECONDS))
-            terminatePeerWhileHoldingLock(binder, path, command)
+            terminatePeerWhileHoldingLock(binder, path, command, whileHeld)
         } finally {
             // Stop the binding so a replacement service cannot be started for this test.
             context.unbindService(connection)
