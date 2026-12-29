@@ -39,6 +39,12 @@ def validate(root, variant):
     for attr in ("allowBackup", "usesCleartextTraffic"):
         if app.get(A+attr) != "false":
             errors.append(attr + " must explicitly be false")
+    for attr in ("backupAgent", "manageSpaceActivity"):
+        if A + attr in app.attrib:
+            errors.append("Unexpected application entry point: " + attr)
+    for attr in ("restoreAnyVersion", "fullBackupOnly"):
+        if app.get(A + attr, "false") != "false":
+            errors.append("Unexpected backup flag: " + attr)
     expected_debug = "false" if variant == "release" else "true"
     if app.get(A+"debuggable", "false") != expected_debug:
         errors.append("Unexpected debuggable flag")
@@ -68,6 +74,9 @@ def validate(root, variant):
         elif key == ("provider", "androidx.startup.InitializationProvider"):
             if exported != "false" or c.get(A+"authorities") != package+".androidx-startup":
                 errors.append("Unexpected AndroidX startup provider configuration")
+            if (c.get(A + "grantUriPermissions", "false") != "false"
+                    or c.findall("grant-uri-permission") or c.findall("path-permission")):
+                errors.append("Unexpected startup provider delegation")
         elif key == ("receiver", "androidx.profileinstaller.ProfileInstallReceiver"):
             if exported != "true" or c.get(A+"permission") != "android.permission.DUMP":
                 errors.append("Profile installer receiver must require DUMP permission")
