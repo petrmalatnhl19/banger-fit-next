@@ -39,6 +39,7 @@
     <string name="insights_empty_body">Real records are not stored yet. Try adding sample entries.</string>
     <string name="coach_unavailable_title">Coach is not active</string>
     <string name="coach_unavailable_body">The coaching feature is not available in this preview. No personal recommendations are generated.</string>
+    <string name="coach_shortcut">Coach preview</string>
     <string name="plan_shortcut">Activity planning</string>
     <string name="insights_shortcut">Activity history</string>
     <string name="sample_journal_notice">Sample entry only. It disappears when the screen restarts or the app closes.</string>

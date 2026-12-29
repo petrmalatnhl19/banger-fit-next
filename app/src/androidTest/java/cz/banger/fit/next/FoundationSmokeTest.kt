@@ -1,6 +1,7 @@
 package cz.banger.fit.next
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -35,11 +36,14 @@ class FoundationSmokeTest {
     }
 
     @Test fun homeShortcutsNavigate() {
-        listOf("plan" to "PLAN", "insights" to "INSIGHTS").forEach { (shortcut, destination) ->
+        listOf("coach" to "COACH", "plan" to "PLAN", "insights" to "INSIGHTS").forEach { (shortcut, destination) ->
+            compose.onNodeWithTag("nav_$destination").assertIsNotSelected()
             compose.onNodeWithTag("open_$shortcut").performScrollTo().performClick()
             compose.onNodeWithTag("page_$destination").assertIsDisplayed()
-            compose.onNodeWithTag("nav_HOME").performClick()
+            compose.onNodeWithTag("nav_$destination").assertIsSelected()
+            compose.onNodeWithTag("nav_HOME").performClick().assertIsSelected()
             compose.onNodeWithTag("page_HOME").assertIsDisplayed()
+            compose.onNodeWithTag("nav_$destination").assertIsNotSelected()
         }
     }
 

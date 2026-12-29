@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 1 — 2026-12-29
+
+Visual Alpha 1 candidate: actual Android rendering, compact screen and large font/TalkBack still unverified on this change; no APK distribution pending release/notice/physical-device gates. [Visual Alpha 1 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_NAVIGATION.md).
+
 ## Security and policy coverage checkpoint — 2026-12-19
 
 [Run 26](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50497755070) passed native history review on exact input f729e4d: 51 commits / 298 blobs / ten exact independently reviewed false positives in both raw scans, zero unreviewed detections. Raw exit codes 42 retained; downstream verdict distinguishes reviewed findings from clean scan. Other jobs skipped. Local Python policy line-event baseline 563/773 (72.83%), 69/69 tests. This is not Kotlin coverage. See [RUN26_HANDOFF](docs/audits/06c/RUN26_HANDOFF.md). Next: Kotlin coverage, formatter, compiler-backed unused analysis, final license notice/shaded review, phone/stacked review. No new Android build or merge.

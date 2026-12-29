@@ -1,6 +1,7 @@
 package cz.banger.fit.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -67,28 +69,21 @@ private fun ShellNavigationItem(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val color =
-        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val colors = MaterialTheme.colorScheme
+    val labelColor = if (selected) colors.primary else colors.onSurfaceVariant
     Column(
         modifier =
-            modifier.selectable(selected = selected, onClick = onClick, role = Role.Tab)
+            modifier.heightIn(min = 48.dp)
+                .selectable(selected = selected, onClick = onClick, role = Role.Tab)
                 .testTag("nav_${destination.name}")
                 .padding(horizontal = 2.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Box(
-            modifier = Modifier.background(
-                if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                RoundedCornerShape(16.dp),
-            ).padding(horizontal = 10.dp, vertical = 2.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp), color)
-        }
+        NavigationGlyph(destination, selected)
         Text(
             text = stringResource(destination.label),
-            color = color,
+            color = labelColor,
             style = MaterialTheme.typography.labelMedium,
             textAlign = TextAlign.Center,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
@@ -96,3 +91,39 @@ private fun ShellNavigationItem(
     }
 }
 
+@Composable
+private fun NavigationGlyph(destination: ShellDestination, selected: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val isCoach = destination == ShellDestination.COACH
+    val coachSelected = isCoach && selected
+    val pillColor = if (coachSelected) {
+        colors.primary
+    } else if (selected) {
+        colors.primaryContainer
+    } else {
+        colors.surface
+    }
+    val glyphColor = if (coachSelected) {
+        colors.onPrimary
+    } else if (selected) {
+        colors.onPrimaryContainer
+    } else if (isCoach) {
+        colors.primary
+    } else {
+        colors.onSurfaceVariant
+    }
+    val pillShape = RoundedCornerShape(16.dp)
+    val coachOutline = if (isCoach && !selected) {
+        Modifier.border(1.dp, colors.primary, pillShape)
+    } else {
+        Modifier
+    }
+    Box(
+        modifier = Modifier.background(pillColor, pillShape)
+            .then(coachOutline)
+            .padding(horizontal = 10.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp), glyphColor)
+    }
+}

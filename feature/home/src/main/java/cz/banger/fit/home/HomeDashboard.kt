@@ -32,6 +32,9 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun HomeDashboard(onNavigate: (ShellDestination) -> Unit) {
     HomeActivitiesCard { onNavigate(ShellDestination.ACTIVITIES) }
+    HomeShortcut(ShellDestination.COACH, R.string.coach_shortcut, "open_coach") {
+        onNavigate(ShellDestination.COACH)
+    }
     HomeShortcut(ShellDestination.PLAN, R.string.plan_shortcut, "open_plan") {
         onNavigate(ShellDestination.PLAN)
     }

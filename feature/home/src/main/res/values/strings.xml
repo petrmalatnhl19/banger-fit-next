@@ -39,6 +39,7 @@
     <string name="insights_empty_body">Skutečné záznamy zatím neukládáme. Můžeš vyzkoušet ukázkové položky.</string>
     <string name="coach_unavailable_title">Trenér není aktivní</string>
     <string name="coach_unavailable_body">Trenér zatím není v náhledu dostupný. Nevytváří žádná osobní doporučení.</string>
+    <string name="coach_shortcut">Náhled trenérky</string>
     <string name="plan_shortcut">Plánování aktivit</string>
     <string name="insights_shortcut">Historie aktivit</string>
     <string name="sample_journal_notice">Pouze ukázková položka. Při ukončení nebo restartu obrazovky se ztratí.</string>

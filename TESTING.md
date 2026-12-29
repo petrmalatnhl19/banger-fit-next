@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 1 — 2026-12-29
+
+Local static 0 errors, 87 policy tests pass, three locale sets match, and eight solid-palette contrast pairs calculated. Extended Android shortcut regression requires hosted native execution. [Visual Alpha 1 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_NAVIGATION.md).
+
 ## Final normal build — 2026-12-19
 
 [Run #32](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50527420094) PASS on 8201144: 76/76 Python tests, 0 architecture errors, 273/273 actual binary matches, 324 versions / 0 known findings, DEV/QA/unsigned release build, Lint/Detekt/domain/emulator 1/1. All four artifact ZIPs independently verified. Exact shaded Emoji2 inventory obtained (49 relocated classes, no recognized nested notices; upstream version and attribution unresolved). Stacked PRs clean mergeable but still draft. Latest physical test, current-head history review and release attribution remain open. No distribution or merge. See [RUN32_HANDOFF](docs/audits/06c/RUN32_HANDOFF.md).
