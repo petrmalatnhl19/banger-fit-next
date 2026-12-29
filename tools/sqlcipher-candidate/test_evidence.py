@@ -131,6 +131,7 @@ def verify_directory(directory, *, inventory=False):
     matrix = {**expected, "RoomJournalRepositoryTest": room_names()}
     if inventory:
         matrix["JournalInventoryCandidateTest"] = {
+            "remoteLockBlocksInventoryUntilPeerDeath",
             "missingAndBusyLockLeaveStorageUnchanged",
             "existingAliasAndRecoveryArtifactsSurviveInventory",
         }
