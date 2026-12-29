@@ -18,6 +18,7 @@ on:
       - 'experiments/native-provider-study/notice-inventory.json'
       - 'experiments/native-provider-study/*classify_release_inventory.py'
       - 'experiments/native-provider-study/room-bridge/*arm64_transcript.py'
+      - 'experiments/native-provider-study/room-bridge/*arm64_preflight.py'
       - 'tools/sqlcipher-candidate/test_evidence.py'
       - 'tools/quality/room_test_evidence.py'
       - 'experiments/native-provider-study/recovery-startup-kotlin/**'
@@ -36,6 +37,8 @@ jobs:
       - name: Run host regression
         shell: bash
         run: bash experiments/native-provider-study/recovery-startup-kotlin/run-host-tests.sh
+      - name: Test F6.02 preflight with synthetic ADB responses
+        run: python3 -m unittest discover -s experiments/native-provider-study/room-bridge -p test_arm64_preflight.py -v
       - name: Verify Android transcript acceptance rules
         run: python3 -m unittest discover -s experiments/native-provider-study/room-bridge -p test_verify_arm64_transcript.py -v
       - name: Check synthetic notice collection and inventory classification
