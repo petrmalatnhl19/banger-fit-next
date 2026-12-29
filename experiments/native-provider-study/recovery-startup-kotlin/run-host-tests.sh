@@ -11,6 +11,8 @@ sources+=("$fixtures/JournalExclusiveLockCandidate.kt" "$fixtures/JournalInvento
 tests+=(cz.banger.fit.data.JournalInventoryTestKt)
 sources+=(InitialProfile.kt InitialProfileTest.kt)
 tests+=(InitialProfileTestKt)
+sources+=(InitialDirectoryTest.kt)
+tests+=(InitialDirectoryTestKt)
 kotlinc -version
 java -version
 timeout 120 kotlinc "${sources[@]}" -include-runtime -d "$tmp/tests.jar"
