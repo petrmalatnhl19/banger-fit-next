@@ -105,10 +105,10 @@ def prepare(root, vendor, vendor_module, native, evidence, *, abi="x86_64"):
     build.write_text(text.replace(VENDOR_LINE, replacement))
     fixture = root / "core/data/src/androidTest/java/cz/banger/fit/data/EncryptedJournalCandidateTest.kt"
     if abi == "x86_64":
-        name = "JournalInventoryCandidateTest.kt"
-        source = root / "tools/sqlcipher-candidate/fixtures" / name
-        with fixture.with_name(name).open("xb") as target:
-            target.write(source.read_bytes())
+        for name in ("JournalInventoryCandidateTest.kt", "JournalRepositoryAccessTest.kt"):
+            source = root / "tools/sqlcipher-candidate/fixtures" / name
+            with fixture.with_name(name).open("xb") as target:
+                target.write(source.read_bytes())
     text = fixture.read_text()
     anchor = '                assertEquals("3.55.0", sqlite)\n'
     if text.count(anchor) != 1:
