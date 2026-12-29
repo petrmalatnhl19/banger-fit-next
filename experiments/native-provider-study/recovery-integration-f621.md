@@ -82,3 +82,13 @@ Static review at 9ba2e46f351a1fdb79f7530cfcd54af3c23f242b of the [disposable And
 | Explicit initialization | Pending marker, wrapped key creation, create-capable database open and ready marker are separate transitions. | Keep these outside inventory. No evidence that inspection alone generated a key or main database. |
 
 F6.26: implement an isolated fixture inventory over supplied, already resolved private paths under existing ownership. Do not remove locking. If ownership cannot be obtained without creation, report unavailable. Distinguish an advisory empty listing from permission to initialize. Exercise missing lock, orphan sidecars, marker/envelope remnants, .active-*.tmp, .journal-*.tmp, inaccessible paths and missing aliases. Compare file names, bytes and alias sets before and after without collecting real data. No production changes. Release HOLD.
+
+## F6.26 — Existing-only inventory, 2026-12-29
+
+[Inventory](../../tools/sqlcipher-candidate/fixtures/JournalInventoryCandidate.kt) uses the same process gate as [normal ownership](../../tools/sqlcipher-candidate/fixtures/JournalExclusiveLockCandidate.kt). The exclusive lock requires a writable descriptor, opened without CREATE or TRUNCATE and without following the final link. No write operation is issued. Missing, busy or unsuitable locks return UNAVAILABLE. Use only already-resolved stable private fixture directories and a loaded test keystore. No Room, database verification or key creation path is invoked.
+
+Any regular artifact other than the owner lock or any visible synthetic alias reports EVIDENCE. Unexpected entry types and read failures yield UNAVAILABLE. EMPTY_OBSERVED applies only to the supplied directories and visible synthetic alias namespace. It cannot certify first use, prove completeness, or admit a write. Keep file names internal. No production wiring.
+
+[CI 52470062879](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52470062879/job/162319293191) at 7d9c7b010a17ebe63cbec7ad928cfb13d14bf621 passed all 16 Kotlin host programs. [Inventory test](recovery-startup-kotlin/JournalInventoryTest.kt) repeatedly compares file names, bytes and JCEKS alias sets, covering 13 artifacts, missing paths, unsupported links, uninitialized keystore and nested contention. This does not establish AndroidKeyStore behavior, physical durability or Android compilation. Release HOLD.
+
+F6.27: exercise the same fixture in disposable Android instrumentation with AndroidKeyStore, scoped synthetic aliases and existing-lock contention. Verify test discovery and keep historical F6.02 evidence pinned to its original suite.
