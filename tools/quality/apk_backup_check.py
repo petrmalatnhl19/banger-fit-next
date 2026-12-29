@@ -13,9 +13,10 @@ DOMAINS = {
 
 def exclusions(node):
     return (
-        len(node) == len(DOMAINS)
+        not node.attrib
+        and len(node) == len(DOMAINS)
         and {child.get("domain") for child in node} == DOMAINS
-        and all(child.tag == "exclude" and child.get("path") == "."
+        and all(child.tag == "exclude" and len(child) == 0 and child.get("path") == "."
                 and set(child.attrib) == {"domain", "path"} for child in node)
     )
 
@@ -57,6 +58,7 @@ def validate(manifest, legacy, modern, table):
         and legacy.tag == "full-backup-content"
         and exclusions(legacy)
         and modern.tag == "data-extraction-rules"
+        and not modern.attrib
         and [child.tag for child in modern] == ["cloud-backup", "device-transfer"]
         and all(exclusions(child) for child in modern)
     )
