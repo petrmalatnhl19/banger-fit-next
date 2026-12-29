@@ -147,3 +147,11 @@ Static checks only. No new APK build, runtime storage verification or independen
 Synthetic tests exercise narrower paths in nine domains across legacy backup, cloud backup and device transfer (27 combinations). The existing checker rejected these. Seven additional cases exposed acceptance of nested include elements and extra container attributes. The checker now requires leaf exclusions and attribute-free containers for the current foundation policy. All 26 policy tests passed locally and in CI.
 
 Decoded backup XML and manifest replay passed locally for debug, QA and release from run 52386843613. No new APK build or device transfer test. These results concern static policy enforcement only. Production HOLD.
+
+## F6.12 — ARM64 transcript consistency
+
+[Recovery host regression 52462507940](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52462507940) passed at `cc677bebad235e6e8f50144e79c769681184797a`. Logs confirm 15 host programs and suites of 17, 34, 4, 3 and 26 tests.
+
+Seven synthetic cases showed acceptance of conflicting counts, a failure summary, repeated summaries or duplicate/misplaced result fields. Result fields now follow the complete 69-case matrix and precede the final instrumentation code. The optional JUnit OK summary must match the matrix count if present. Tests also cover inline CRLF summaries and a simulated final code inside stream text.
+
+All 17 transcript tests passed locally and in CI. This checks text consistency only. APK provenance, device identity and physical ARM64 16 KiB execution of the 69 tests remain separate requirements. Production HOLD.
