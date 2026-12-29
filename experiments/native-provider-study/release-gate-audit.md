@@ -190,3 +190,15 @@ Reviewed at d3803202854d0257bfff87e93617cd8801c9055f against the F6.13 host log 
 4. Retain the coordinated replay counterexample. A local copy restored with the database cannot provide independent evidence. Review the offline trust model before implementing a provider.
 
 No new runtime checks, production changes or release approval. F6 remains open.
+
+## F6.16 — Synthetic freshness acceptance cases, 2026-12-29
+
+[Host acceptance model](test_restore_freshness_study.py) at 328f5a217ccd2658a2b02e073e446416d8e25435. From this directory run
+`python3 -m unittest -v test_restore_freshness_study test_restore_swap_study`.
+Local PASS: 6 new cases and 8 existing swap regressions. No Actions result claimed.
+
+Both export orders yield the same comparison against a fixed trusted reference. Without it, order is unknown. A fork, unrelated lineage or unconfirmed higher sequence also yields unknown. Empty destinations model only the shared lack of evidence after reinstall, replacement or first use. Matching metadata never grants automatic replacement.
+
+Seven file boundaries plus two simulated reference boundaries were interrupted by exceptions. Two read-only startup evaluations per case preserved all captured files and both original payloads. Before intent the original remained selected. Pending work stayed on HOLD. These are repeated reads, not Android restarts or hardware durability tests. The reference is an in-memory assumption. Coordinated replay still produces an apparent match.
+
+Next F6.17: define the offline recovery decision table for unavailable history, lost keys, confirmed first use and deliberate historical import. Separate ability to read an export from permission to replace local data. No production integration or independent checkpoint yet. Release HOLD.
