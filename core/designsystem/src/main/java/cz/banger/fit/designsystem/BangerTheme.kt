@@ -15,6 +15,9 @@ object BangerShapes {
     val card = RoundedCornerShape(20.dp)
     val control = RoundedCornerShape(16.dp)
     val artwork = RoundedCornerShape(14.dp)
+    val compactArtwork = RoundedCornerShape(12.dp)
+    val navigationItem = RoundedCornerShape(18.dp)
+    val navigationPanel = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
 }
 
 private const val DARK_ON_PRIMARY = 0xFF211033L
