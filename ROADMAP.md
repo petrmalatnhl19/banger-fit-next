@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 2.1 — 2026-12-30
+
+Verify movement navigation, rest dismissal and dashboard layout before revisiting daily summaries.
+
 ## Visual Alpha 2.0 — 2026-12-30
 
 Compare My day with the visual concept in both themes. Preserve compact navigation and 200% reachability before adding dashboard actions.

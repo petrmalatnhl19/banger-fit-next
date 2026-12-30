@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 2.1 — 2026-12-30
+
+Rest displays a temporary message only. No timer or recovery data. Large type stacks the cards and requires vertical scrolling.
+
 ## Visual Alpha 2.0 — 2026-12-30
 
 Home still uses synthetic activities. No personal greeting, recommendations or live integrations. Physical TalkBack remains open.

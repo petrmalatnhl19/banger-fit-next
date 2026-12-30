@@ -57,6 +57,16 @@ class FoundationSmokeTest {
         }
     }
 
+    @Test fun restDialogLeavesTheJournalEmpty() {
+        compose.onNodeWithTag("open_rest").performScrollTo().performClick()
+        compose.onNodeWithTag("rest_message").assertIsDisplayed()
+        compose.onNodeWithTag("rest_close").performClick()
+        compose.onNodeWithTag("rest_message").assertDoesNotExist()
+        compose.onNodeWithTag("nav_HOME").assertIsSelected()
+        compose.onNodeWithTag("nav_INSIGHTS").performClick()
+        compose.onNodeWithTag("journal_empty").performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun homeShortcutsNavigate() {
         listOf("coach" to "COACH", "plan" to "PLAN", "insights" to "INSIGHTS").forEach { (shortcut, destination) ->
             compose.onNodeWithTag("nav_$destination").assertIsNotSelected()

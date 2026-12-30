@@ -15,8 +15,12 @@
     <string name="activities_description">Try activity types using sample records.</string>
     <string name="insights_description">Temporary sample activity journal.</string>
     <string name="settings_description">Customize the appearance of this technical preview.</string>
-    <string name="preview_title">Activities</string>
-    <string name="preview_description">Try walking, running or exercise in the sample journal.</string>
+    <string name="preview_title">Movement</string>
+    <string name="preview_description">Pick an activity</string>
+    <string name="rest_title">Rest</string>
+    <string name="rest_hint">Take a moment</string>
+    <string name="rest_message">It’s fine to take a break. Nothing will be added to your journal.</string>
+    <string name="rest_close">Close</string>
     <string name="open_activities">Browse activities</string>
     <string name="appearance_title">Appearance</string>
     <string name="appearance_description">System default follows your phone’s theme.</string>

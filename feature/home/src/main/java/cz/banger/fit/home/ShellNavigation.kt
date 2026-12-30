@@ -125,6 +125,7 @@ private fun NavigationGlyph(destination: ShellDestination, selected: Boolean) {
             .padding(horizontal = 10.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
-        PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp), glyphColor)
+        val icon = if (isCoach) R.drawable.banger_brand else destinationGlyph(destination)
+        PreviewGlyph(icon, Modifier.size(24.dp), glyphColor)
     }
 }

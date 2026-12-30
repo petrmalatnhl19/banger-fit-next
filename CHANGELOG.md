@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 2.1 — 2026-12-30
+
+My day now pairs movement and rest actions. Preserve panorama proportions and use the brand glyph for Coach.
+
 ## Visual Alpha 2.0 — 2026-12-30
 
 My day with an offline vector sunset and theme-aware shading, gradient shortcuts and system sans-serif headings.

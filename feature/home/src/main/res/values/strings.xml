@@ -15,8 +15,12 @@
     <string name="activities_description">Vyzkoušej druhy aktivit na ukázkových záznamech.</string>
     <string name="insights_description">Dočasný deník ukázkových aktivit.</string>
     <string name="settings_description">Přizpůsob vzhled tohoto technického náhledu.</string>
-    <string name="preview_title">Aktivity</string>
-    <string name="preview_description">Chůze, běh nebo cvičení v ukázkovém deníku.</string>
+    <string name="preview_title">Pohyb</string>
+    <string name="preview_description">Vybrat aktivitu</string>
+    <string name="rest_title">Odpočinek</string>
+    <string name="rest_hint">Chvíle pro sebe</string>
+    <string name="rest_message">Klidně si dej pauzu. Do deníku se nic nezapíše.</string>
+    <string name="rest_close">Zavřít</string>
     <string name="open_activities">Prohlédnout aktivity</string>
     <string name="appearance_title">Vzhled aplikace</string>
     <string name="appearance_description">Volba „Podle systému“ přebírá vzhled telefonu.</string>

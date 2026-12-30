@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 2.1 — 2026-12-30
+
+Four mocked capture tests passed. Expect 16 Android tests and 25 screenshots. Check rest dismissal leaves the journal empty and movement opens Activities.
+
 ## Visual Alpha 2.0 — 2026-12-30
 
 Four mocked capture tests passed with My day and Můj den markers. Expect 15 Android tests and 25 captures. Review Czech Home in both themes and enlarged text.
