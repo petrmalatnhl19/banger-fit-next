@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import cz.banger.fit.designsystem.BangerShapes
 
 private const val CHOICE_BORDER_ALPHA = 0.45f
 private const val PAIR_WIDTH = 272
@@ -94,7 +94,7 @@ private fun ChoiceCard(
     Card(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(24.dp),
+        shape = BangerShapes.summary,
         border = BorderStroke(1.dp, accent.copy(alpha = CHOICE_BORDER_ALPHA)),
     ) {
         Column(
