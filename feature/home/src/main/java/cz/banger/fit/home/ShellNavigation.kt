@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import cz.banger.fit.designsystem.BangerShapes
 
 internal const val MAX_BALANCED_FONT_SCALE = 1.3f
 private const val COMPACT_TABS_PER_ROW = 3
@@ -39,7 +39,7 @@ internal fun ShellNavigation(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        shape = BangerShapes.navigationPanel,
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val compact =
@@ -84,7 +84,7 @@ private fun ShellNavigationItem(
     Column(
         modifier =
             modifier.heightIn(min = 48.dp)
-                .background(panel, RoundedCornerShape(18.dp))
+                .background(panel, BangerShapes.navigationItem)
                 .selectable(selected = selected, onClick = onClick, role = Role.Tab)
                 .testTag("nav_${destination.name}")
                 .padding(horizontal = 2.dp, vertical = if (compact) 2.dp else 5.dp),
@@ -117,7 +117,7 @@ private fun NavigationGlyph(destination: ShellDestination, selected: Boolean) {
         else -> colors.onSurfaceVariant
     }
     Box(
-        modifier = Modifier.background(panel, RoundedCornerShape(16.dp))
+        modifier = Modifier.background(panel, BangerShapes.control)
             .padding(horizontal = 10.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center,
     ) {
