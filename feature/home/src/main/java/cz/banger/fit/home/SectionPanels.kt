@@ -26,6 +26,24 @@ internal fun InsightsPanel(
     onNavigate: (ShellDestination) -> Unit,
 ) {
     val empty = journal.entries.isEmpty()
+    JournalSummary(journal)
+    if (!empty) {
+        SampleJournalPanel(journal, onRemove)
+    }
+    if (journal.canAdd) {
+        Button(
+            onClick = { onNavigate(ShellDestination.ACTIVITIES) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("insights_browse_activities"),
+        ) {
+            Text(stringResource(if (empty) R.string.open_activities else R.string.sample_add_another))
+        }
+    }
+    PreviewNotice()
+}
+
+@Composable
+private fun JournalSummary(journal: SampleActivityJournal) {
+    val empty = journal.entries.isEmpty()
     val colors = MaterialTheme.colorScheme
     Card(
         modifier = Modifier.fillMaxWidth().testTag(if (empty) "journal_empty" else "journal_summary"),
@@ -58,16 +76,4 @@ internal fun InsightsPanel(
             )
         }
     }
-    if (!empty) {
-        SampleJournalPanel(journal, onRemove)
-    }
-    if (journal.canAdd) {
-        Button(
-            onClick = { onNavigate(ShellDestination.ACTIVITIES) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("insights_browse_activities"),
-        ) {
-            Text(stringResource(if (empty) R.string.open_activities else R.string.sample_add_another))
-        }
-    }
-    PreviewNotice()
 }
