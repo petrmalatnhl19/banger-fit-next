@@ -80,11 +80,6 @@ private fun ShellNavigationItem(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val labelColor = when {
-        selected && compact -> colors.onPrimaryContainer
-        selected || destination == ShellDestination.COACH -> colors.primary
-        else -> colors.onSurfaceVariant
-    }
     val panel = if (compact && selected) colors.primaryContainer else colors.surface
     Column(
         modifier =
@@ -99,7 +94,7 @@ private fun ShellNavigationItem(
         if (!compact) NavigationGlyph(destination, selected)
         Text(
             text = stringResource(destination.label),
-            color = labelColor,
+            color = navigationLabelColor(destination, selected, compact),
             style = MaterialTheme.typography.labelMedium,
             textAlign = TextAlign.Center,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
@@ -129,3 +124,11 @@ private fun NavigationGlyph(destination: ShellDestination, selected: Boolean) {
         PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp), tint)
     }
 }
+
+@Composable
+private fun navigationLabelColor(destination: ShellDestination, selected: Boolean, compact: Boolean) =
+    when {
+        selected && compact -> MaterialTheme.colorScheme.onPrimaryContainer
+        selected || destination == ShellDestination.COACH -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
