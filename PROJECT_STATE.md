@@ -198,3 +198,7 @@ Foundation #236 rejected the home → designsystem dependency. Keep all eight sh
 ## Visual Alpha 3.7 validation — 2026-12-31
 
 Foundation #237 passed on ea94fbc130fc3b8fcffb3b42cdd5a717272b7ab7. Android build and 25/25 emulator tests passed. UI evidence 18286252109. Wide layout differences remain for 3.8.
+
+## Visual Alpha 3.8 — 2026-12-31
+
+Compact header for enlarged text. Foundation and capture review pending. Wide captures use marker-driven ADB swipes, so scroll offsets may vary.

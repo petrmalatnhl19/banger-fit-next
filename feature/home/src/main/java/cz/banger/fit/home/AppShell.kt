@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -92,6 +93,8 @@ fun AppShell(
 
 @Composable
 private fun ShellHeader(inSettings: Boolean, onNavigate: (ShellDestination) -> Unit) {
+    val compact = LocalDensity.current.fontScale > MAX_BALANCED_FONT_SCALE
+    val appName = stringResource(R.string.foundation_title)
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -102,19 +105,21 @@ private fun ShellHeader(inSettings: Boolean, onNavigate: (ShellDestination) -> U
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (LocalDensity.current.fontScale <= MAX_BALANCED_FONT_SCALE) {
+            if (!compact) {
                 PreviewGlyph(R.drawable.banger_brand, Modifier.size(36.dp))
             }
             Column(Modifier.weight(1f)) {
+                if (!compact) {
+                    Text(text = appName, style = MaterialTheme.typography.titleMedium)
+                }
+                val status = stringResource(R.string.preview_status)
                 Text(
-                    text = stringResource(R.string.foundation_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = stringResource(R.string.preview_status),
+                    text = status,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.testTag("preview_header_status"),
+                    modifier = Modifier.testTag("preview_header_status").semantics {
+                        if (compact) contentDescription = "$appName, $status"
+                    },
                 )
             }
         }

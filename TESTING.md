@@ -183,3 +183,7 @@ Local graph and size checks passed with the repository policy. Reintroducing the
 ## Visual Alpha 3.7 validation — 2026-12-31
 
 Run 52860042361 vs 3.6 artifact 18281932080: 27 matching PNG names and sizes. System UI differs. At 640×320, settings content shifted by 1 px and overview by approximately 2 px with residual differences (rows 96–246). No assertion of pixel identity. At 200% font, Activities initially shows only part of the third choice.
+
+## Visual Alpha 3.8 — 2026-12-31
+
+Expect 28 instrumented tests including four independent 200% font activity selection and sample journal flows. Compare 27 captures with #237, accounting for system bars and swipe positions.

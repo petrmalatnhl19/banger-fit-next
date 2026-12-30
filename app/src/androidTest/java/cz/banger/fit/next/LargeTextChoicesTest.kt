@@ -51,10 +51,20 @@ class LargeTextChoicesTest {
         compose.onNodeWithTag("open_activities").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("page_ACTIVITIES").assertIsDisplayed()
     }
-    @Test fun lastActivityCanBeSelectedAndAddedAtDoubleFontScale() {
+    @Test fun walkAtDoubleFontScale() = selectAndAdd("WALK")
+
+    @Test fun runAtDoubleFontScale() = selectAndAdd("RUN")
+
+    @Test fun exerciseAtDoubleFontScale() = selectAndAdd("EXERCISE")
+
+    @Test fun lastActivityCanBeSelectedAndAddedAtDoubleFontScale() = selectAndAdd("OTHER")
+
+    private fun selectAndAdd(category: String) {
+
         showAtDoubleFontScale(ShellDestination.ACTIVITIES)
-        compose.onNodeWithTag("activity_type_OTHER").performScrollTo().assertIsDisplayed().performClick()
-        compose.onNodeWithTag("activity_type_OTHER").assertIsSelected()
+        compose.onNodeWithTag("preview_header_status").assertIsDisplayed()
+        compose.onNodeWithTag("activity_type_$category").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("activity_type_$category").assertIsSelected()
         compose.onNodeWithTag("add_sample_activity").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("page_INSIGHTS").assertIsDisplayed()
         compose.onNodeWithTag("sample_entry_0").performScrollTo().assertIsDisplayed()
