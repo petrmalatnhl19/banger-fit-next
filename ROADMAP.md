@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 2.8 — 2026-12-30
+
+Review compact picker and selected category before physical-device testing.
+
 ## Visual Alpha 2.7 — 2026-12-30
 
 Review navigation at 320 dp and double font size before device testing.

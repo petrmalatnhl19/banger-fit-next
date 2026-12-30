@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 2.8 — 2026-12-30
+
+2.7 passed 18 tests (52810419770). Recheck category selection, detail and sample journal.
+
 ## Visual Alpha 2.7 — 2026-12-30
 
 2.6 passed 18 tests (52806631496). Recheck tab selection, settings and enlarged labels.

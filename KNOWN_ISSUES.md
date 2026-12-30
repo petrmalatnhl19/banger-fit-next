@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 2.8 — 2026-12-30
+
+Device review and enlarged picker screenshot pending.
+
 ## Visual Alpha 2.7 — 2026-12-30
 
 Compact navigation intentionally uses full text labels without icons to preserve content height. Device review pending.

@@ -18,3 +18,11 @@ internal enum class ActivityCategory(
     ),
     OTHER(ActivityKind.OTHER, R.string.activity_other, R.string.activity_other_description, R.drawable.banger_other),
 }
+
+internal val ActivityCategory.artwork: Int
+    get() = when (this) {
+        ActivityCategory.WALK -> R.drawable.activity_boots
+        ActivityCategory.RUN -> R.drawable.activity_sneaker
+        ActivityCategory.EXERCISE -> R.drawable.activity_dumbbell
+        ActivityCategory.OTHER -> R.drawable.activity_compass
+    }

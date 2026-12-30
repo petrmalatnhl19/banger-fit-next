@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 2.8 — 2026-12-30
+
+Activities picker with four local decorative images. Synthetic records only.
+
 ## Visual Alpha 2.7 — 2026-12-30
 
 Updated navigation, selected state and preview footer. Preview only.

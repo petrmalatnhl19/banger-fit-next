@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 2.8 — 2026-12-30
+
+Added original AI-generated equipment illustrations to Activities. Labels and radio semantics retained.
+
 ## Visual Alpha 2.7 — 2026-12-30
 
 Rounded bottom navigation, consistent selected indicator and speech bubble for Coach. Kept development warnings.
