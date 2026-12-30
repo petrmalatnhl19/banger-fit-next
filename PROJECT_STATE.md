@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 1.5 — 2026-12-30
+
+Coach preview passed [run #202](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52699213275) on f1bc39b with 11/11 native tests. Inline Activities detail awaits Android validation.
+
 ## Visual Alpha 1.4 — 2026-12-29
 
 Run #201 verified exact Visual Alpha 1.3 source: 10/10 UI tests, all four evidence archives, both Plan dark locales reviewed. New Coach preview uses a distinct minimalist inactive card and real navigation; native validation pending. [Visual Alpha 1.4 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_PREVIEW.md).

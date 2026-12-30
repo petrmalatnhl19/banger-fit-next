@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 1.5 — 2026-12-30
+
+Automatic scrolling requires emulator confirmation. Oversized content may still need manual scrolling at large font scales.
+
 ## Visual Alpha 1.4 — 2026-12-29
 
 Run #201 confirmed Plan preview action navigation; Czech detailed notice remains scrollable below first viewport. Coach still inactive by design; native verification of new UI, large font/TalkBack, physical device and licensing gates remain open. [Visual Alpha 1.4 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_PREVIEW.md).

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 1.5 — 2026-12-30
+
+Activity selection expands one compact detail directly below its row and requests visibility. The sample journal remains temporary.
+
 ## Visual Alpha 1.4 — 2026-12-29
 
 Visual Alpha 1.4: dedicated Coach status panel, truthful future capability text, browse activities and return Home, Czech screenshot and navigation regression. No actual recommendations or conversation inputs. [Visual Alpha 1.4 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_PREVIEW.md).

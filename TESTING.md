@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 1.5 — 2026-12-30
+
+87 local policy tests and architecture checks passed. Expect 12 Android tests and 12 captures including walk-cs-dark. Check switching from first to last without scrolling to the action manually.
+
 ## Visual Alpha 1.4 — 2026-12-29
 
 Run #201 passed 10/10 native UI tests, four artifact archives verified. New Coach navigation regression and eleventh screenshot pending hosted validation. [Visual Alpha 1.4 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_PREVIEW.md).

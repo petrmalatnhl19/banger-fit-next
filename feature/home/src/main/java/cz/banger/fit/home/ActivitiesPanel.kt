@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,8 +22,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,9 +48,11 @@ internal fun ActivitiesPanel(canAdd: Boolean, onAddSample: (ActivityKind) -> Uni
         Text(stringResource(R.string.activity_type), style = MaterialTheme.typography.titleMedium)
         ActivityCategory.entries.forEach { category ->
             ActivityCategoryRow(category, category == selected) { selectedName = category.name }
+            if (category == selected) {
+                ActivityCategoryDetail(category, canAdd) { onAddSample(category.kind) }
+            }
         }
     }
-    selected?.let { category -> ActivityCategoryDetail(category, canAdd) { onAddSample(category.kind) } }
     PreviewNotice()
 }
 
@@ -91,18 +97,20 @@ private fun ActivityCategoryRow(
 
 @Composable
 private fun ActivityCategoryDetail(category: ActivityCategory, canAdd: Boolean, onAdd: () -> Unit) {
+    val detail = remember { BringIntoViewRequester() }
+    LaunchedEffect(category) { detail.bringIntoView() }
     Card(
-        modifier = Modifier.fillMaxWidth().testTag("activity_detail_${category.name}"),
+        modifier = Modifier.fillMaxWidth().bringIntoViewRequester(detail)
+            .testTag("activity_detail_${category.name}"),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(category.label), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(category.description), style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(R.string.sample_journal_notice))
+            Text(stringResource(R.string.sample_journal_notice), style = MaterialTheme.typography.bodyMedium)
             if (!canAdd) {
                 Text(stringResource(R.string.sample_journal_full))
             }

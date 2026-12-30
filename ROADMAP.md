@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 1.5 — 2026-12-30
+
+Verify inline activity selection and Czech walking screenshot before the next UI change.
+
 ## Visual Alpha 1.4 — 2026-12-29
 
 Visual Alpha 1.4: minimalist inactive Coach preview and real navigation; Czech screenshot and regression. Actual Coach engine remains in stage 11. Full native verification before next UI slice. [Visual Alpha 1.4 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_PREVIEW.md).

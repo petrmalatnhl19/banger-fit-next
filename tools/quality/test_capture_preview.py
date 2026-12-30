@@ -29,6 +29,7 @@ pages = [
     ("Coach", "Trenér", "Coach is not active", "Trenér není aktivní"),
     ("Overview", "Přehled", "No activity history", "Žádná historie aktivit"),
     ("Settings", "Nastavení", "System default", "Podle systému"),
+    ("Walking", "Chůze", "Add sample activity", "Přidat ukázkovou aktivitu"),
 ]
 if args[:1] == ["install"]:
     pass
@@ -51,6 +52,8 @@ elif args[:3] == ["shell", "uiautomator", "dump"]:
         marker = "Unexpected screen"
     nodes = [f'<node package="cz.banger.fit.next.dev" text="{marker}" bounds="[0,0][100,40]"/>']
     for i, page in enumerate(pages):
+        if i == 6 and idx != 1:
+            continue
         y = 10 if i == 5 else 500
         nodes.append(f'<node text="{page[1 if cz else 0]}" bounds="[{i*40},{y}][{i*40+40},{y+40}]"/>')
     # Marker early in a hierarchy larger than a pipe buffer.
@@ -99,20 +102,22 @@ class CapturePreviewTest(unittest.TestCase):
     def test_large_english_hierarchy(self):
         result, names = self.run_capture()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 11)
+        self.assertEqual(len(names), 12)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
         self.assertIn('plan-cs-dark.png', names)
         self.assertIn('coach-cs-dark.png', names)
+        self.assertIn('walk-cs-dark.png', names)
 
     def test_czech_navigation(self):
         result, names = self.run_capture(czech=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 11)
+        self.assertEqual(len(names), 12)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
         self.assertIn('plan-cs-dark.png', names)
         self.assertIn('coach-cs-dark.png', names)
+        self.assertIn('walk-cs-dark.png', names)
 
     def test_unavailable_czech_locale_rejected(self):
         result, names = self.run_capture(locale_unsupported=True)

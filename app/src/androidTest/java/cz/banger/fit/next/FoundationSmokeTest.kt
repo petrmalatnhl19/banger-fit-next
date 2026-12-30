@@ -68,6 +68,18 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("activity_type_OTHER").assertIsSelected()
     }
 
+    @Test fun activitySwitchShowsOnlyCurrentDetailWithoutManualScroll() {
+        compose.onNodeWithTag("nav_ACTIVITIES").performClick()
+        compose.onNodeWithTag("add_sample_activity").assertDoesNotExist()
+        compose.onNodeWithTag("activity_type_WALK").performClick()
+        compose.onNodeWithTag("activity_detail_WALK").assertIsDisplayed()
+        compose.onNodeWithTag("add_sample_activity").assertIsDisplayed()
+        compose.onNodeWithTag("activity_type_OTHER").performScrollTo().performClick()
+        compose.onNodeWithTag("activity_detail_WALK").assertDoesNotExist()
+        compose.onNodeWithTag("activity_detail_OTHER").assertIsDisplayed()
+        compose.onNodeWithTag("add_sample_activity").assertIsDisplayed()
+    }
+
     @Test fun sampleJournalAddsRemovesAndResets() {
         compose.onNodeWithTag("nav_ACTIVITIES").performClick()
         compose.onNodeWithTag("activity_type_WALK").performClick()
