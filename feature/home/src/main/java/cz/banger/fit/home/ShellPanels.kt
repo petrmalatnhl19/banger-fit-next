@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -27,12 +26,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import cz.banger.fit.designsystem.BangerShapes
 
 @Composable
 internal fun PreviewNotice() {
     Card(
         modifier = Modifier.fillMaxWidth().testTag("preview_notice"),
-        shape = RoundedCornerShape(20.dp),
+        shape = BangerShapes.card,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
     ) {
         Column(
@@ -63,7 +63,7 @@ internal fun AppearancePanel(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = BangerShapes.card,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(
@@ -94,7 +94,7 @@ internal fun AppearancePanel(
 @Composable
 private fun AppearanceChoice(option: ShellAppearance, selected: Boolean, onSelect: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(16.dp)
+    val shape = BangerShapes.control
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .clip(shape)
@@ -120,7 +120,7 @@ private fun AppearanceChoice(option: ShellAppearance, selected: Boolean, onSelec
 private fun PortraitChoice(visible: Boolean, onChange: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(BangerShapes.control)
             .background(colors.surface)
             .toggleable(value = visible, role = Role.Switch, onValueChange = onChange)
             .testTag("portrait_switch")
