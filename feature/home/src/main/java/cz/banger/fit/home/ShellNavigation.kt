@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import cz.banger.fit.designsystem.BangerShapes
 
 internal const val MAX_BALANCED_FONT_SCALE = 1.3f
 private const val COMPACT_TABS_PER_ROW = 3

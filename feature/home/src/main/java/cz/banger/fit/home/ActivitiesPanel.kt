@@ -37,7 +37,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import cz.banger.fit.domain.ActivityKind
-import cz.banger.fit.designsystem.BangerShapes
 
 @Composable
 internal fun ActivitiesPanel(canAdd: Boolean, onAddSample: (ActivityKind) -> Unit) {

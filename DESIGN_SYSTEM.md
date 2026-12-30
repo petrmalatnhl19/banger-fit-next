@@ -150,7 +150,3 @@ Etapa 05: prototypy onboarding/profil, Domů, Plán, Coach, Aktivity/katalog, de
 - WCAG 2.2: https://www.w3.org/TR/WCAG22/ ; https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum ; https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast
 
 Rozhodnutí autora: motiv stuhy B, konkrétní hex tokeny, systémový sans, rozměrová mřížka, typografická hierarchie, motion tokeny a katalog komponent; předkládáno ke schválení. Koncept board a vektorové skici se vizuálně mírně liší; po schválení sjednotit finální wordmark. Neproběhlo ověření ochranných známek, licencí případných budoucích externích assetů, skutečného launcheru, UI testy ani měření výkonu. Výchozí grafické návrhy nejsou finální Android resources. Nebyl vytvořen repozitář, produkční kód ani APK, nebyly použity skutečné zdravotní údaje ani placené externí služby. Předchozí dokumenty zůstaly beze změny. Další krok: schválení Design Systemu a etapa 05 VISUAL PROTOTYPES.
-
-## Visual Alpha 3.7 — 2026-12-30
-
-Shared `BangerShapes` tokens preserve existing geometry: hero 28, summary 24, card 20, control 16, artwork 14, compactArtwork 12, navigationItem 18 dp; navigationPanel top corners 20 dp. Nine home feature components migrated. No palette or typography changes.

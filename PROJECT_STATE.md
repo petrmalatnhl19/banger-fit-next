@@ -190,3 +190,7 @@ Run 50477220885 on e0af3667d135784290ee21004386746a68c7f942: final cache audit F
 ## Visual Alpha 3.7 — 2026-12-30
 
 Visual Alpha 3.7 shape-token migration implemented in nine components through `8a4e164e269c4c99c3450e6bac1ce054ed191aee`. Foundation and screenshot comparison pending.
+
+### 2026-12-31 — 3.7
+
+Foundation #236 rejected the home → designsystem dependency. Keep all eight shape definitions internal to feature/home, the sole consumer. Restored the approved design document and module dependencies to 3.6. Full Foundation and visual review pending.

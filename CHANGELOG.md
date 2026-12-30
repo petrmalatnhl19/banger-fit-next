@@ -164,3 +164,7 @@ Run #16 (2026-12-19; exact 30de6eb4ebb47a0e5f0d302610d4b074535cdc9c) failed at f
 ## Visual Alpha 3.7 — 2026-12-30
 
 Centralized existing rounded shapes in BangerShapes; migrated nine components without intended geometry changes. Validation pending.
+
+### 2026-12-31 — 3.7
+
+Moved BangerShapes into feature/home to resolve the architecture violation in #236 without changing the policy.

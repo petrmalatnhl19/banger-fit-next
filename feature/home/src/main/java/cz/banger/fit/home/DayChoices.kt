@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import cz.banger.fit.designsystem.BangerShapes
 
 private const val CHOICE_BORDER_ALPHA = 0.45f
 private const val PAIR_WIDTH = 272

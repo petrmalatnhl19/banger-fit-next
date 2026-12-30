@@ -1,24 +1,11 @@
 package cz.banger.fit.designsystem
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-
-object BangerShapes {
-    val hero = RoundedCornerShape(28.dp)
-    val summary = RoundedCornerShape(24.dp)
-    val card = RoundedCornerShape(20.dp)
-    val control = RoundedCornerShape(16.dp)
-    val artwork = RoundedCornerShape(14.dp)
-    val compactArtwork = RoundedCornerShape(12.dp)
-    val navigationItem = RoundedCornerShape(18.dp)
-    val navigationPanel = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-}
 
 private const val DARK_ON_PRIMARY = 0xFF211033L
 private const val DARK_SURFACE_VARIANT = 0xFF302140L

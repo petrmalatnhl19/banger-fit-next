@@ -175,3 +175,7 @@ Run #16 (2026-12-19; exact 30de6eb4ebb47a0e5f0d302610d4b074535cdc9c) failed at f
 ## Visual Alpha 3.7 — 2026-12-30
 
 3.7 acceptance: full Foundation, expected 25 instrumented tests and 27 captures; compare against 3.6 artifact 18281932080 for unchanged geometry. Counts and visual equivalence must be verified, not assumed.
+
+### 2026-12-31 — 3.7
+
+Local graph and size checks passed with the repository policy. Reintroducing the forbidden edge in memory reproduced #236. Expanding shape references in all nine components matched 9e628a7a exactly after removing the obsolete import. This checks source equivalence only.

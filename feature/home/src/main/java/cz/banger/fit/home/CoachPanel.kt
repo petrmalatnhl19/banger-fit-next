@@ -27,7 +27,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import cz.banger.fit.designsystem.BangerShapes
 
 @Composable
 internal fun CoachPanel(portrait: Boolean, onNavigate: (ShellDestination) -> Unit) {

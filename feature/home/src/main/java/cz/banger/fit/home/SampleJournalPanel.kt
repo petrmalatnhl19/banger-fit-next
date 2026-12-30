@@ -21,7 +21,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cz.banger.fit.domain.SampleActivityJournal
-import cz.banger.fit.designsystem.BangerShapes
 
 @Composable
 internal fun SampleJournalPanel(journal: SampleActivityJournal, onRemove: (Int) -> Unit) {

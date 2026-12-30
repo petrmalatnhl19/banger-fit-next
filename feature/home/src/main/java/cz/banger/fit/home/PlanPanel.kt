@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import cz.banger.fit.designsystem.BangerShapes
 
 @Composable
 internal fun PlanPanel(onNavigate: (ShellDestination) -> Unit) {
