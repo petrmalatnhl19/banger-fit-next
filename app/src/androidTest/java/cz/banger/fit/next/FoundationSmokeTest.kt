@@ -27,6 +27,17 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("page_ACTIVITIES").assertIsDisplayed()
     }
 
+    @Test fun settingsIsSelectedOutsideTheBottomTabs() {
+        compose.onNodeWithTag("nav_COACH").performClick().assertIsSelected()
+        compose.onNodeWithTag("nav_SETTINGS").performClick().assertIsSelected()
+        listOf("HOME", "PLAN", "COACH", "ACTIVITIES", "INSIGHTS").forEach { tab ->
+            compose.onNodeWithTag("nav_$tab").assertIsNotSelected()
+        }
+        compose.onNodeWithTag("preview_notice").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("nav_HOME").performClick().assertIsSelected()
+        compose.onNodeWithTag("nav_SETTINGS").assertIsNotSelected()
+    }
+
     @Test fun previewNoticeRemainsReachable() {
         compose.onNodeWithTag("preview_notice").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("open_activities").performScrollTo().assertIsDisplayed()

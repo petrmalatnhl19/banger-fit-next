@@ -11,7 +11,13 @@ window='/sdcard/banger-preview-window.xml'
 test -s "$apk"
 mkdir -p "$output"
 local_xml=$(mktemp)
+original_scale=""
 cleanup() {
+    if [[ "$original_scale" == null ]]; then
+        adb shell settings delete system font_scale
+    elif [[ -n "$original_scale" ]]; then
+        adb shell settings put system font_scale "$original_scale"
+    fi
     adb shell cmd uimode night auto || true
     adb shell cmd locale set-app-locales "$package" --user 0 || true
     adb shell rm -f "$window" || true
@@ -118,6 +124,12 @@ capture_section coach-cs-dark 'Trenér' 'Trenér není aktivní' bottom
 capture_section settings-cs-dark 'Nastavení' 'Podle systému' top
 capture no home-cs-light 'Tvůj pohyb'
 capture_section settings-cs-light 'Nastavení' 'Podle systému' top
+original_scale=$(adb shell settings get system font_scale | tr -d '\r')
+test -n "$original_scale"
+adb shell settings put system font_scale 1.5
+test "$(adb shell settings get system font_scale | tr -d '\r')" = 1.5
+capture no home-cs-large 'Tvůj pohyb'
+capture_section settings-cs-large 'Nastavení' 'Podle systému' top
 python3 - "$output" <<'PYTHON'
 import hashlib
 import pathlib
@@ -128,6 +140,7 @@ import zlib
 root = pathlib.Path(sys.argv[1])
 digests = set()
 names = (
+    'home-cs-large', 'settings-cs-large',
     'home-light', 'home-dark', 'activities-dark', 'plan-dark', 'coach-dark',
     'settings-cs-dark', 'home-cs-light', 'settings-cs-light',
     'empty-cs-dark', 'journal-cs-dark',

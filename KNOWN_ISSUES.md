@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 1.8 — 2026-12-30
+
+Inactive Coach previously looked selected despite correct tab state. Check large font scrolling and TalkBack separately on device.
+
 ## Visual Alpha 1.7 — 2026-12-30
 
 Theme selection uses saved UI state only. Fresh launch persistence, large fonts and TalkBack remain open.

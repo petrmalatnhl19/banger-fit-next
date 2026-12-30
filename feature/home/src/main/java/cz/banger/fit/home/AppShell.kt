@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import cz.banger.fit.domain.SampleActivityJournal
 
@@ -39,7 +42,7 @@ fun AppShell(
     var journal by remember { mutableStateOf(SampleActivityJournal()) }
     Scaffold(
         modifier = Modifier.background(MaterialTheme.colorScheme.background).safeDrawingPadding(),
-        topBar = { ShellHeader(onNavigate) },
+        topBar = { ShellHeader(destination == ShellDestination.SETTINGS, onNavigate) },
         bottomBar = { ShellNavigation(destination, onNavigate) },
     ) { padding ->
         val scrollState = key(destination) { rememberScrollState() }
@@ -83,7 +86,7 @@ fun AppShell(
 }
 
 @Composable
-private fun ShellHeader(onNavigate: (ShellDestination) -> Unit) {
+private fun ShellHeader(inSettings: Boolean, onNavigate: (ShellDestination) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -110,7 +113,12 @@ private fun ShellHeader(onNavigate: (ShellDestination) -> Unit) {
         }
         TextButton(
             onClick = { onNavigate(ShellDestination.SETTINGS) },
-            modifier = Modifier.testTag("nav_SETTINGS"),
+            modifier = Modifier.testTag("nav_SETTINGS").semantics { selected = inSettings },
+            colors = if (inSettings) {
+                ButtonDefaults.filledTonalButtonColors()
+            } else {
+                ButtonDefaults.textButtonColors()
+            },
         ) {
             Text(stringResource(R.string.nav_settings))
         }

@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 1.8 — 2026-12-30
+
+Review 150% Czech Home and Settings on the compact emulator before physical device and TalkBack checks.
+
 ## Visual Alpha 1.7 — 2026-12-30
 
 Review Settings in both themes and compact Overview before closing the first six-screen visual review.

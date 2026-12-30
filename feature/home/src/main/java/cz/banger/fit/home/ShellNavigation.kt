@@ -1,7 +1,6 @@
 package cz.banger.fit.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -113,14 +112,8 @@ private fun NavigationGlyph(destination: ShellDestination, selected: Boolean) {
         colors.onSurfaceVariant
     }
     val pillShape = RoundedCornerShape(16.dp)
-    val coachOutline = if (isCoach && !selected) {
-        Modifier.border(1.dp, colors.primary, pillShape)
-    } else {
-        Modifier
-    }
     Box(
         modifier = Modifier.background(pillColor, pillShape)
-            .then(coachOutline)
             .padding(horizontal = 10.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {

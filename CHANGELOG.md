@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 1.8 — 2026-12-30
+
+Removed inactive Coach outline while keeping its accent. Settings now exposes selection and uses a tonal button when active.
+
 ## Visual Alpha 1.7 — 2026-12-30
 
 Settings highlights the selected theme across the row and explains system mode. Shortened the Czech journal count label.

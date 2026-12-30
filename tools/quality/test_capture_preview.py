@@ -32,7 +32,12 @@ pages = [
     ("Walking", "Chůze", "Add sample activity", "Přidat ukázkovou aktivitu"),
     ("Add sample activity", "Přidat ukázkovou aktivitu", "Sample journal", "Ukázkový deník"),
 ]
-if args[:1] == ["install"]:
+scale = root / "scale"
+if args[:3] == ["shell", "settings", "get"]:
+    print(scale.read_text() if scale.exists() else "1.0")
+elif args[:3] == ["shell", "settings", "put"]:
+    scale.write_text(args[-1])
+elif args[:1] == ["install"]:
     pass
 elif args[:4] == ["shell", "cmd", "locale", "set-app-locales"]:
     if args[-1] != "cs-CZ" or os.environ.get("MOCK_LOCALE_UNSUPPORTED") != "1":
@@ -70,6 +75,8 @@ elif args == ["exec-out", "screencap", "-p"]:
     value = int(state.read_text()) + (20 if mode.read_text() == "yes" else 0)
     if locale.exists() and cz:
         value += 40
+    if scale.exists() and scale.read_text() == "1.5":
+        value += 80
     header = struct.pack(">IIBBBBB", 200, 200, 8, 0, 0, 0, 0)
     data = zlib.compress((b"\x00" + bytes([value]) * 200) * 200)
     sys.stdout.buffer.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", data) + chunk(b"IEND", b""))
@@ -98,12 +105,14 @@ class CapturePreviewTest(unittest.TestCase):
                 ["bash", str(SCRIPT), str(apk), str(output)],
                 env=env, capture_output=True, text=True, timeout=30, check=False,
             )
+            if result.returncode == 0:
+                self.assertEqual((root / "scale").read_text(), "1.0")
             return result, sorted(p.name for p in output.glob("*.png"))
 
     def test_large_english_hierarchy(self):
         result, names = self.run_capture()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 17)
+        self.assertEqual(len(names), 19)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
         self.assertIn('plan-cs-dark.png', names)
@@ -118,7 +127,7 @@ class CapturePreviewTest(unittest.TestCase):
     def test_czech_navigation(self):
         result, names = self.run_capture(czech=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 17)
+        self.assertEqual(len(names), 19)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
         self.assertIn('plan-cs-dark.png', names)
