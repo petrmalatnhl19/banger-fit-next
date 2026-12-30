@@ -4,6 +4,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -23,6 +25,7 @@ class LargeTextChoicesTest {
 
     private fun showAtDoubleFontScale(initial: ShellDestination) {
         val page = mutableStateOf(initial)
+        val appearance = mutableStateOf(ShellAppearance.LIGHT)
         val activity = compose.activity
         compose.runOnIdle {
             activity.setContent {
@@ -31,9 +34,9 @@ class LargeTextChoicesTest {
                     BangerTheme(dark = false) {
                         AppShell(
                             destination = page.value,
-                            appearance = ShellAppearance.LIGHT,
+                            appearance = appearance.value,
                             onNavigate = { page.value = it },
-                            onAppearance = {},
+                            onAppearance = { appearance.value = it },
                         )
                     }
                 }
@@ -55,5 +58,14 @@ class LargeTextChoicesTest {
         compose.onNodeWithTag("add_sample_activity").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("page_INSIGHTS").assertIsDisplayed()
         compose.onNodeWithTag("sample_entry_0").performScrollTo().assertIsDisplayed()
+    }
+    @Test fun settingsPreferencesRemainReachableAtDoubleFontScale() {
+        showAtDoubleFontScale(ShellDestination.SETTINGS)
+        compose.onNodeWithTag("appearance_DARK").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("appearance_DARK").assertIsSelected()
+        compose.onNodeWithTag("portrait_switch").performScrollTo().assertIsOn().performClick().assertIsOff()
+        compose.onNodeWithTag("preview_notice").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("appearance_LIGHT").performScrollTo().performClick().assertIsSelected()
+        compose.onNodeWithTag("portrait_switch").performScrollTo().assertIsOff().performClick().assertIsOn()
     }
 }
