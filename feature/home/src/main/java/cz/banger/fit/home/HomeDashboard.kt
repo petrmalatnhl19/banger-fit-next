@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,15 +21,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
-private const val DARK_SKY_THRESHOLD = 0.5f
-private const val HORIZON_TINT = 0.12f
+private const val HERO_TEXT_WIDTH = 0.55f
+private const val HERO_SHADE = 0.92f
 
 @Composable
 internal fun HomeDashboard(entryCount: Int, onNavigate: (ShellDestination) -> Unit) {
@@ -60,20 +59,35 @@ private fun HomePanorama() {
         border = BorderStroke(1.dp, colors.outline),
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
-        Box(Modifier.fillMaxWidth().height(78.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 112.dp)) {
             Image(
                 painter = painterResource(R.drawable.banger_motion_art),
                 contentDescription = null,
                 modifier = Modifier.matchParentSize(),
                 contentScale = ContentScale.Crop,
             )
-            val sky = if (colors.background.luminance() < DARK_SKY_THRESHOLD) {
-                colors.background
-            } else {
-                colors.surface
+            val sky = colors.surface
+            val shade = sky.copy(alpha = HERO_SHADE)
+            val clear = sky.copy(alpha = 0f)
+            val enlarged = LocalDensity.current.fontScale > 1f
+            val fade = if (enlarged) listOf(shade, shade) else listOf(sky, sky, shade, clear, clear)
+            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(fade)))
+            Column(
+                modifier = Modifier.align(Alignment.CenterStart)
+                    .fillMaxWidth(if (enlarged) 1f else HERO_TEXT_WIDTH)
+                    .padding(16.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.home_greeting),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.primary,
+                )
+                Text(
+                    text = stringResource(R.string.home_heading),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = colors.onSurface,
+                )
             }
-            val fade = listOf(sky, sky.copy(alpha = HORIZON_TINT), colors.primaryContainer)
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(fade)))
         }
     }
 }

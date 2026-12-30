@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 2.4 — 2026-12-30
+
+Home uses a stronger overlay for enlarged text. Physical review pending.
+
 ## Visual Alpha 2.3 — 2026-12-30
 
 Physical-device review pending. Foundation retains screenshots and reports only for UI review.

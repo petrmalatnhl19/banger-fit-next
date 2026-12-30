@@ -55,18 +55,11 @@ fun AppShell(
                 modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().testTag("page_${destination.name}"),
                 verticalArrangement = Arrangement.spacedBy(destination.pageSpacing()),
             ) {
-                if (destination == ShellDestination.HOME) {
-                    Text(
-                        text = stringResource(R.string.home_greeting),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Text(
-                    text = stringResource(destination.heading),
-                    style = MaterialTheme.typography.headlineMedium,
-                )
                 if (destination != ShellDestination.HOME) {
+                    Text(
+                        text = stringResource(destination.heading),
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
                     Text(
                         text = stringResource(destination.description),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

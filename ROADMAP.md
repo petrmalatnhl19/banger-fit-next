@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 2.4 — 2026-12-30
+
+Review compact, enlarged and light-mode Home captures before device review.
+
 ## Visual Alpha 2.3 — 2026-12-30
 
 Check Plan visibility at 320 × 640, Coach contrast and enlarged text before device review.

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 2.4 — 2026-12-30
+
+Combined Home greeting and title with the sunrise landscape. Moved sun and reflection clear of text.
+
 ## Visual Alpha 2.3 — 2026-12-30
 
 Reduced Home spacing and panorama height. Highlighted Coach and added a localized preview question without collecting answers.

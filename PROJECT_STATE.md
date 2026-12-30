@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 2.4 — 2026-12-30
+
+Home heading and greeting integrated with landscape. Preview only.
+
 ## Visual Alpha 2.3 — 2026-12-30
 
 Compact Home and preview-only Coach. Hosted validation pending.

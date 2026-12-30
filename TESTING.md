@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 2.4 — 2026-12-30
+
+2.3 passed 18 UI tests (52763464322). Verify Home heading and day choices after layout change.
+
 ## Visual Alpha 2.3 — 2026-12-30
 
 [2.2 Foundation](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52760337070) passed. Recheck navigation and screenshots for 2.3.
