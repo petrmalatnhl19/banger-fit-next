@@ -12,7 +12,7 @@
     <string name="home_description">Tvoje aktivity na jednom místě.</string>
     <string name="plan_description">Vyber den v ukázkovém týdnu.</string>
     <string name="coach_description">Náhled budoucí trenérky pro pohyb a odpočinek.</string>
-    <string name="activities_description">Vyzkoušej druhy aktivit na ukázkových záznamech.</string>
+    <string name="activities_description">Vyber typ ukázkové aktivity.</string>
     <string name="insights_description">Dočasný deník ukázkových aktivit.</string>
     <string name="settings_description">Přizpůsob si vzhled náhledu.</string>
     <string name="preview_title">Pohyb</string>
@@ -28,7 +28,6 @@
     <string name="appearance_light">Světlý</string>
     <string name="appearance_dark">Tmavý</string>
     <string name="preview_status">Vývojová verze</string>
-    <string name="activity_type">Vyber typ aktivity</string>
     <string name="activity_walk">Chůze</string>
     <string name="activity_walk_description">Procházky venku nebo uvnitř.</string>
     <string name="activity_run">Běh</string>

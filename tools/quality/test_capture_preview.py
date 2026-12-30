@@ -24,7 +24,7 @@ args = sys.argv[1:]
 cz = locale.read_text() == "cs-CZ" if locale.exists() else os.environ.get("MOCK_CZECH") == "1"
 pages = [
     ("Home", "Domů", "My day", "Můj den"),
-    ("Activities", "Aktivity", "Choose an activity type", "Vyber typ aktivity"),
+    ("Activities", "Aktivity", "Choose a sample activity type", "Vyber typ ukázkové aktivity"),
     ("Plan", "Plán", "Monday · Walking", "Pondělí · Chůze"),
     ("Coach", "Trenérka", "What would you like to explore?", "Co si chceš prohlédnout?"),
     ("Overview", "Přehled", "No activity history", "Žádná historie aktivit"),
@@ -128,10 +128,12 @@ class CapturePreviewTest(unittest.TestCase):
     def test_large_english_hierarchy(self):
         result, names = self.run_capture()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 25)
+        self.assertEqual(len(names), 27)
         self.assertIn('overview-cs-large.png', names)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
+        self.assertIn('activities-cs-light.png', names)
+        self.assertIn('activities-cs-double.png', names)
         self.assertIn('plan-cs-dark.png', names)
         self.assertIn('coach-cs-dark.png', names)
         self.assertIn('walk-cs-dark.png', names)
@@ -144,10 +146,12 @@ class CapturePreviewTest(unittest.TestCase):
     def test_czech_navigation(self):
         result, names = self.run_capture(czech=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 25)
+        self.assertEqual(len(names), 27)
         self.assertIn('overview-cs-large.png', names)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
+        self.assertIn('activities-cs-light.png', names)
+        self.assertIn('activities-cs-double.png', names)
         self.assertIn('plan-cs-dark.png', names)
         self.assertIn('coach-cs-dark.png', names)
         self.assertIn('walk-cs-dark.png', names)

@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 3.5 — 2026-12-30
+
+3.5 is a sample activity picker, not an exercise library or personalized plan. At large font sizes a scroll is expected; verify the selected detail and final action remain reachable. Actual emulator images, physical phone and TalkBack evidence pending.
+
 ## Visual Alpha 3.4 — 2026-12-30
 
 Footer is in scrollable content with Scaffold padding. Partial visibility before scrolling is expected. Check compact Home, large text and physical device.

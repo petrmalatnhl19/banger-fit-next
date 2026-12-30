@@ -12,7 +12,7 @@
     <string name="home_description">Your movement, all in one place.</string>
     <string name="plan_description">Select a day in the sample week.</string>
     <string name="coach_description">A preview of the future activity and rest guide.</string>
-    <string name="activities_description">Try activity types using sample records.</string>
+    <string name="activities_description">Choose a sample activity type.</string>
     <string name="insights_description">Temporary sample activity journal.</string>
     <string name="settings_description">Customize the look of this preview.</string>
     <string name="preview_title">Movement</string>
@@ -28,7 +28,6 @@
     <string name="appearance_light">Light</string>
     <string name="appearance_dark">Dark</string>
     <string name="preview_status">Development version</string>
-    <string name="activity_type">Choose an activity type</string>
     <string name="activity_walk">Walking</string>
     <string name="activity_walk_description">Outdoor or indoor walks.</string>
     <string name="activity_run">Running</string>

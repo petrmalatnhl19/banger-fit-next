@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -20,8 +21,8 @@ import org.junit.Test
 class LargeTextChoicesTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    @Test fun bothChoicesOpenAtDoubleFontScale() {
-        val page = mutableStateOf(ShellDestination.HOME)
+    private fun showAtDoubleFontScale(initial: ShellDestination) {
+        val page = mutableStateOf(initial)
         val activity = compose.activity
         compose.runOnIdle {
             activity.setContent {
@@ -38,9 +39,21 @@ class LargeTextChoicesTest {
                 }
             }
         }
+    }
+
+    @Test fun bothChoicesOpenAtDoubleFontScale() {
+        showAtDoubleFontScale(ShellDestination.HOME)
         compose.onNodeWithTag("open_rest").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("rest_close").assertIsDisplayed().performClick()
         compose.onNodeWithTag("open_activities").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("page_ACTIVITIES").assertIsDisplayed()
+    }
+    @Test fun lastActivityCanBeSelectedAndAddedAtDoubleFontScale() {
+        showAtDoubleFontScale(ShellDestination.ACTIVITIES)
+        compose.onNodeWithTag("activity_type_OTHER").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("activity_type_OTHER").assertIsSelected()
+        compose.onNodeWithTag("add_sample_activity").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("page_INSIGHTS").assertIsDisplayed()
+        compose.onNodeWithTag("sample_entry_0").performScrollTo().assertIsDisplayed()
     }
 }

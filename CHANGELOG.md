@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 3.5 — 2026-12-30
+
+One concise localized activity prompt replaces repeated guidance. Activity cards keep the shared artwork, radio selection and an inline detail within the selected card. Added compact light and 200% Czech capture targets and a large-text journal transition regression.
+
 ## Visual Alpha 3.4 — 2026-12-30
 
 Moved day choices below panorama, increased glyph height and outlined both cards. Removed zero count on Home.

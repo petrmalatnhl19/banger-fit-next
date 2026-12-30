@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 3.5 — 2026-12-30
+
+3.4 verified: Foundation #231 succeeded on `616c71b12ad37251551b2c31eba38930de41834e`; 23/23 instrumented tests and 25 captures were recorded in PR #6. 3.5 UI-only candidate: compact localized prompt, shared category artwork and attached selected detail. No storage, dependency, production or real health-data changes. Hosted validation and visual review pending.
+
 ## Visual Alpha 3.4 — 2026-12-30
 
 Home puts movement and rest first. Empty journal uses a link and populated journal shows a count. Development branch only.

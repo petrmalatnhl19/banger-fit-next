@@ -1,8 +1,7 @@
 package cz.banger.fit.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -47,15 +47,43 @@ internal fun ActivitiesPanel(canAdd: Boolean, onAddSample: (ActivityKind) -> Uni
         modifier = Modifier.fillMaxWidth().selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(stringResource(R.string.activity_type), style = MaterialTheme.typography.titleMedium)
         ActivityCategory.entries.forEach { category ->
-            ActivityCategoryRow(category, category == selected) { selectedName = category.name }
-            if (category == selected) {
-                ActivityCategoryDetail(category, canAdd) { onAddSample(category.kind) }
-            }
+            ActivityCategoryCard(
+                category = category,
+                selected = category == selected,
+                canAdd = canAdd,
+                onSelect = { selectedName = category.name },
+                onAdd = { onAddSample(category.kind) },
+            )
         }
     }
     PreviewNotice()
+}
+
+@Composable
+private fun ActivityCategoryCard(
+    category: ActivityCategory,
+    selected: Boolean,
+    canAdd: Boolean,
+    onSelect: () -> Unit,
+    onAdd: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outline),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) colors.primaryContainer else colors.surface,
+            contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
+        ),
+    ) {
+        ActivityCategoryRow(category, selected, onSelect)
+        if (selected) {
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp), color = colors.outline)
+            ActivityCategoryDetail(category, canAdd, onAdd)
+        }
+    }
 }
 
 @Composable
@@ -64,30 +92,24 @@ private fun ActivityCategoryRow(
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier.fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .clip(shape)
-            .background(if (selected) colors.primaryContainer else colors.surface)
-            .border(1.dp, if (selected) colors.primary else colors.outline, shape)
+            .heightIn(min = 68.dp)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .testTag("activity_type_${category.name}")
             .padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Image(
             painter = painterResource(category.artwork),
             contentDescription = null,
-            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)),
-            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)),
+            contentScale = ContentScale.Fit,
         )
         Text(
             text = stringResource(category.label),
             style = MaterialTheme.typography.titleMedium,
-            color = if (selected) colors.onPrimaryContainer else colors.onSurface,
             modifier = Modifier.weight(1f),
         )
         RadioButton(selected = selected, onClick = null)
@@ -98,28 +120,22 @@ private fun ActivityCategoryRow(
 private fun ActivityCategoryDetail(category: ActivityCategory, canAdd: Boolean, onAdd: () -> Unit) {
     val detail = remember { BringIntoViewRequester() }
     LaunchedEffect(category) { detail.bringIntoView() }
-    Card(
+    Column(
         modifier = Modifier.fillMaxWidth().bringIntoViewRequester(detail)
-            .testTag("activity_detail_${category.name}"),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            .testTag("activity_detail_${category.name}").padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        Text(stringResource(category.description), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.sample_journal_notice), style = MaterialTheme.typography.bodyMedium)
+        if (!canAdd) {
+            Text(stringResource(R.string.sample_journal_full))
+        }
+        Button(
+            onClick = onAdd,
+            enabled = canAdd,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("add_sample_activity"),
         ) {
-            Text(stringResource(category.description), style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(R.string.sample_journal_notice), style = MaterialTheme.typography.bodyMedium)
-            if (!canAdd) {
-                Text(stringResource(R.string.sample_journal_full))
-            }
-            Button(
-                onClick = onAdd,
-                enabled = canAdd,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("add_sample_activity"),
-            ) {
-                Text(stringResource(R.string.sample_add))
-            }
+            Text(stringResource(R.string.sample_add))
         }
     }
 }

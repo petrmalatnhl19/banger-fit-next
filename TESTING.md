@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 3.5 — 2026-12-30
+
+Local `bash -n tools/quality/capture_preview.sh` and 4/4 mocked capture tests passed. XML checks: all three locales have 78 unique matching keys; retained category artwork mapping and selection/action tags. Added one instrumented regression at 2x font scale, expecting 24 total tests and 27 screenshots. Native build, emulator, APK size and actual visual review pending. Largest edited Kotlin file: ActivitiesPanel.kt (141 lines); no dependencies or data-layer changes.
+
 ## Visual Alpha 3.4 — 2026-12-30
 
 3.3 Foundation 230 passed on 1678aa3 (22/22). 3.4 checks visible ordering and empty link on add/remove. Largest changed Kotlin file: FoundationSmokeTest (267 lines). No dependency or storage changes. Emulator verification pending.

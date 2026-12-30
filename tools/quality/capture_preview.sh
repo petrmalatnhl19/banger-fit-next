@@ -133,7 +133,7 @@ PYTHON
 adb shell cmd locale set-app-locales "$package" --user 0 --locales en-US
 capture no home-light 'My day'
 capture yes home-dark 'My day'
-capture_section activities-dark 'Activities|Aktivity' 'Choose an activity type|Vyber typ aktivity' bottom
+capture_section activities-dark 'Activities|Aktivity' 'Choose a sample activity type|Vyber typ ukázkové aktivity' bottom
 capture_section plan-dark 'Plan|Plán' 'Monday · Walking|Pondělí · Chůze' bottom
 capture_section coach-dark 'Coach|Trenérka' 'What would you like to explore[?]|Co si chceš prohlédnout[?]' bottom
 capture_section overview-dark 'Overview|Přehled' 'No activity history|Žádná historie aktivit' bottom
@@ -142,13 +142,14 @@ capture_section settings-dark 'Settings|Nastavení' 'System default|Podle systé
 adb shell cmd locale set-app-locales "$package" --user 0 --locales cs-CZ
 capture yes home-cs-dark 'Můj den'
 capture_section empty-cs-dark 'Přehled' 'Žádná historie aktivit' bottom
-capture_section activities-cs-dark 'Aktivity' 'Vyber typ aktivity' bottom
+capture_section activities-cs-dark 'Aktivity' 'Vyber typ ukázkové aktivity' bottom
 capture_section walk-cs-dark 'Chůze' 'Přidat ukázkovou aktivitu' top
 capture_section journal-cs-dark 'Přidat ukázkovou aktivitu' 'Ukázkový deník' bottom
 capture_section plan-cs-dark 'Plán' 'Pondělí · Chůze' bottom
 capture_section coach-cs-dark 'Trenérka' 'Co si chceš prohlédnout[?]' bottom
 capture_section settings-cs-dark 'Nastavení' 'Podle systému' top
 capture no home-cs-light 'Můj den'
+capture_section activities-cs-light 'Aktivity' 'Vyber typ ukázkové aktivity' bottom
 capture_section settings-cs-light 'Nastavení' 'Podle systému' top
 original_scale=$(adb shell settings get system font_scale | tr -d '\r')
 test -n "$original_scale"
@@ -160,6 +161,7 @@ capture_section settings-cs-large 'Nastavení' 'Podle systému' top
 adb shell settings put system font_scale 2.0
 test "$(adb shell settings get system font_scale | tr -d '\r')" = 2.0
 capture no home-cs-double 'Můj den'
+capture_section activities-cs-double 'Aktivity' 'Vyber typ ukázkové aktivity' bottom
 capture_section overview-cs-double 'Přehled' 'Žádná historie aktivit' bottom
 rotated=true
 adb shell wm user-rotation lock 1
@@ -176,10 +178,10 @@ import zlib
 root = pathlib.Path(sys.argv[1])
 digests = set()
 names = (
-    'home-cs-double', 'overview-cs-double', 'home-cs-wide', 'overview-cs-wide', 'settings-cs-wide',
+    'home-cs-double', 'activities-cs-double', 'overview-cs-double', 'home-cs-wide', 'overview-cs-wide', 'settings-cs-wide',
     'home-cs-large', 'overview-cs-large', 'settings-cs-large',
     'home-light', 'home-dark', 'activities-dark', 'plan-dark', 'coach-dark',
-    'settings-cs-dark', 'home-cs-light', 'settings-cs-light',
+    'settings-cs-dark', 'home-cs-light', 'activities-cs-light', 'settings-cs-light',
     'empty-cs-dark', 'journal-cs-dark',
     'overview-dark', 'settings-dark', 'home-cs-dark', 'activities-cs-dark', 'walk-cs-dark', 'plan-cs-dark', 'coach-cs-dark',
 )
