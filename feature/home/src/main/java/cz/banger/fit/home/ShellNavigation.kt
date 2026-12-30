@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 internal const val MAX_BALANCED_FONT_SCALE = 1.3f
+private const val COMPACT_TABS_PER_ROW = 3
 private const val MIN_BALANCED_NAV_WIDTH = 300
 
 @Composable
@@ -41,7 +42,7 @@ internal fun ShellNavigation(
                 maxWidth < MIN_BALANCED_NAV_WIDTH.dp || LocalDensity.current.fontScale > MAX_BALANCED_FONT_SCALE
             val tabs = ShellDestination.entries.filter { it != ShellDestination.SETTINGS }
             Column(Modifier.fillMaxWidth().selectableGroup()) {
-                tabs.chunked(if (compact) 3 else tabs.size).forEach { group ->
+                tabs.chunked(if (compact) COMPACT_TABS_PER_ROW else tabs.size).forEach { group ->
                     NavigationRow(group, current, compact, onNavigate)
                 }
             }
