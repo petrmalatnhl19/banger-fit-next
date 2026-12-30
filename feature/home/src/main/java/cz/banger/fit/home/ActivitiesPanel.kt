@@ -13,7 +13,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import cz.banger.fit.domain.ActivityKind
+import cz.banger.fit.designsystem.BangerShapes
 
 @Composable
 internal fun ActivitiesPanel(canAdd: Boolean, onAddSample: (ActivityKind) -> Unit) {
@@ -71,7 +71,7 @@ private fun ActivityCategoryCard(
     val colors = MaterialTheme.colorScheme
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = BangerShapes.card,
         border = BorderStroke(1.dp, if (selected) colors.primary else colors.outline),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) colors.primaryContainer else colors.surface,
@@ -104,7 +104,7 @@ private fun ActivityCategoryRow(
         Image(
             painter = painterResource(category.artwork),
             contentDescription = null,
-            modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)),
+            modifier = Modifier.size(56.dp).clip(BangerShapes.artwork),
             contentScale = ContentScale.Fit,
         )
         Text(
