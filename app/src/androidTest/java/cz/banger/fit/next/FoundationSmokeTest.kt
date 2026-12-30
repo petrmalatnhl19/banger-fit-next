@@ -223,4 +223,19 @@ class FoundationSmokeTest {
         }
         compose.onNodeWithTag("week_day_0").assertIsNotSelected()
     }
+
+    @Test fun categoryCountsTrackDuplicatesAndRemoval() {
+        compose.onNodeWithTag("nav_INSIGHTS").performClick()
+        repeat(2) {
+            compose.onNodeWithTag("insights_browse_activities").performScrollTo().performClick()
+            compose.onNodeWithTag("activity_type_WALK").performScrollTo().performClick()
+            compose.onNodeWithTag("add_sample_activity").performScrollTo().performClick()
+        }
+        compose.onNodeWithTag("share_WALK", useUnmergedTree = true).assertTextContains("2")
+        compose.onNodeWithTag("share_RUN", useUnmergedTree = true).assertTextContains("0")
+        compose.onNodeWithTag("remove_sample_0").performScrollTo().performClick()
+        compose.onNodeWithTag("share_WALK", useUnmergedTree = true).assertTextContains("1")
+        compose.onNodeWithTag("remove_sample_0").performScrollTo().performClick()
+        compose.onNodeWithTag("share_WALK", useUnmergedTree = true).assertDoesNotExist()
+    }
 }

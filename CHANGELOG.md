@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 3.0 — 2026-12-30
+
+Activity share bars, category counts and matching history artwork.
+
 ## Visual Alpha 2.9 — 2026-12-30
 
 Localized weekdays, adaptive day tiles and read-only activity or rest details.

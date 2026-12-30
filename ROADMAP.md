@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 3.0 — 2026-12-30
+
+Check duplicate counts, empty state and compact chart before device review.
+
 ## Visual Alpha 2.9 — 2026-12-30
 
 Check sample day selection and layout on compact screens.

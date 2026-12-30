@@ -33,10 +33,10 @@ internal fun InsightsPanel(
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PreviewGlyph(R.drawable.banger_chart, Modifier.size(32.dp), colors.onPrimaryContainer)
+            if (empty) PreviewGlyph(R.drawable.banger_chart, Modifier.size(32.dp), colors.onPrimaryContainer)
             Text(
                 text = if (empty) {
                     stringResource(R.string.insights_empty_title)
@@ -45,6 +45,7 @@ internal fun InsightsPanel(
                 },
                 style = MaterialTheme.typography.titleLarge,
             )
+            if (!empty) JournalDistribution(journal)
             Text(
                 text = stringResource(
                     when {

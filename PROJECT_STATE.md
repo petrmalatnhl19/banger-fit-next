@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 3.0 — 2026-12-30
+
+Journal distribution is derived solely from temporary sample records.
+
 ## Visual Alpha 2.9 — 2026-12-30
 
 Interactive sample week in Plan. No personal schedule or journal writes.

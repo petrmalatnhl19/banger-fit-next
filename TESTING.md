@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 3.0 — 2026-12-30
+
+2.9 passed 19 tests (52819687836). Added duplicate count and removal test.
+
 ## Visual Alpha 2.9 — 2026-12-30
 
 2.8 passed 18 tests (52817475576). New seven-day selection regression pending.

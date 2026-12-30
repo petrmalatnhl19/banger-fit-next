@@ -1,5 +1,6 @@
 package cz.banger.fit.home
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +16,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cz.banger.fit.domain.SampleActivityJournal
@@ -41,7 +44,11 @@ private fun SampleJournalRow(category: ActivityCategory, index: Int, onRemove: (
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PreviewGlyph(category.icon, Modifier.size(24.dp))
+            Image(
+                painter = painterResource(category.artwork),
+                contentDescription = null,
+                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)),
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(stringResource(category.label), style = MaterialTheme.typography.titleMedium)
                 Text(

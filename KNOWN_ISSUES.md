@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 3.0 — 2026-12-30
+
+No persistent records or duration data. Physical review pending.
+
 ## Visual Alpha 2.9 — 2026-12-30
 
 Sample week only. Enlarged Plan and physical device review pending.
