@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 2.9 — 2026-12-30
+
+2.8 passed 18 tests (52817475576). New seven-day selection regression pending.
+
 ## Visual Alpha 2.8 — 2026-12-30
 
 2.7 passed 18 tests (52810419770). Recheck category selection, detail and sample journal.

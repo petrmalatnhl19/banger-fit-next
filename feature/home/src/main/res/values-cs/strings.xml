@@ -10,7 +10,7 @@
     <string name="nav_settings">Nastavení</string>
     <string name="home_heading">Můj den</string>
     <string name="home_description">Tvoje aktivity na jednom místě.</string>
-    <string name="plan_description">Prostor pro budoucí plánování aktivit.</string>
+    <string name="plan_description">Vyber den v ukázkovém týdnu.</string>
     <string name="coach_description">Náhled budoucí trenérky pro pohyb a odpočinek.</string>
     <string name="activities_description">Vyzkoušej druhy aktivit na ukázkových záznamech.</string>
     <string name="insights_description">Dočasný deník ukázkových aktivit.</string>
@@ -60,4 +60,20 @@
     <string name="journal_count">Ukázkové záznamy: %1$d</string>
     <string name="journal_order">Nejnovější jsou nahoře. Při restartu obrazovky záznamy zmizí.</string>
     <string name="coach_question">Jak se dnes cítíš?</string>
+    <string name="week_rest_hint">Den bez naplánované aktivity.</string>
+    <string name="weekday_0">Pondělí</string>
+    <string name="weekday_short_0">Po</string>
+    <string name="weekday_1">Úterý</string>
+    <string name="weekday_short_1">Út</string>
+    <string name="weekday_2">Středa</string>
+    <string name="weekday_short_2">St</string>
+    <string name="weekday_3">Čtvrtek</string>
+    <string name="weekday_short_3">Čt</string>
+    <string name="weekday_4">Pátek</string>
+    <string name="weekday_short_4">Pá</string>
+    <string name="weekday_5">Sobota</string>
+    <string name="weekday_short_5">So</string>
+    <string name="weekday_6">Neděle</string>
+    <string name="weekday_short_6">Ne</string>
+    <string name="week_summary">%1$s · %2$s</string>
 </resources>

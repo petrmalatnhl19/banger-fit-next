@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun PlanPanel(onNavigate: (ShellDestination) -> Unit) {
     PlanEmptyCard()
+    SampleWeek()
     PlanActions(onNavigate)
     PreviewNotice()
 }
@@ -41,7 +42,7 @@ private fun PlanEmptyCard() {
         colors = CardDefaults.cardColors(containerColor = colors.surfaceVariant),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
@@ -49,19 +50,19 @@ private fun PlanEmptyCard() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Box(
-                    modifier = Modifier.size(56.dp).background(
+                    modifier = Modifier.size(40.dp).background(
                         colors.primaryContainer,
                         RoundedCornerShape(16.dp),
                     ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    PreviewGlyph(R.drawable.banger_calendar, Modifier.size(32.dp), colors.onPrimaryContainer)
+                    PreviewGlyph(R.drawable.banger_calendar, Modifier.size(24.dp), colors.onPrimaryContainer)
                 }
                 Text(
                     text = stringResource(R.string.plan_empty_title),
                     modifier = Modifier.weight(1f),
                     color = colors.onSurface,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
             Text(

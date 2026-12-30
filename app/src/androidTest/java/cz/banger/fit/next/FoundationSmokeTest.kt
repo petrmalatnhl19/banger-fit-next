@@ -213,4 +213,14 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("appearance_LIGHT").performClick().assertIsSelected()
         compose.onNodeWithTag("appearance_SYSTEM").performClick().assertIsSelected()
     }
+
+    @Test fun sampleWeekSelectionShowsMatchingDetail() {
+        compose.onNodeWithTag("nav_PLAN").performClick()
+        compose.onNodeWithTag("week_day_0").assertIsSelected()
+        listOf("WALK", "REST", "EXERCISE", "REST", "RUN", "WALK", "REST").forEachIndexed { index, kind ->
+            compose.onNodeWithTag("week_day_$index").performScrollTo().performClick().assertIsSelected()
+            compose.onNodeWithTag("week_detail_$kind").performScrollTo().assertIsDisplayed()
+        }
+        compose.onNodeWithTag("week_day_0").assertIsNotSelected()
+    }
 }

@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 2.9 — 2026-12-30
+
+Check sample day selection and layout on compact screens.
+
 ## Visual Alpha 2.8 — 2026-12-30
 
 Review compact picker and selected category before physical-device testing.

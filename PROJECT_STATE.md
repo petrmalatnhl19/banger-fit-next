@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 2.9 — 2026-12-30
+
+Interactive sample week in Plan. No personal schedule or journal writes.
+
 ## Visual Alpha 2.8 — 2026-12-30
 
 Activities picker with four local decorative images. Synthetic records only.

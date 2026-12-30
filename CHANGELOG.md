@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 2.9 — 2026-12-30
+
+Localized weekdays, adaptive day tiles and read-only activity or rest details.
+
 ## Visual Alpha 2.8 — 2026-12-30
 
 Added original AI-generated equipment illustrations to Activities. Labels and radio semantics retained.
