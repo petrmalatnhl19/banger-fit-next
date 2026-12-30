@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 2.2 — 2026-12-30
+
+Expect 18 Android tests. Verify sample count 0 to 1 to 0 and open both choices with double font scale. All three string resource sets have 60 matching keys.
+
 ## Visual Alpha 2.1 — 2026-12-30
 
 Four mocked capture tests passed. Expect 16 Android tests and 25 screenshots. Check rest dismissal leaves the journal empty and movement opens Activities.

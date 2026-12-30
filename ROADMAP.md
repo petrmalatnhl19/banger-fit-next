@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 2.2 — 2026-12-30
+
+Verify Home summary changes and both choices at 200% before refining the next screen.
+
 ## Visual Alpha 2.1 — 2026-12-30
 
 Verify movement navigation, rest dismissal and dashboard layout before revisiting daily summaries.

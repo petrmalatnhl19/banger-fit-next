@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 2.2 — 2026-12-30
+
+Greeting and clickable day overview share the existing journal state. Large text choice interaction test added.
+
 ## Visual Alpha 2.1 — 2026-12-30
 
 My day now pairs movement and rest actions. Preserve panorama proportions and use the brand glyph for Coach.

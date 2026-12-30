@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 2.2 — 2026-12-30
+
+Visual Alpha 2.1 passed [Foundation](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52755343078) with 16 Android tests and 25 captures. Home summary validation pending.
+
 ## Visual Alpha 2.1 — 2026-12-30
 
 Visual Alpha 2.0 passed [Foundation](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52742754622) with 15 Android tests and 25 captures. Day choices pending verification.

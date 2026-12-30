@@ -3,6 +3,7 @@ package cz.banger.fit.next
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -65,6 +66,18 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("nav_HOME").assertIsSelected()
         compose.onNodeWithTag("nav_INSIGHTS").performClick()
         compose.onNodeWithTag("journal_empty").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun homeSummaryTracksJournalChanges() {
+        compose.onNodeWithTag("open_insights").assertTextContains("0", substring = true)
+        compose.onNodeWithTag("open_activities").performScrollTo().performClick()
+        compose.onNodeWithTag("activity_type_WALK").performScrollTo().performClick()
+        compose.onNodeWithTag("add_sample_activity").performScrollTo().performClick()
+        compose.onNodeWithTag("nav_HOME").performClick()
+        compose.onNodeWithTag("open_insights").assertTextContains("1", substring = true).performClick()
+        compose.onNodeWithTag("remove_sample_0").performScrollTo().performClick()
+        compose.onNodeWithTag("nav_HOME").performClick()
+        compose.onNodeWithTag("open_insights").assertTextContains("0", substring = true)
     }
 
     @Test fun homeShortcutsNavigate() {

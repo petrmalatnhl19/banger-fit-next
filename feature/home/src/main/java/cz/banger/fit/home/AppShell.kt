@@ -55,6 +55,13 @@ fun AppShell(
                 modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().testTag("page_${destination.name}"),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (destination == ShellDestination.HOME) {
+                    Text(
+                        text = stringResource(R.string.home_greeting),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 Text(
                     text = stringResource(destination.heading),
                     style = MaterialTheme.typography.headlineMedium,
@@ -67,7 +74,7 @@ fun AppShell(
                     )
                 }
                 when (destination) {
-                    ShellDestination.HOME -> HomeDashboard(onNavigate)
+                    ShellDestination.HOME -> HomeDashboard(journal.entries.size, onNavigate)
                     ShellDestination.ACTIVITIES -> ActivitiesPanel(journal.canAdd) { kind ->
                         journal = journal.add(kind)
                         onNavigate(ShellDestination.INSIGHTS)

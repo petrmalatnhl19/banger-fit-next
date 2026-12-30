@@ -48,7 +48,8 @@
     <string name="coach_future_body">Future suggestions will include explanations, alternatives and the option to decline.</string>
     <string name="coach_shortcut">Coach preview</string>
     <string name="plan_shortcut">Activity planning</string>
-    <string name="insights_shortcut">Activity history</string>
+    <string name="home_greeting">Hello!</string>
+    <string name="insights_shortcut">Today’s overview</string>
     <string name="sample_journal_notice">Sample entry only. It disappears when the screen restarts or the app closes.</string>
     <string name="sample_journal_full">The sample journal is full. Remove an entry in Overview.</string>
     <string name="sample_add">Add sample activity</string>

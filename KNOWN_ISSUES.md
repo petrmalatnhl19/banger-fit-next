@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 2.2 — 2026-12-30
+
+Home shows the current temporary sample count. Entries have no dates, so this is not a date-filtered activity total. Greeting has no profile data.
+
 ## Visual Alpha 2.1 — 2026-12-30
 
 Rest displays a temporary message only. No timer or recovery data. Large type stacks the cards and requires vertical scrolling.

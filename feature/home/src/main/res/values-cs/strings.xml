@@ -48,7 +48,8 @@
     <string name="coach_future_body">Budoucí návrhy budou mít vysvětlení, alternativy a možnost odmítnutí.</string>
     <string name="coach_shortcut">Náhled trenérky</string>
     <string name="plan_shortcut">Plánování aktivit</string>
-    <string name="insights_shortcut">Historie aktivit</string>
+    <string name="home_greeting">Ahoj!</string>
+    <string name="insights_shortcut">Dnešní přehled</string>
     <string name="sample_journal_notice">Pouze ukázková položka. Při ukončení nebo restartu obrazovky se ztratí.</string>
     <string name="sample_journal_full">Ukázkový deník je plný. Odstraň některou položku v přehledu.</string>
     <string name="sample_add">Přidat ukázkovou aktivitu</string>

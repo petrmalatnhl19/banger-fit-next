@@ -33,17 +33,20 @@ private const val DARK_SKY_THRESHOLD = 0.5f
 private const val HORIZON_TINT = 0.12f
 
 @Composable
-internal fun HomeDashboard(onNavigate: (ShellDestination) -> Unit) {
+internal fun HomeDashboard(entryCount: Int, onNavigate: (ShellDestination) -> Unit) {
     HomePanorama()
+    HomeShortcut(
+        destination = ShellDestination.INSIGHTS,
+        description = stringResource(R.string.journal_count, entryCount),
+        tag = "open_insights",
+        title = R.string.insights_shortcut,
+    ) { onNavigate(ShellDestination.INSIGHTS) }
     DayChoices { onNavigate(ShellDestination.ACTIVITIES) }
-    HomeShortcut(ShellDestination.COACH, R.string.coach_shortcut, "open_coach") {
+    HomeShortcut(ShellDestination.COACH, stringResource(R.string.coach_shortcut), "open_coach") {
         onNavigate(ShellDestination.COACH)
     }
-    HomeShortcut(ShellDestination.PLAN, R.string.plan_shortcut, "open_plan") {
+    HomeShortcut(ShellDestination.PLAN, stringResource(R.string.plan_shortcut), "open_plan") {
         onNavigate(ShellDestination.PLAN)
-    }
-    HomeShortcut(ShellDestination.INSIGHTS, R.string.insights_shortcut, "open_insights") {
-        onNavigate(ShellDestination.INSIGHTS)
     }
     PreviewNotice()
 }
@@ -78,8 +81,9 @@ private fun HomePanorama() {
 @Composable
 private fun HomeShortcut(
     destination: ShellDestination,
-    @StringRes description: Int,
+    description: String,
     tag: String,
+    @StringRes title: Int = destination.label,
     onClick: () -> Unit,
 ) {
     Card(
@@ -109,9 +113,9 @@ private fun HomeShortcut(
                 PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(destination.label), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    stringResource(description),
+                    description,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
