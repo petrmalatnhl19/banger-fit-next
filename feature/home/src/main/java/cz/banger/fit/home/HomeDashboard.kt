@@ -38,7 +38,6 @@ internal fun HomeDashboard(entryCount: Int, portrait: Boolean, onNavigate: (Shel
         destination = ShellDestination.INSIGHTS,
         description = stringResource(R.string.journal_count, entryCount),
         tag = "open_insights",
-        title = R.string.insights_shortcut,
     ) { onNavigate(ShellDestination.INSIGHTS) }
     DayChoices { onNavigate(ShellDestination.ACTIVITIES) }
     HomeShortcut(
@@ -102,7 +101,6 @@ private fun HomeShortcut(
     destination: ShellDestination,
     description: String,
     tag: String,
-    @StringRes title: Int = destination.label,
     showPortrait: Boolean = false,
     onClick: () -> Unit,
 ) {
@@ -137,7 +135,7 @@ private fun HomeShortcut(
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(destination.shortcutTitle()), style = MaterialTheme.typography.titleMedium)
                 Text(
                     description,
                     style = MaterialTheme.typography.bodyMedium,
@@ -148,3 +146,7 @@ private fun HomeShortcut(
         }
     }
 }
+
+@StringRes
+private fun ShellDestination.shortcutTitle(): Int =
+    if (this == ShellDestination.INSIGHTS) R.string.insights_shortcut else label
