@@ -58,6 +58,20 @@ class FoundationSmokeTest {
         }
     }
 
+    private fun assertEmptyJournalLink() {
+        val label = compose.activity.getString(cz.banger.fit.home.R.string.plan_history_action)
+        compose.onNodeWithTag("open_insights").assertTextContains(label)
+    }
+
+    @Test fun dayChoicesAppearAboveEmptyJournal() {
+        assertEmptyJournalLink()
+        val link = compose.onNodeWithTag("open_insights").assertIsDisplayed().fetchSemanticsNode()
+        listOf("open_activities", "open_rest").forEach { tag ->
+            val choice = compose.onNodeWithTag(tag).assertIsDisplayed().fetchSemanticsNode()
+            check(choice.boundsInRoot.bottom <= link.boundsInRoot.top)
+        }
+    }
+
     @Test fun restDialogLeavesTheJournalEmpty() {
         compose.onNodeWithTag("open_rest").performScrollTo().performClick()
         compose.onNodeWithTag("rest_message").assertIsDisplayed()
@@ -69,7 +83,7 @@ class FoundationSmokeTest {
     }
 
     @Test fun homeSummaryTracksJournalChanges() {
-        compose.onNodeWithTag("open_insights").assertTextContains("0", substring = true)
+        assertEmptyJournalLink()
         compose.onNodeWithTag("open_activities").performScrollTo().performClick()
         compose.onNodeWithTag("activity_type_WALK").performScrollTo().performClick()
         compose.onNodeWithTag("add_sample_activity").performScrollTo().performClick()
@@ -77,7 +91,7 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("open_insights").assertTextContains("1", substring = true).performClick()
         compose.onNodeWithTag("remove_sample_0").performScrollTo().performClick()
         compose.onNodeWithTag("nav_HOME").performClick()
-        compose.onNodeWithTag("open_insights").assertTextContains("0", substring = true)
+        assertEmptyJournalLink()
     }
 
     @Test fun homeShortcutsNavigate() {

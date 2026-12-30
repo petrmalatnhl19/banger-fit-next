@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 3.4 — 2026-12-30
+
+Verify Home at compact and enlarged text sizes. Next: simplify Activities labels while preserving category art.
+
 ## Visual Alpha 3.3 — 2026-12-30
 
 Next: verify 3.3 on compact screens and enlarged text before Home polish.

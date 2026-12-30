@@ -17,6 +17,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,12 +35,8 @@ private const val HERO_SHADE = 0.92f
 @Composable
 internal fun HomeDashboard(entryCount: Int, portrait: Boolean, onNavigate: (ShellDestination) -> Unit) {
     HomePanorama()
-    HomeShortcut(
-        destination = ShellDestination.INSIGHTS,
-        description = stringResource(R.string.journal_count, entryCount),
-        tag = "open_insights",
-    ) { onNavigate(ShellDestination.INSIGHTS) }
     DayChoices { onNavigate(ShellDestination.ACTIVITIES) }
+    JournalShortcut(entryCount) { onNavigate(ShellDestination.INSIGHTS) }
     HomeShortcut(
         ShellDestination.COACH,
         stringResource(R.string.coach_shortcut),
@@ -52,6 +49,25 @@ internal fun HomeDashboard(entryCount: Int, portrait: Boolean, onNavigate: (Shel
         onNavigate(ShellDestination.PLAN)
     }
     PreviewNotice()
+}
+
+@Composable
+private fun JournalShortcut(entryCount: Int, onClick: () -> Unit) {
+    if (entryCount == 0) {
+        TextButton(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("open_insights"),
+        ) {
+            Text(stringResource(R.string.plan_history_action))
+        }
+    } else {
+        HomeShortcut(
+            destination = ShellDestination.INSIGHTS,
+            description = stringResource(R.string.journal_count, entryCount),
+            tag = "open_insights",
+            onClick = onClick,
+        )
+    }
 }
 
 @Composable

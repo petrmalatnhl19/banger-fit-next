@@ -2,6 +2,7 @@ package cz.banger.fit.home
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -30,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
+private const val CHOICE_BORDER_ALPHA = 0.45f
 private const val PAIR_WIDTH = 272
 
 @Composable
@@ -89,13 +91,18 @@ private fun ChoiceCard(
     val rest = icon == R.drawable.banger_lotus
     val panel = if (rest) colors.tertiaryContainer else colors.primaryContainer
     val accent = if (rest) colors.tertiary else colors.primary
-    Card(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(20.dp)) {
+    Card(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, accent.copy(alpha = CHOICE_BORDER_ALPHA)),
+    ) {
         Column(
-            modifier = Modifier.fillMaxWidth().background(panel).heightIn(min = 96.dp).padding(8.dp),
+            modifier = Modifier.fillMaxWidth().background(panel).heightIn(min = 104.dp).padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            PreviewGlyph(icon, Modifier.size(width = 108.dp, height = 36.dp), accent)
+            PreviewGlyph(icon, Modifier.size(width = 108.dp, height = 40.dp), accent)
             Text(
                 stringResource(title),
                 style = MaterialTheme.typography.titleMedium,

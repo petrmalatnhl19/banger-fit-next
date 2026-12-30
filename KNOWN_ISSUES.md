@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 3.4 — 2026-12-30
+
+Footer is in scrollable content with Scaffold padding. Partial visibility before scrolling is expected. Check compact Home, large text and physical device.
+
 ## Visual Alpha 3.3 — 2026-12-30
 
 Verify Czech navigation width, share labels at large font scale and coach navigation in ui-fast.

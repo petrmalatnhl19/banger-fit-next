@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 3.4 — 2026-12-30
+
+3.3 Foundation 230 passed on 1678aa3 (22/22). 3.4 checks visible ordering and empty link on add/remove. Largest changed Kotlin file: FoundationSmokeTest (267 lines). No dependency or storage changes. Emulator verification pending.
+
 ## Visual Alpha 3.3 — 2026-12-30
 
 [UI fast 227](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52831647256) passed on 7e48033. Updated screenshot markers for Monday detail and coach prompt in both languages after that run. bash -n passed. Run 228 stopped before capture. Run 229 failed on old mock labels. Aligned mock hierarchy with 3.3 and ran python3 -m unittest -v test_capture_preview locally (4/4 passed). Full emulator check pending.

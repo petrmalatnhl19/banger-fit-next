@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 3.4 — 2026-12-30
+
+Home puts movement and rest first. Empty journal uses a link and populated journal shows a count. Development branch only.
+
 ## Visual Alpha 3.3 — 2026-12-30
 
 Sample week first, coach shortcut to Plan, explicit category shares. Preview only.

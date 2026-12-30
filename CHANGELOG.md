@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 3.4 — 2026-12-30
+
+Moved day choices below panorama, increased glyph height and outlined both cards. Removed zero count on Home.
+
 ## Visual Alpha 3.3 — 2026-12-30
 
 Removed the contradictory empty plan card. Added coach-to-week navigation and localized journal ratios.
