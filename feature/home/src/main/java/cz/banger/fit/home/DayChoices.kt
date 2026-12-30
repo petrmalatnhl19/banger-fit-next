@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -60,7 +59,7 @@ internal fun DayChoices(onMovement: () -> Unit) {
 private fun MovementChoice(modifier: Modifier, onClick: () -> Unit) {
     ChoiceCard(
         modifier.testTag("open_activities"),
-        R.drawable.banger_run,
+        R.drawable.banger_stride,
         R.string.preview_title,
         R.string.preview_description,
         onClick,
@@ -71,7 +70,7 @@ private fun MovementChoice(modifier: Modifier, onClick: () -> Unit) {
 private fun RestChoice(modifier: Modifier, onClick: () -> Unit) {
     ChoiceCard(
         modifier.testTag("open_rest"),
-        R.drawable.banger_rest,
+        R.drawable.banger_lotus,
         R.string.rest_title,
         R.string.rest_hint,
         onClick,
@@ -87,18 +86,20 @@ private fun ChoiceCard(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val gradient = Brush.verticalGradient(listOf(colors.primaryContainer, colors.surfaceVariant))
+    val rest = icon == R.drawable.banger_lotus
+    val panel = if (rest) colors.tertiaryContainer else colors.primaryContainer
+    val accent = if (rest) colors.tertiary else colors.primary
     Card(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(20.dp)) {
         Column(
-            modifier = Modifier.fillMaxWidth().background(gradient).heightIn(min = 96.dp).padding(8.dp),
+            modifier = Modifier.fillMaxWidth().background(panel).heightIn(min = 96.dp).padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            PreviewGlyph(icon, Modifier.size(28.dp), colors.primary)
+            PreviewGlyph(icon, Modifier.size(width = 108.dp, height = 36.dp), accent)
             Text(
                 stringResource(title),
                 style = MaterialTheme.typography.titleMedium,
-                color = colors.onPrimaryContainer,
+                color = colors.onSurface,
                 textAlign = TextAlign.Center,
             )
             Text(

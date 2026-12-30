@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 2.5 — 2026-12-30
+
+Review day choices in both themes and enlarged text before device review.
+
 ## Visual Alpha 2.4 — 2026-12-30
 
 Review compact, enlarged and light-mode Home captures before device review.

@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 2.5 — 2026-12-30
+
+Movement and Rest use distinct decorative artwork and opaque panels.
+
 ## Visual Alpha 2.4 — 2026-12-30
 
 Home heading and greeting integrated with landscape. Preview only.

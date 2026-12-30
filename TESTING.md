@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 2.5 — 2026-12-30
+
+2.4 passed 18 tests (52767720111). Validate both choices and contrast in 2.5.
+
 ## Visual Alpha 2.4 — 2026-12-30
 
 2.3 passed 18 UI tests (52763464322). Verify Home heading and day choices after layout change.

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 2.5 — 2026-12-30
+
+Added stride and lotus vectors with equal-size plum and sage cards.
+
 ## Visual Alpha 2.4 — 2026-12-30
 
 Combined Home greeting and title with the sunrise landscape. Moved sun and reflection clear of text.
