@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 3.1 — 2026-12-30
+
+Portrait visibility survives activity recreation but is not a permanent profile preference. Physical review pending.
+
 ## Visual Alpha 3.0 — 2026-12-30
 
 No persistent records or duration data. Physical review pending.

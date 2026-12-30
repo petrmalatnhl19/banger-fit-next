@@ -30,14 +30,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun CoachPanel(onNavigate: (ShellDestination) -> Unit) {
-    CoachStatusCard()
+internal fun CoachPanel(portrait: Boolean, onNavigate: (ShellDestination) -> Unit) {
+    CoachStatusCard(portrait)
     CoachPreviewActions(onNavigate)
     PreviewNotice()
 }
 
 @Composable
-private fun CoachStatusCard() {
+private fun CoachStatusCard(portrait: Boolean) {
     val colors = MaterialTheme.colorScheme
     Card(
         modifier = Modifier.fillMaxWidth().testTag("coach_inactive_state"),
@@ -50,7 +50,7 @@ private fun CoachStatusCard() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            CoachIntroduction()
+            if (portrait) CoachIntroduction() else CoachGreeting(Modifier.fillMaxWidth())
             Text(
                 text = stringResource(R.string.coach_unavailable_body),
                 color = colors.onPrimaryContainer,
@@ -129,7 +129,7 @@ internal fun CoachPortrait(modifier: Modifier) {
     Image(
         painter = painterResource(R.drawable.banger_coach_portrait),
         contentDescription = null,
-        modifier = modifier.clip(CircleShape),
+        modifier = modifier.clip(CircleShape).testTag("coach_portrait"),
         contentScale = ContentScale.Crop,
     )
 }

@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 3.1 — 2026-12-30
+
+Review Settings in both themes and verify portrait behavior.
+
 ## Visual Alpha 3.0 — 2026-12-30
 
 Check duplicate counts, empty state and compact chart before device review.

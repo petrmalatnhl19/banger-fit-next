@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 3.1 — 2026-12-30
+
+3.0 passed 20 tests (52822865403). Added portrait visibility and recreation regression.
+
 ## Visual Alpha 3.0 — 2026-12-30
 
 2.9 passed 19 tests (52819687836). Added duplicate count and removal test.

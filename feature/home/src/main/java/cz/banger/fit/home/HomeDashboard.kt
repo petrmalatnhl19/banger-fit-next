@@ -32,7 +32,7 @@ private const val HERO_TEXT_WIDTH = 0.55f
 private const val HERO_SHADE = 0.92f
 
 @Composable
-internal fun HomeDashboard(entryCount: Int, onNavigate: (ShellDestination) -> Unit) {
+internal fun HomeDashboard(entryCount: Int, portrait: Boolean, onNavigate: (ShellDestination) -> Unit) {
     HomePanorama()
     HomeShortcut(
         destination = ShellDestination.INSIGHTS,
@@ -41,7 +41,12 @@ internal fun HomeDashboard(entryCount: Int, onNavigate: (ShellDestination) -> Un
         title = R.string.insights_shortcut,
     ) { onNavigate(ShellDestination.INSIGHTS) }
     DayChoices { onNavigate(ShellDestination.ACTIVITIES) }
-    HomeShortcut(ShellDestination.COACH, stringResource(R.string.coach_shortcut), "open_coach") {
+    HomeShortcut(
+        ShellDestination.COACH,
+        stringResource(R.string.coach_shortcut),
+        "open_coach",
+        showPortrait = portrait,
+    ) {
         onNavigate(ShellDestination.COACH)
     }
     HomeShortcut(ShellDestination.PLAN, stringResource(R.string.plan_shortcut), "open_plan") {
@@ -98,6 +103,7 @@ private fun HomeShortcut(
     description: String,
     tag: String,
     @StringRes title: Int = destination.label,
+    showPortrait: Boolean = false,
     onClick: () -> Unit,
 ) {
     val palette = MaterialTheme.colorScheme
@@ -120,7 +126,7 @@ private fun HomeShortcut(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (coach) {
+            if (showPortrait) {
                 CoachPortrait(Modifier.size(44.dp))
             } else {
                 Box(

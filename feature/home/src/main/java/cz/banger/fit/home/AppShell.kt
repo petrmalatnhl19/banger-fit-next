@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,7 @@ fun AppShell(
     onNavigate: (ShellDestination) -> Unit,
     onAppearance: (ShellAppearance) -> Unit,
 ) {
+    var portrait by rememberSaveable { mutableStateOf(true) }
     var journal by remember { mutableStateOf(SampleActivityJournal()) }
     Scaffold(
         modifier = Modifier.background(MaterialTheme.colorScheme.background).safeDrawingPadding(),
@@ -67,14 +69,16 @@ fun AppShell(
                     )
                 }
                 when (destination) {
-                    ShellDestination.HOME -> HomeDashboard(journal.entries.size, onNavigate)
+                    ShellDestination.HOME -> HomeDashboard(journal.entries.size, portrait, onNavigate)
                     ShellDestination.ACTIVITIES -> ActivitiesPanel(journal.canAdd) { kind ->
                         journal = journal.add(kind)
                         onNavigate(ShellDestination.INSIGHTS)
                     }
-                    ShellDestination.SETTINGS -> AppearancePanel(appearance, onAppearance)
+                    ShellDestination.SETTINGS -> AppearancePanel(appearance, onAppearance, portrait) {
+                        portrait = it
+                    }
                     ShellDestination.PLAN -> PlanPanel(onNavigate)
-                    ShellDestination.COACH -> CoachPanel(onNavigate)
+                    ShellDestination.COACH -> CoachPanel(portrait, onNavigate)
                     ShellDestination.INSIGHTS -> InsightsPanel(
                         journal = journal,
                         onRemove = { index -> journal = journal.remove(index) },

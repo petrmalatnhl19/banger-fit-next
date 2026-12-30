@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 3.1 — 2026-12-30
+
+Shared portrait visibility for Home and Coach. Preview state only.
+
 ## Visual Alpha 3.0 — 2026-12-30
 
 Journal distribution is derived solely from temporary sample records.

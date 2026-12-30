@@ -14,7 +14,7 @@
     <string name="coach_description">A preview of the future activity and rest guide.</string>
     <string name="activities_description">Try activity types using sample records.</string>
     <string name="insights_description">Temporary sample activity journal.</string>
-    <string name="settings_description">Customize the appearance of this technical preview.</string>
+    <string name="settings_description">Customize the look of this preview.</string>
     <string name="preview_title">Movement</string>
     <string name="preview_description">Pick an activity</string>
     <string name="rest_title">Rest</string>
@@ -76,4 +76,6 @@
     <string name="weekday_6">Sunday</string>
     <string name="weekday_short_6">Su</string>
     <string name="week_summary">%1$s · %2$s</string>
+    <string name="portrait_title">Show coach portrait</string>
+    <string name="portrait_hint">On Home and Coach.</string>
 </resources>

@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -55,6 +57,8 @@ internal fun PreviewNotice() {
 internal fun AppearancePanel(
     current: ShellAppearance,
     onAppearance: (ShellAppearance) -> Unit,
+    portrait: Boolean,
+    onPortrait: (Boolean) -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -62,10 +66,10 @@ internal fun AppearancePanel(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp).selectableGroup(),
+            modifier = Modifier.padding(12.dp).selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.appearance_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.appearance_title), style = MaterialTheme.typography.titleMedium)
             Text(
                 text = stringResource(R.string.appearance_description),
                 style = MaterialTheme.typography.bodyMedium,
@@ -76,6 +80,7 @@ internal fun AppearancePanel(
             }
         }
     }
+    PortraitChoice(portrait, onPortrait)
     PreviewNotice()
 }
 
@@ -84,7 +89,7 @@ private fun AppearanceChoice(option: ShellAppearance, selected: Boolean, onSelec
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(16.dp)
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .clip(shape)
             .background(if (selected) colors.primaryContainer else colors.surface)
             .border(1.dp, if (selected) colors.primary else colors.outline, shape)
@@ -101,5 +106,29 @@ private fun AppearanceChoice(option: ShellAppearance, selected: Boolean, onSelec
             style = MaterialTheme.typography.bodyLarge,
         )
         RadioButton(selected = selected, onClick = null)
+    }
+}
+
+@Composable
+private fun PortraitChoice(visible: Boolean, onChange: (Boolean) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(colors.surface)
+            .toggleable(value = visible, role = Role.Switch, onValueChange = onChange)
+            .testTag("portrait_switch")
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.portrait_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.portrait_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        Switch(checked = visible, onCheckedChange = null)
     }
 }

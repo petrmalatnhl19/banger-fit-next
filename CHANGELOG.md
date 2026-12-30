@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 3.1 — 2026-12-30
+
+Compact appearance controls and a localized switch to hide or restore the coach portrait.
+
 ## Visual Alpha 3.0 — 2026-12-30
 
 Activity share bars, category counts and matching history artwork.
