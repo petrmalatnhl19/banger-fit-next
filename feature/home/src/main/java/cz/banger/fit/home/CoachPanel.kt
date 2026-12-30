@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import cz.banger.fit.designsystem.BangerShapes
 
 @Composable
 internal fun CoachPanel(portrait: Boolean, onNavigate: (ShellDestination) -> Unit) {
@@ -41,7 +41,7 @@ private fun CoachStatusCard(portrait: Boolean) {
     val colors = MaterialTheme.colorScheme
     Card(
         modifier = Modifier.fillMaxWidth().testTag("coach_inactive_state"),
-        shape = RoundedCornerShape(28.dp),
+        shape = BangerShapes.hero,
         border = BorderStroke(1.dp, colors.outline),
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
