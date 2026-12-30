@@ -120,18 +120,15 @@ private fun HomeShortcut(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                modifier = Modifier.size(40.dp).background(
-                    if (coach) palette.primary else palette.primaryContainer,
-                    RoundedCornerShape(14.dp),
-                ),
-                contentAlignment = Alignment.Center,
-            ) {
-                PreviewGlyph(
-                    destinationGlyph(destination),
-                    Modifier.size(24.dp),
-                    if (coach) palette.onPrimary else palette.primary,
-                )
+            if (coach) {
+                CoachPortrait(Modifier.size(44.dp))
+            } else {
+                Box(
+                    modifier = Modifier.size(40.dp).background(palette.primaryContainer, RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp), palette.primary)
+                }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(stringResource(title), style = MaterialTheme.typography.titleMedium)

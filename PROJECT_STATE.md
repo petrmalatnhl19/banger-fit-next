@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 2.6 — 2026-12-30
+
+Static fictional coach portrait on Home and Coach. Preview only.
+
 ## Visual Alpha 2.5 — 2026-12-30
 
 Movement and Rest use distinct decorative artwork and opaque panels.

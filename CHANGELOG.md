@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 2.6 — 2026-12-30
+
+Added original AI-generated fictional adult coach portrait as a bundled resource. No remote loading or real user data.
+
 ## Visual Alpha 2.5 — 2026-12-30
 
 Added stride and lotus vectors with equal-size plum and sage cards.

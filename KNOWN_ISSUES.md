@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 2.6 — 2026-12-30
+
+Physical-device review and optional avatar hiding remain pending.
+
 ## Visual Alpha 2.5 — 2026-12-30
 
 Physical-device review pending.

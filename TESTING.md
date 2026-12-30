@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 2.6 — 2026-12-30
+
+2.5 passed 18 tests (52801877746). Recheck Coach navigation and inactive status.
+
 ## Visual Alpha 2.5 — 2026-12-30
 
 2.4 passed 18 tests (52767720111). Validate both choices and contrast in 2.5.

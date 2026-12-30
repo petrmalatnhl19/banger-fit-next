@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 2.6 — 2026-12-30
+
+Review Coach and Home, including enlarged text and avatar visibility preferences before release.
+
 ## Visual Alpha 2.5 — 2026-12-30
 
 Review day choices in both themes and enlarged text before device review.

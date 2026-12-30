@@ -1,14 +1,15 @@
 package cz.banger.fit.home
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -19,8 +20,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -42,33 +46,11 @@ private fun CoachStatusCard() {
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surface)))
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(
-                modifier = Modifier.size(56.dp).background(
-                    colors.primary,
-                    RoundedCornerShape(20.dp),
-                ),
-                contentAlignment = Alignment.Center,
-            ) {
-                PreviewGlyph(R.drawable.banger_coach, Modifier.size(32.dp), colors.onPrimary)
-            }
-            Text(
-                text = stringResource(R.string.coach_question),
-                color = colors.onPrimaryContainer,
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(R.string.coach_unavailable_title),
-                color = colors.onPrimaryContainer,
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
+            CoachIntroduction()
             Text(
                 text = stringResource(R.string.coach_unavailable_body),
                 color = colors.onPrimaryContainer,
@@ -104,4 +86,50 @@ private fun CoachPreviewActions(onNavigate: (ShellDestination) -> Unit) {
             Text(stringResource(R.string.nav_home))
         }
     }
+}
+
+@Composable
+private fun CoachIntroduction() {
+    if (LocalDensity.current.fontScale > 1f) {
+        CoachPortrait(Modifier.size(72.dp))
+        CoachGreeting(Modifier.fillMaxWidth())
+        return
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        CoachPortrait(Modifier.size(92.dp))
+        CoachGreeting(Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun CoachGreeting(modifier: Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.coach_question),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Text(
+            text = stringResource(R.string.coach_unavailable_title),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@Composable
+internal fun CoachPortrait(modifier: Modifier) {
+    Image(
+        painter = painterResource(R.drawable.banger_coach_portrait),
+        contentDescription = null,
+        modifier = modifier.clip(CircleShape),
+        contentScale = ContentScale.Crop,
+    )
 }
