@@ -30,13 +30,17 @@ internal fun PreviewNotice() {
     Card(
         modifier = Modifier.fillMaxWidth().testTag("preview_notice"),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(stringResource(R.string.preview_status), style = MaterialTheme.typography.labelMedium)
+            Text(
+                text = stringResource(R.string.preview_status),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelMedium,
+            )
             Text(stringResource(R.string.foundation_status), style = MaterialTheme.typography.bodyMedium)
             Text(
                 stringResource(R.string.foundation_no_data),

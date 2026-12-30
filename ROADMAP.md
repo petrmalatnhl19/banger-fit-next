@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 2.7 — 2026-12-30
+
+Review navigation at 320 dp and double font size before device testing.
+
 ## Visual Alpha 2.6 — 2026-12-30
 
 Review Coach and Home, including enlarged text and avatar visibility preferences before release.

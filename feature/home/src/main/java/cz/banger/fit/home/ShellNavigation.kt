@@ -37,7 +37,10 @@ internal fun ShellNavigation(
     current: ShellDestination,
     onNavigate: (ShellDestination) -> Unit,
 ) {
-    Surface(color = MaterialTheme.colorScheme.surface) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+    ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val compact =
                 maxWidth < MIN_BALANCED_NAV_WIDTH.dp || LocalDensity.current.fontScale > MAX_BALANCED_FONT_SCALE
@@ -77,17 +80,23 @@ private fun ShellNavigationItem(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val labelColor = if (selected) colors.primary else colors.onSurfaceVariant
+    val labelColor = when {
+        selected && compact -> colors.onPrimaryContainer
+        selected || destination == ShellDestination.COACH -> colors.primary
+        else -> colors.onSurfaceVariant
+    }
+    val panel = if (compact && selected) colors.primaryContainer else colors.surface
     Column(
         modifier =
             modifier.heightIn(min = 48.dp)
+                .background(panel, RoundedCornerShape(18.dp))
                 .selectable(selected = selected, onClick = onClick, role = Role.Tab)
                 .testTag("nav_${destination.name}")
-                .padding(horizontal = 2.dp, vertical = if (compact) 2.dp else 8.dp),
+                .padding(horizontal = 2.dp, vertical = if (compact) 2.dp else 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
-        NavigationGlyph(destination, selected)
+        if (!compact) NavigationGlyph(destination, selected)
         Text(
             text = stringResource(destination.label),
             color = labelColor,
@@ -101,31 +110,22 @@ private fun ShellNavigationItem(
 @Composable
 private fun NavigationGlyph(destination: ShellDestination, selected: Boolean) {
     val colors = MaterialTheme.colorScheme
-    val isCoach = destination == ShellDestination.COACH
-    val coachSelected = isCoach && selected
-    val pillColor = if (coachSelected) {
-        colors.primary
-    } else if (selected) {
-        colors.primaryContainer
-    } else {
-        colors.surface
+    val coach = destination == ShellDestination.COACH
+    val panel = when {
+        selected -> colors.primary
+        coach -> colors.primaryContainer
+        else -> colors.surface
     }
-    val glyphColor = if (coachSelected) {
-        colors.onPrimary
-    } else if (selected) {
-        colors.onPrimaryContainer
-    } else if (isCoach) {
-        colors.primary
-    } else {
-        colors.onSurfaceVariant
+    val tint = when {
+        selected -> colors.onPrimary
+        coach -> colors.onPrimaryContainer
+        else -> colors.onSurfaceVariant
     }
-    val pillShape = RoundedCornerShape(16.dp)
     Box(
-        modifier = Modifier.background(pillColor, pillShape)
-            .padding(horizontal = 10.dp, vertical = 2.dp),
+        modifier = Modifier.background(panel, RoundedCornerShape(16.dp))
+            .padding(horizontal = 10.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val icon = if (isCoach) R.drawable.banger_brand else destinationGlyph(destination)
-        PreviewGlyph(icon, Modifier.size(24.dp), glyphColor)
+        PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp), tint)
     }
 }

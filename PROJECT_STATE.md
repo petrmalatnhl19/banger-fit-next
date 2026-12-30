@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 2.7 — 2026-12-30
+
+Updated navigation, selected state and preview footer. Preview only.
+
 ## Visual Alpha 2.6 — 2026-12-30
 
 Static fictional coach portrait on Home and Coach. Preview only.

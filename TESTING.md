@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 2.7 — 2026-12-30
+
+2.6 passed 18 tests (52806631496). Recheck tab selection, settings and enlarged labels.
+
 ## Visual Alpha 2.6 — 2026-12-30
 
 2.5 passed 18 tests (52801877746). Recheck Coach navigation and inactive status.
