@@ -1,5 +1,7 @@
 package cz.banger.fit.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -54,28 +57,45 @@ internal fun AppearancePanel(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        Column(Modifier.padding(16.dp).selectableGroup()) {
-            Text(stringResource(R.string.appearance_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.appearance_description))
+        Column(
+            modifier = Modifier.padding(16.dp).selectableGroup(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.appearance_title), style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = stringResource(R.string.appearance_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             ShellAppearance.entries.forEach { option ->
-                Row(
-                    modifier =
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .selectable(
-                                selected = current == option,
-                                role = Role.RadioButton,
-                                onClick = { onAppearance(option) },
-                            )
-                            .testTag("appearance_${option.name}")
-                            .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    RadioButton(selected = current == option, onClick = null)
-                    Text(stringResource(option.label))
-                }
+                AppearanceChoice(option, current == option) { onAppearance(option) }
             }
         }
     }
     PreviewNotice()
+}
+
+@Composable
+private fun AppearanceChoice(option: ShellAppearance, selected: Boolean, onSelect: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+            .clip(shape)
+            .background(if (selected) colors.primaryContainer else colors.surface)
+            .border(1.dp, if (selected) colors.primary else colors.outline, shape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .testTag("appearance_${option.name}")
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = stringResource(option.label),
+            modifier = Modifier.weight(1f),
+            color = if (selected) colors.onPrimaryContainer else colors.onSurface,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        RadioButton(selected = selected, onClick = null)
+    }
 }

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 1.7 — 2026-12-30
+
+Settings highlights the selected theme across the row and explains system mode. Shortened the Czech journal count label.
+
 ## Visual Alpha 1.6 — 2026-12-30
 
 Overview shows the sample count and newest-first ordering. At capacity the add action is hidden until an entry is removed.

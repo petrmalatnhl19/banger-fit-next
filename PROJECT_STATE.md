@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 1.7 — 2026-12-30
+
+Overview passed [run #204](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52702754735) on 92b3bdb with 13/13 Android tests. Settings theme selection and compact Czech count are ready for validation.
+
 ## Visual Alpha 1.6 — 2026-12-30
 
 Activities passed [run #203](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52701095574) on eb0f37b with 12/12 native tests. Overview now distinguishes empty, populated and full sample journals.

@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 1.7 — 2026-12-30
+
+87 local policy tests and architecture checks passed. Expect 14 Android tests and 17 screenshots including Czech light and dark Settings.
+
 ## Visual Alpha 1.6 — 2026-12-30
 
 87 local policy tests and architecture checks passed. Expect 13 Android tests and 14 screenshots. New test removes two sample entries and verifies return to empty state.

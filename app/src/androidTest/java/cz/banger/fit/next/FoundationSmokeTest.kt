@@ -156,6 +156,20 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("nav_HOME").assertIsSelected()
     }
 
+    @Test fun appearanceSelectionIsExclusiveAcrossNavigation() {
+        val modes = listOf("LIGHT", "DARK", "SYSTEM")
+        compose.onNodeWithTag("nav_SETTINGS").performClick()
+        modes.forEach { mode ->
+            compose.onNodeWithTag("appearance_$mode").performScrollTo().performClick()
+            compose.onNodeWithTag("nav_HOME").performClick()
+            compose.onNodeWithTag("nav_SETTINGS").performClick()
+            compose.onNodeWithTag("appearance_$mode").assertIsSelected()
+            modes.filterNot { it == mode }.forEach { other ->
+                compose.onNodeWithTag("appearance_$other").assertIsNotSelected()
+            }
+        }
+    }
+
     @Test fun appearanceAndPageSurviveRecreation() {
         compose.onNodeWithTag("nav_SETTINGS").performClick()
         compose.onNodeWithTag("appearance_DARK").performClick().assertIsSelected()

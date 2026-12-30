@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 1.7 — 2026-12-30
+
+Review Settings in both themes and compact Overview before closing the first six-screen visual review.
+
 ## Visual Alpha 1.6 — 2026-12-30
 
 Verify both Czech Overview screenshots and entry removal before Settings.

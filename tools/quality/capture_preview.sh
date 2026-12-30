@@ -115,6 +115,9 @@ capture_section walk-cs-dark 'Chůze' 'Přidat ukázkovou aktivitu' top
 capture_section journal-cs-dark 'Přidat ukázkovou aktivitu' 'Ukázkový deník' bottom
 capture_section plan-cs-dark 'Plán' 'Zatím bez plánu' bottom
 capture_section coach-cs-dark 'Trenér' 'Trenér není aktivní' bottom
+capture_section settings-cs-dark 'Nastavení' 'Podle systému' top
+capture no home-cs-light 'Tvůj pohyb'
+capture_section settings-cs-light 'Nastavení' 'Podle systému' top
 python3 - "$output" <<'PYTHON'
 import hashlib
 import pathlib
@@ -126,6 +129,7 @@ root = pathlib.Path(sys.argv[1])
 digests = set()
 names = (
     'home-light', 'home-dark', 'activities-dark', 'plan-dark', 'coach-dark',
+    'settings-cs-dark', 'home-cs-light', 'settings-cs-light',
     'empty-cs-dark', 'journal-cs-dark',
     'overview-dark', 'settings-dark', 'home-cs-dark', 'activities-cs-dark', 'walk-cs-dark', 'plan-cs-dark', 'coach-cs-dark',
 )

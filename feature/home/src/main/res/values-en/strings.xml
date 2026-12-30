@@ -19,7 +19,7 @@
     <string name="preview_description">Walking, running and exercise. Try the sample journal.</string>
     <string name="open_activities">Browse activities</string>
     <string name="appearance_title">Appearance</string>
-    <string name="appearance_description">Light, dark, or system theme.</string>
+    <string name="appearance_description">System default follows your phone’s theme.</string>
     <string name="appearance_system">System default</string>
     <string name="appearance_light">Light</string>
     <string name="appearance_dark">Dark</string>

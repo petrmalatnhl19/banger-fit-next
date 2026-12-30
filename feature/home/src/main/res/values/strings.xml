@@ -19,7 +19,7 @@
     <string name="preview_description">Chůze, běh a cvičení. Vyzkoušej ukázkový deník.</string>
     <string name="open_activities">Prohlédnout aktivity</string>
     <string name="appearance_title">Vzhled aplikace</string>
-    <string name="appearance_description">Světlý, tmavý nebo systémový motiv.</string>
+    <string name="appearance_description">Volba „Podle systému“ přebírá vzhled telefonu.</string>
     <string name="appearance_system">Podle systému</string>
     <string name="appearance_light">Světlý</string>
     <string name="appearance_dark">Tmavý</string>
@@ -52,6 +52,6 @@
     <string name="sample_entry_label">Ukázková položka</string>
     <string name="sample_remove">Odebrat</string>
     <string name="sample_add_another">Další ukázková aktivita</string>
-    <string name="journal_count">Počet ukázkových záznamů: %1$d</string>
+    <string name="journal_count">Ukázkové záznamy: %1$d</string>
     <string name="journal_order">Nejnovější jsou nahoře. Při restartu obrazovky záznamy zmizí.</string>
 </resources>
