@@ -23,11 +23,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+
+private const val DARK_SKY_THRESHOLD = 0.5f
+private const val HORIZON_TINT = 0.12f
 
 @Composable
 internal fun HomeDashboard(onNavigate: (ShellDestination) -> Unit) {
@@ -57,14 +61,23 @@ private fun HomeActivitiesCard(onClick: () -> Unit) {
             modifier = Modifier.fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surfaceVariant))),
         ) {
-            Image(
-                painter = painterResource(R.drawable.banger_motion_art),
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                contentScale = ContentScale.FillBounds,
-            )
+            Box(Modifier.fillMaxWidth().height(92.dp)) {
+                Image(
+                    painter = painterResource(R.drawable.banger_motion_art),
+                    contentDescription = null,
+                    modifier = Modifier.matchParentSize(),
+                    contentScale = ContentScale.FillBounds,
+                )
+                val sky = if (colors.background.luminance() < DARK_SKY_THRESHOLD) {
+                    colors.background
+                } else {
+                    colors.surface
+                }
+                val fade = listOf(sky, sky.copy(alpha = HORIZON_TINT), colors.primaryContainer)
+                Box(Modifier.matchParentSize().background(Brush.verticalGradient(fade)))
+            }
             Column(
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
@@ -102,7 +115,13 @@ private fun HomeShortcut(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.surface),
+                    ),
+                )
+                .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {

@@ -23,7 +23,7 @@ locale = root / "locale"
 args = sys.argv[1:]
 cz = locale.read_text() == "cs-CZ" if locale.exists() else os.environ.get("MOCK_CZECH") == "1"
 pages = [
-    ("Home", "Domů", "Your movement", "Tvůj pohyb"),
+    ("Home", "Domů", "My day", "Můj den"),
     ("Activities", "Aktivity", "Choose an activity type", "Vyber typ aktivity"),
     ("Plan", "Plán", "No plan yet", "Zatím bez plánu"),
     ("Coach", "Trenér", "Coach is not active", "Trenér není aktivní"),

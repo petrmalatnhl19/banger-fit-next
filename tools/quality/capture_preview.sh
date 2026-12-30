@@ -71,7 +71,7 @@ PYTHON
 }
 
 capture() {
-    local mode="$1" name="$2" marker="${3:-Your movement|Tvůj pohyb}"
+    local mode="$1" name="$2" marker="${3:-My day|Můj den}"
     adb shell cmd uimode night "$mode"
     adb shell am force-stop "$package"
     adb shell am start -W -n "$activity"
@@ -131,8 +131,8 @@ PYTHON
     adb exec-out screencap -p > "$output/$name.png"
 }
 adb shell cmd locale set-app-locales "$package" --user 0 --locales en-US
-capture no home-light 'Your movement'
-capture yes home-dark 'Your movement'
+capture no home-light 'My day'
+capture yes home-dark 'My day'
 capture_section activities-dark 'Activities|Aktivity' 'Choose an activity type|Vyber typ aktivity' bottom
 capture_section plan-dark 'Plan|Plán' 'No plan yet|Zatím bez plánu' bottom
 capture_section coach-dark 'Coach|Trenér' 'Coach is not active|Trenér není aktivní' bottom
@@ -140,7 +140,7 @@ capture_section overview-dark 'Overview|Přehled' 'No activity history|Žádná 
 capture_section settings-dark 'Settings|Nastavení' 'System default|Podle systému' top
 # API 35 synthetic emulator: switch this app only, verify Czech-specific markers, then reset in cleanup.
 adb shell cmd locale set-app-locales "$package" --user 0 --locales cs-CZ
-capture yes home-cs-dark 'Tvůj pohyb'
+capture yes home-cs-dark 'Můj den'
 capture_section empty-cs-dark 'Přehled' 'Žádná historie aktivit' bottom
 capture_section activities-cs-dark 'Aktivity' 'Vyber typ aktivity' bottom
 capture_section walk-cs-dark 'Chůze' 'Přidat ukázkovou aktivitu' top
@@ -148,22 +148,22 @@ capture_section journal-cs-dark 'Přidat ukázkovou aktivitu' 'Ukázkový deník
 capture_section plan-cs-dark 'Plán' 'Zatím bez plánu' bottom
 capture_section coach-cs-dark 'Trenér' 'Trenér není aktivní' bottom
 capture_section settings-cs-dark 'Nastavení' 'Podle systému' top
-capture no home-cs-light 'Tvůj pohyb'
+capture no home-cs-light 'Můj den'
 capture_section settings-cs-light 'Nastavení' 'Podle systému' top
 original_scale=$(adb shell settings get system font_scale | tr -d '\r')
 test -n "$original_scale"
 adb shell settings put system font_scale 1.5
 test "$(adb shell settings get system font_scale | tr -d '\r')" = 1.5
-capture no home-cs-large 'Tvůj pohyb'
+capture no home-cs-large 'Můj den'
 capture_section overview-cs-large 'Přehled' 'Žádná historie aktivit' bottom
 capture_section settings-cs-large 'Nastavení' 'Podle systému' top
 adb shell settings put system font_scale 2.0
 test "$(adb shell settings get system font_scale | tr -d '\r')" = 2.0
-capture no home-cs-double 'Tvůj pohyb'
+capture no home-cs-double 'Můj den'
 capture_section overview-cs-double 'Přehled' 'Žádná historie aktivit' bottom
 rotated=true
 adb shell wm user-rotation lock 1
-capture no home-cs-wide 'Tvůj pohyb'
+capture no home-cs-wide 'Můj den'
 capture_section overview-cs-wide 'Přehled' 'Žádná historie aktivit' bottom
 capture_section settings-cs-wide 'Nastavení' 'Podle systému' top
 python3 - "$output" <<'PYTHON'

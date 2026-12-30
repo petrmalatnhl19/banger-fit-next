@@ -8,7 +8,7 @@
     <string name="nav_activities">Aktivity</string>
     <string name="nav_insights">Přehled</string>
     <string name="nav_settings">Nastavení</string>
-    <string name="home_heading">Tvůj pohyb</string>
+    <string name="home_heading">Můj den</string>
     <string name="home_description">Tvoje aktivity na jednom místě.</string>
     <string name="plan_description">Prostor pro budoucí plánování aktivit.</string>
     <string name="coach_description">Náhled budoucí trenérky pro pohyb a odpočinek.</string>
@@ -16,7 +16,7 @@
     <string name="insights_description">Dočasný deník ukázkových aktivit.</string>
     <string name="settings_description">Přizpůsob vzhled tohoto technického náhledu.</string>
     <string name="preview_title">Aktivity</string>
-    <string name="preview_description">Chůze, běh a cvičení. Vyzkoušej ukázkový deník.</string>
+    <string name="preview_description">Chůze, běh nebo cvičení v ukázkovém deníku.</string>
     <string name="open_activities">Prohlédnout aktivity</string>
     <string name="appearance_title">Vzhled aplikace</string>
     <string name="appearance_description">Volba „Podle systému“ přebírá vzhled telefonu.</string>

@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 2.0 — 2026-12-30
+
+Home still uses synthetic activities. No personal greeting, recommendations or live integrations. Physical TalkBack remains open.
+
 ## Visual Alpha 1.10 — 2026-12-30
 
 Very short windows and physical TalkBack traversal remain unverified. Emulator capture releases rotation lock on exit.

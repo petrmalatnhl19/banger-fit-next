@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 2.0 — 2026-12-30
+
+Compare My day with the visual concept in both themes. Preserve compact navigation and 200% reachability before adding dashboard actions.
+
 ## Visual Alpha 1.10 — 2026-12-30
 
 Review 200% portrait and landscape captures before starting the reference-based dashboard redesign.

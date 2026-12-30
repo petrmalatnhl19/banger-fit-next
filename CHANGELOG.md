@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 2.0 — 2026-12-30
+
+My day with an offline vector sunset and theme-aware shading, gradient shortcuts and system sans-serif headings.
+
 ## Visual Alpha 1.10 — 2026-12-30
 
 Keep compact spacing but use one row at large font scales when each tab has at least 112 dp.
