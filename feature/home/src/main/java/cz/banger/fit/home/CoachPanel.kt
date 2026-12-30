@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -41,23 +42,31 @@ private fun CoachStatusCard() {
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surface)))
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(
                 modifier = Modifier.size(56.dp).background(
-                    colors.surfaceVariant,
+                    colors.primary,
                     RoundedCornerShape(20.dp),
                 ),
                 contentAlignment = Alignment.Center,
             ) {
-                PreviewGlyph(R.drawable.banger_coach, Modifier.size(32.dp), colors.primary)
+                PreviewGlyph(R.drawable.banger_coach, Modifier.size(32.dp), colors.onPrimary)
             }
+            Text(
+                text = stringResource(R.string.coach_question),
+                color = colors.onPrimaryContainer,
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+            )
             Text(
                 text = stringResource(R.string.coach_unavailable_title),
                 color = colors.onPrimaryContainer,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
             )
             Text(

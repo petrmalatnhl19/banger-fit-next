@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 2.3 — 2026-12-30
+
+Reduced Home spacing and panorama height. Highlighted Coach and added a localized preview question without collecting answers.
+
 ## Visual Alpha 2.2 — 2026-12-30
 
 Greeting and clickable day overview share the existing journal state. Large text choice interaction test added.

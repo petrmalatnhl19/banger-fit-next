@@ -60,7 +60,7 @@ private fun HomePanorama() {
         border = BorderStroke(1.dp, colors.outline),
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
-        Box(Modifier.fillMaxWidth().height(92.dp)) {
+        Box(Modifier.fillMaxWidth().height(78.dp)) {
             Image(
                 painter = painterResource(R.drawable.banger_motion_art),
                 contentDescription = null,
@@ -86,6 +86,9 @@ private fun HomeShortcut(
     @StringRes title: Int = destination.label,
     onClick: () -> Unit,
 ) {
+    val palette = MaterialTheme.colorScheme
+    val coach = destination == ShellDestination.COACH
+    val start = if (coach) palette.primaryContainer else palette.surfaceVariant
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().testTag(tag),
@@ -96,7 +99,7 @@ private fun HomeShortcut(
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 .background(
                     Brush.horizontalGradient(
-                        listOf(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.surface),
+                        listOf(start, palette.surface),
                     ),
                 )
                 .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -105,12 +108,16 @@ private fun HomeShortcut(
         ) {
             Box(
                 modifier = Modifier.size(40.dp).background(
-                    MaterialTheme.colorScheme.primaryContainer,
+                    if (coach) palette.primary else palette.primaryContainer,
                     RoundedCornerShape(14.dp),
                 ),
                 contentAlignment = Alignment.Center,
             ) {
-                PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp))
+                PreviewGlyph(
+                    destinationGlyph(destination),
+                    Modifier.size(24.dp),
+                    if (coach) palette.onPrimary else palette.primary,
+                )
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(stringResource(title), style = MaterialTheme.typography.titleMedium)

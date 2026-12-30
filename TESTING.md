@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 2.3 — 2026-12-30
+
+[2.2 Foundation](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52760337070) passed. Recheck navigation and screenshots for 2.3.
+
 ## Visual Alpha 2.2 — 2026-12-30
 
 Expect 18 Android tests. Verify sample count 0 to 1 to 0 and open both choices with double font scale. All three string resource sets have 60 matching keys.

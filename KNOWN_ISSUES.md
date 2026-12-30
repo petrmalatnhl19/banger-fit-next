@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 2.3 — 2026-12-30
+
+Physical-device review pending. Foundation retains screenshots and reports only for UI review.
+
 ## Visual Alpha 2.2 — 2026-12-30
 
 Home shows the current temporary sample count. Entries have no dates, so this is not a date-filtered activity total. Greeting has no profile data.

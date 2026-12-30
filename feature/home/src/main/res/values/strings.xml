@@ -59,4 +59,5 @@
     <string name="sample_add_another">Další ukázková aktivita</string>
     <string name="journal_count">Ukázkové záznamy: %1$d</string>
     <string name="journal_order">Nejnovější jsou nahoře. Při restartu obrazovky záznamy zmizí.</string>
+    <string name="coach_question">Jak se dnes cítíš?</string>
 </resources>

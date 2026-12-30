@@ -59,4 +59,5 @@
     <string name="sample_add_another">Another sample activity</string>
     <string name="journal_count">Sample entries: %1$d</string>
     <string name="journal_order">Newest first. Entries disappear when the screen restarts.</string>
+    <string name="coach_question">How do you feel today?</string>
 </resources>

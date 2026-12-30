@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 2.3 — 2026-12-30
+
+Compact Home and preview-only Coach. Hosted validation pending.
+
 ## Visual Alpha 2.2 — 2026-12-30
 
 Visual Alpha 2.1 passed [Foundation](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52755343078) with 16 Android tests and 25 captures. Home summary validation pending.
