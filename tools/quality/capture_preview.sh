@@ -12,7 +12,11 @@ test -s "$apk"
 mkdir -p "$output"
 local_xml=$(mktemp)
 original_scale=""
+rotated=false
 cleanup() {
+    if $rotated; then
+        adb shell wm user-rotation free || true
+    fi
     if [[ "$original_scale" == null ]]; then
         adb shell settings delete system font_scale
     elif [[ -n "$original_scale" ]]; then
@@ -131,6 +135,15 @@ test "$(adb shell settings get system font_scale | tr -d '\r')" = 1.5
 capture no home-cs-large 'Tvůj pohyb'
 capture_section overview-cs-large 'Přehled' 'Žádná historie aktivit' bottom
 capture_section settings-cs-large 'Nastavení' 'Podle systému' top
+adb shell settings put system font_scale 2.0
+test "$(adb shell settings get system font_scale | tr -d '\r')" = 2.0
+capture no home-cs-double 'Tvůj pohyb'
+capture_section overview-cs-double 'Přehled' 'Žádná historie aktivit' bottom
+rotated=true
+adb shell wm user-rotation lock 1
+capture no home-cs-wide 'Tvůj pohyb'
+capture_section overview-cs-wide 'Přehled' 'Žádná historie aktivit' bottom
+capture_section settings-cs-wide 'Nastavení' 'Podle systému' top
 python3 - "$output" <<'PYTHON'
 import hashlib
 import pathlib
@@ -141,6 +154,7 @@ import zlib
 root = pathlib.Path(sys.argv[1])
 digests = set()
 names = (
+    'home-cs-double', 'overview-cs-double', 'home-cs-wide', 'overview-cs-wide', 'settings-cs-wide',
     'home-cs-large', 'overview-cs-large', 'settings-cs-large',
     'home-light', 'home-dark', 'activities-dark', 'plan-dark', 'coach-dark',
     'settings-cs-dark', 'home-cs-light', 'settings-cs-light',
@@ -172,6 +186,10 @@ for screen in names:
             break
     if not ended or offset != len(data) or min(width, height) < 200:
         raise ValueError(f'{name}: incomplete or undersized image')
+    if screen.endswith('-wide') and width <= height:
+        raise ValueError(f'{name}: expected landscape')
+    if screen.endswith('-double') and height <= width:
+        raise ValueError(f'{name}: expected portrait')
     digests.add(hashlib.sha256(data).hexdigest())
     print(f'{name}: {width}x{height}, {len(data)} bytes')
 if len(digests) != len(names):

@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 1.10 — 2026-12-30
+
+Review 200% portrait and landscape captures before starting the reference-based dashboard redesign.
+
 ## Visual Alpha 1.9 — 2026-12-30
 
 Verify 150% Czech navigation, then check landscape and physical device accessibility.

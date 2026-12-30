@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 1.10 — 2026-12-30
+
+Very short windows and physical TalkBack traversal remain unverified. Emulator capture releases rotation lock on exit.
+
 ## Visual Alpha 1.9 — 2026-12-30
 
 Two navigation rows consume extra height. Landscape, 200% fonts and TalkBack still need device review.

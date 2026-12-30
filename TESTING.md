@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 1.10 — 2026-12-30
+
+Four mocked capture tests passed. Expect 15 Android tests and 25 screenshots. Check Home and Overview at 200% portrait and landscape, then Settings in landscape. Verify PNG orientation. Use only a disposable auto-rotating emulator.
+
 ## Visual Alpha 1.9 — 2026-12-30
 
 Four mocked capture tests passed. Expect 15 Android tests and 20 screenshots. At font scale 1.5 navigate Home to Overview to Settings using visible controls.

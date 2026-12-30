@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 1.10 — 2026-12-30
+
+Keep compact spacing but use one row at large font scales when each tab has at least 112 dp.
+
 ## Visual Alpha 1.9 — 2026-12-30
 
 Wrap tabs into two rows below 300 dp or above 130% font scale. Omit the decorative header glyph above 130% to preserve text space.

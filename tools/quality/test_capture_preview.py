@@ -33,7 +33,10 @@ pages = [
     ("Add sample activity", "Přidat ukázkovou aktivitu", "Sample journal", "Ukázkový deník"),
 ]
 scale = root / "scale"
-if args[:3] == ["shell", "settings", "get"]:
+rotation = root / "rotation"
+if args[:3] == ["shell", "wm", "user-rotation"]:
+    rotation.write_text(args[3])
+elif args[:3] == ["shell", "settings", "get"]:
     print(scale.read_text() if scale.exists() else "1.0")
 elif args[:3] == ["shell", "settings", "put"]:
     scale.write_text(args[-1])
@@ -77,8 +80,14 @@ elif args == ["exec-out", "screencap", "-p"]:
         value += 40
     if scale.exists() and scale.read_text() == "1.5":
         value += 80
-    header = struct.pack(">IIBBBBB", 200, 200, 8, 0, 0, 0, 0)
-    data = zlib.compress((b"\x00" + bytes([value]) * 200) * 200)
+    if scale.exists() and scale.read_text() == "2.0":
+        value += 120
+    wide = rotation.exists() and rotation.read_text() == "lock"
+    width, height = (400, 200) if wide else (200, 400)
+    if wide:
+        value += 40
+    header = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
+    data = zlib.compress((b"\x00" + bytes([value]) * width) * height)
     sys.stdout.buffer.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", data) + chunk(b"IEND", b""))
 else:
     raise ValueError(args)
@@ -103,16 +112,17 @@ class CapturePreviewTest(unittest.TestCase):
                        MOCK_LOCALE_UNSUPPORTED=str(int(locale_unsupported)))
             result = subprocess.run(
                 ["bash", str(SCRIPT), str(apk), str(output)],
-                env=env, capture_output=True, text=True, timeout=30, check=False,
+                env=env, capture_output=True, text=True, timeout=60, check=False,
             )
             if result.returncode == 0:
+                self.assertEqual((root / "rotation").read_text(), "free")
                 self.assertEqual((root / "scale").read_text(), "1.0")
             return result, sorted(p.name for p in output.glob("*.png"))
 
     def test_large_english_hierarchy(self):
         result, names = self.run_capture()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 20)
+        self.assertEqual(len(names), 25)
         self.assertIn('overview-cs-large.png', names)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
@@ -128,7 +138,7 @@ class CapturePreviewTest(unittest.TestCase):
     def test_czech_navigation(self):
         result, names = self.run_capture(czech=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 20)
+        self.assertEqual(len(names), 25)
         self.assertIn('overview-cs-large.png', names)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
