@@ -53,7 +53,7 @@ fun AppShell(
         ) {
             Column(
                 modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().testTag("page_${destination.name}"),
-                verticalArrangement = Arrangement.spacedBy(if (destination == ShellDestination.HOME) 6.dp else 10.dp),
+                verticalArrangement = Arrangement.spacedBy(destination.pageSpacing()),
             ) {
                 if (destination == ShellDestination.HOME) {
                     Text(
@@ -134,3 +134,5 @@ private fun ShellHeader(inSettings: Boolean, onNavigate: (ShellDestination) -> U
         }
     }
 }
+
+private fun ShellDestination.pageSpacing() = if (this == ShellDestination.HOME) 6.dp else 10.dp
