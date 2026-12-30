@@ -78,6 +78,25 @@ capture() {
     wait_for_marker "$marker"
     adb exec-out screencap -p > "$output/$name.png"
 }
+reveal_wide_marker() {
+    local marker="$1" attempt center start end
+    read -r center start end < <(python3 - "$output/home-cs-wide.png" <<'PYTHON'
+import struct
+import sys
+with open(sys.argv[1], 'rb') as image:
+    width, height = struct.unpack('>II', image.read(24)[16:24])
+print(width // 2, height * 2 // 3, height // 3)
+PYTHON
+    )
+    for attempt in 1 2 3 4 5; do
+        refresh_hierarchy
+        if grep -Eq "$marker" "$local_xml"; then
+            return 0
+        fi
+        adb shell input swipe "$center" "$start" "$center" "$end" 450
+    done
+}
+
 capture_section() {
     local name="$1" labels="$2" marker="$3" placement="$4" coords
     refresh_hierarchy
@@ -105,6 +124,9 @@ PYTHON
     )
     read -r x y <<< "$coords"
     adb shell input tap "$x" "$y"
+    if [[ "$name" == *-wide ]]; then
+        reveal_wide_marker "$marker"
+    fi
     wait_for_marker "$marker"
     adb exec-out screencap -p > "$output/$name.png"
 }

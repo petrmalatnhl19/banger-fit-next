@@ -57,6 +57,9 @@ elif args[:3] == ["shell", "uiautomator", "dump"]:
     assert not window.exists(), "stale hierarchy not removed"
     idx = int(state.read_text())
     marker = pages[idx][3 if cz else 2]
+    if rotation.exists() and rotation.read_text() == "lock" and idx in (4, 5):
+        if not (root / f"swipe-{idx}").exists():
+            marker = "Below fold"
     if os.environ.get("MOCK_MISSING") == "1":
         marker = "Unexpected screen"
     nodes = [f'<node package="cz.banger.fit.next.dev" text="{marker}" bounds="[0,0][100,40]"/>']
@@ -70,6 +73,9 @@ elif args[:3] == ["shell", "uiautomator", "dump"]:
     window.write_text("<hierarchy>" + "".join(nodes) + "</hierarchy>")
 elif args[:2] == ["shell", "cat"]:
     sys.stdout.buffer.write(window.read_bytes())
+elif args[:3] == ["shell", "input", "swipe"]:
+    assert int(args[4]) > int(args[6])
+    (root / ("swipe-" + state.read_text())).touch()
 elif args[:3] == ["shell", "input", "tap"]:
     state.write_text(str(int(args[3]) // 40))
 elif args == ["exec-out", "screencap", "-p"]:
