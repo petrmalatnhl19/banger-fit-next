@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 1.6 — 2026-12-30
+
+Journal entries remain synthetic and temporary. Full capacity UI and large fonts need separate verification.
+
 ## Visual Alpha 1.5 — 2026-12-30
 
 Automatic scrolling requires emulator confirmation. Oversized content may still need manual scrolling at large font scales.

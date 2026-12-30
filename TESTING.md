@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 1.6 — 2026-12-30
+
+87 local policy tests and architecture checks passed. Expect 13 Android tests and 14 screenshots. New test removes two sample entries and verifies return to empty state.
+
 ## Visual Alpha 1.5 — 2026-12-30
 
 87 local policy tests and architecture checks passed. Expect 12 Android tests and 12 captures including walk-cs-dark. Check switching from first to last without scrolling to the action manually.

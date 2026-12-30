@@ -52,4 +52,6 @@
     <string name="sample_entry_label">Sample entry</string>
     <string name="sample_remove">Remove</string>
     <string name="sample_add_another">Another sample activity</string>
+    <string name="journal_count">Sample entries: %1$d</string>
+    <string name="journal_order">Newest first. Entries disappear when the screen restarts.</string>
 </resources>

@@ -52,4 +52,6 @@
     <string name="sample_entry_label">Ukázková položka</string>
     <string name="sample_remove">Odebrat</string>
     <string name="sample_add_another">Další ukázková aktivita</string>
+    <string name="journal_count">Počet ukázkových záznamů: %1$d</string>
+    <string name="journal_order">Nejnovější jsou nahoře. Při restartu obrazovky záznamy zmizí.</string>
 </resources>

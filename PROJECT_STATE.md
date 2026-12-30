@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 1.6 — 2026-12-30
+
+Activities passed [run #203](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52701095574) on eb0f37b with 12/12 native tests. Overview now distinguishes empty, populated and full sample journals.
+
 ## Visual Alpha 1.5 — 2026-12-30
 
 Coach preview passed [run #202](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52699213275) on f1bc39b with 11/11 native tests. Inline Activities detail awaits Android validation.

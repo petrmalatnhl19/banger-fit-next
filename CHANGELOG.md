@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 1.6 — 2026-12-30
+
+Overview shows the sample count and newest-first ordering. At capacity the add action is hidden until an entry is removed.
+
 ## Visual Alpha 1.5 — 2026-12-30
 
 Activity selection expands one compact detail directly below its row and requests visibility. The sample journal remains temporary.

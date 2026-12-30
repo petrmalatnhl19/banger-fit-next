@@ -109,8 +109,10 @@ capture_section settings-dark 'Settings|Nastavení' 'System default|Podle systé
 # API 35 synthetic emulator: switch this app only, verify Czech-specific markers, then reset in cleanup.
 adb shell cmd locale set-app-locales "$package" --user 0 --locales cs-CZ
 capture yes home-cs-dark 'Tvůj pohyb'
+capture_section empty-cs-dark 'Přehled' 'Žádná historie aktivit' bottom
 capture_section activities-cs-dark 'Aktivity' 'Vyber typ aktivity' bottom
 capture_section walk-cs-dark 'Chůze' 'Přidat ukázkovou aktivitu' top
+capture_section journal-cs-dark 'Přidat ukázkovou aktivitu' 'Ukázkový deník' bottom
 capture_section plan-cs-dark 'Plán' 'Zatím bez plánu' bottom
 capture_section coach-cs-dark 'Trenér' 'Trenér není aktivní' bottom
 python3 - "$output" <<'PYTHON'
@@ -124,6 +126,7 @@ root = pathlib.Path(sys.argv[1])
 digests = set()
 names = (
     'home-light', 'home-dark', 'activities-dark', 'plan-dark', 'coach-dark',
+    'empty-cs-dark', 'journal-cs-dark',
     'overview-dark', 'settings-dark', 'home-cs-dark', 'activities-cs-dark', 'walk-cs-dark', 'plan-cs-dark', 'coach-cs-dark',
 )
 for screen in names:

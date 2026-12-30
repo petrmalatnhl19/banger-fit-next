@@ -80,6 +80,24 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("add_sample_activity").assertIsDisplayed()
     }
 
+    @Test fun journalSummaryTracksRemovalUntilEmpty() {
+        compose.onNodeWithTag("nav_INSIGHTS").performClick()
+        compose.onNodeWithTag("journal_empty").assertIsDisplayed()
+        listOf("WALK", "RUN").forEach { kind ->
+            compose.onNodeWithTag("insights_browse_activities").performScrollTo().performClick()
+            compose.onNodeWithTag("activity_type_$kind").performScrollTo().performClick()
+            compose.onNodeWithTag("add_sample_activity").performScrollTo().performClick()
+            compose.onNodeWithTag("journal_summary").assertIsDisplayed()
+            compose.onNodeWithTag("journal_empty").assertDoesNotExist()
+        }
+        compose.onNodeWithTag("sample_entry_1").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("remove_sample_0").performScrollTo().performClick()
+        compose.onNodeWithTag("sample_entry_1").assertDoesNotExist()
+        compose.onNodeWithTag("remove_sample_0").performScrollTo().performClick()
+        compose.onNodeWithTag("journal_summary").assertDoesNotExist()
+        compose.onNodeWithTag("journal_empty").performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun sampleJournalAddsRemovesAndResets() {
         compose.onNodeWithTag("nav_ACTIVITIES").performClick()
         compose.onNodeWithTag("activity_type_WALK").performClick()

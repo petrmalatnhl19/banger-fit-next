@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 1.6 — 2026-12-30
+
+Verify both Czech Overview screenshots and entry removal before Settings.
+
 ## Visual Alpha 1.5 — 2026-12-30
 
 Verify inline activity selection and Czech walking screenshot before the next UI change.
