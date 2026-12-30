@@ -2,7 +2,7 @@
 
 ## Visual Alpha 3.5 — 2026-12-30
 
-3.4 verified: Foundation #231 succeeded on `616c71b12ad37251551b2c31eba38930de41834e`; 23/23 instrumented tests and 25 captures were recorded in PR #6. 3.5 UI-only candidate: compact localized prompt, shared category artwork and attached selected detail. No storage, dependency, production or real health-data changes. Hosted validation and visual review pending.
+3.4 verified: Foundation #231 succeeded on `616c71b12ad37251551b2c31eba38930de41834e`; 23/23 instrumented tests and 25 captures were recorded in PR #6. 3.5 UI-only candidate: compact localized prompt, shared category artwork and attached selected detail. No storage, dependency, production or real health-data changes. Foundation #233 passed on `048a6a57301f1a69f92f5ac867cbc49fe4ee6b9f` ([run](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52844557218)). Prior attempt failed resolving Kotlin plugin; retry passed without source or dependency changes. Prior artifact review reported 24/24 tests and 27 captures. Selected detail screenshot, physical device and TalkBack review remain pending. Next: 3.6 Settings.
 
 ## Visual Alpha 3.4 — 2026-12-30
 
