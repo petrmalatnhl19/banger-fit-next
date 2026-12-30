@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 3.6 — 2026-12-30
+
+Expect 25 instrumented tests and 27 existing captures. New test selects dark/light and toggles portrait at 200% font scale, reaches preview notice. Native execution pending; test does not verify rendered theme colors.
+
 ## Visual Alpha 3.5 — 2026-12-30
 
 Local `bash -n tools/quality/capture_preview.sh` and 4/4 mocked capture tests passed. XML checks: all three locales have 78 unique matching keys; retained category artwork mapping and selection/action tags. Added one instrumented regression at 2x font scale, expecting 24 total tests and 27 screenshots. Native build, emulator, APK size and actual visual review pending. Largest edited Kotlin file: ActivitiesPanel.kt (141 lines); no dependencies or data-layer changes.
