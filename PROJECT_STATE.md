@@ -2,7 +2,7 @@
 
 ## Visual Alpha 3.6 — 2026-12-30
 
-Settings candidate groups appearance and portrait controls in one card, preserving selection semantics and 48 dp touch targets. Added double-font regression. Native validation and visual review pending.
+Settings candidate groups appearance and portrait controls in one card, preserving selection semantics and 48 dp touch targets. Added double-font regression. Foundation #234 retry passed on `9e628a7a94ebfd113d5c65a41e8402fbe36939b8` (run 52848274671). Initial emulator preparation failed; retry passed without code changes. UI evidence artifact 18281932080 retained. Prior visual review reported 25 tests and 27 captures; physical device and TalkBack remain pending. Next: 3.7 visual consistency.
 
 ## Visual Alpha 3.5 — 2026-12-30
 
