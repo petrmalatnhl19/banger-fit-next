@@ -194,3 +194,7 @@ Visual Alpha 3.7 shape-token migration implemented in nine components through `8
 ### 2026-12-31 — 3.7
 
 Foundation #236 rejected the home → designsystem dependency. Keep all eight shape definitions internal to feature/home, the sole consumer. Restored the approved design document and module dependencies to 3.6. Full Foundation and visual review pending.
+
+## Visual Alpha 3.7 validation — 2026-12-31
+
+Foundation #237 passed on ea94fbc130fc3b8fcffb3b42cdd5a717272b7ab7. Android build and 25/25 emulator tests passed. UI evidence 18286252109. Wide layout differences remain for 3.8.

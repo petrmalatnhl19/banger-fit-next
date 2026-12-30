@@ -179,3 +179,7 @@ Run #16 (2026-12-19; exact 30de6eb4ebb47a0e5f0d302610d4b074535cdc9c) failed at f
 ### 2026-12-31 — 3.7
 
 Local graph and size checks passed with the repository policy. Reintroducing the forbidden edge in memory reproduced #236. Expanding shape references in all nine components matched 9e628a7a exactly after removing the obsolete import. This checks source equivalence only.
+
+## Visual Alpha 3.7 validation — 2026-12-31
+
+Run 52860042361 vs 3.6 artifact 18281932080: 27 matching PNG names and sizes. System UI differs. At 640×320, settings content shifted by 1 px and overview by approximately 2 px with residual differences (rows 96–246). No assertion of pixel identity. At 200% font, Activities initially shows only part of the third choice.
