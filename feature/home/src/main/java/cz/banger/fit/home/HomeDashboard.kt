@@ -27,10 +27,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import cz.banger.fit.designsystem.BangerShapes
 
 private const val HERO_TEXT_WIDTH = 0.55f
 private const val HERO_SHADE = 0.92f
-import cz.banger.fit.designsystem.BangerShapes
 
 @Composable
 internal fun HomeDashboard(entryCount: Int, portrait: Boolean, onNavigate: (ShellDestination) -> Unit) {
