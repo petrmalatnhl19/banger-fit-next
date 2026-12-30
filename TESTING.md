@@ -2,7 +2,7 @@
 
 ## Visual Alpha 3.3 — 2026-12-30
 
-[UI fast 227](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52831647256) passed on 7e48033. Updated screenshot markers for Monday detail and coach prompt in both languages after that run. bash -n passed. Full emulator check pending.
+[UI fast 227](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52831647256) passed on 7e48033. Updated screenshot markers for Monday detail and coach prompt in both languages after that run. bash -n passed. Run 228 stopped before capture. Run 229 failed on old mock labels. Aligned mock hierarchy with 3.3 and ran python3 -m unittest -v test_capture_preview locally (4/4 passed). Full emulator check pending.
 
 Python XML and source checks on changes from daa49f5: 79 unique keys per locale, identical key sets, positional share placeholders and home string references verified. Added navigation test and updated ratio assertions. Android build, emulator, device and size pending. Largest edited Kotlin file: FoundationSmokeTest (253 lines). No dependency or storage changes.
 

@@ -25,8 +25,8 @@ cz = locale.read_text() == "cs-CZ" if locale.exists() else os.environ.get("MOCK_
 pages = [
     ("Home", "Domů", "My day", "Můj den"),
     ("Activities", "Aktivity", "Choose an activity type", "Vyber typ aktivity"),
-    ("Plan", "Plán", "No plan yet", "Zatím bez plánu"),
-    ("Coach", "Trenér", "Coach is not active", "Trenér není aktivní"),
+    ("Plan", "Plán", "Monday · Walking", "Pondělí · Chůze"),
+    ("Coach", "Trenérka", "What would you like to explore?", "Co si chceš prohlédnout?"),
     ("Overview", "Přehled", "No activity history", "Žádná historie aktivit"),
     ("Settings", "Nastavení", "System default", "Podle systému"),
     ("Walking", "Chůze", "Add sample activity", "Přidat ukázkovou aktivitu"),
