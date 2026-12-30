@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 3.6 — 2026-12-30
+
+Validate Settings in both themes and enlarged text, then 3.7 visual consistency. Physical device and TalkBack pending.
+
 ## Visual Alpha 3.5 — 2026-12-30
 
 Acceptance: all four category choices, exclusive selection and inline detail; ability to reach the last choice and add a sample at 200% text; compact Czech dark/light/double-font captures. After hosted validation and review, proceed to 3.6 Settings. Physical-device and TalkBack review remain pending.
