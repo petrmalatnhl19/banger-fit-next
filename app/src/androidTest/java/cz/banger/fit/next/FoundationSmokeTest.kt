@@ -163,7 +163,7 @@ class FoundationSmokeTest {
 
     @Test fun planPreviewKeepsJournalAndPlanningSeparate() {
         compose.onNodeWithTag("nav_PLAN").performClick().assertIsSelected()
-        compose.onNodeWithTag("plan_empty_state").assertIsDisplayed()
+        compose.onNodeWithTag("week_day_0").assertIsDisplayed()
         compose.onNodeWithTag("plan_open_journal").performScrollTo().performClick()
         compose.onNodeWithTag("page_INSIGHTS").assertIsDisplayed()
         compose.onNodeWithTag("nav_INSIGHTS").assertIsSelected()
@@ -172,7 +172,7 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("add_sample_activity").performScrollTo().performClick()
         compose.onNodeWithTag("sample_entry_0").assertIsDisplayed()
         compose.onNodeWithTag("nav_PLAN").performClick().assertIsSelected()
-        compose.onNodeWithTag("plan_empty_state").assertIsDisplayed()
+        compose.onNodeWithTag("week_day_0").assertIsDisplayed()
         compose.onNodeWithTag("plan_open_journal").performScrollTo().performClick()
         compose.onNodeWithTag("sample_entry_0").assertIsDisplayed()
     }
@@ -224,6 +224,18 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("week_day_0").assertIsNotSelected()
     }
 
+    @Test fun coachOpensSampleWeek() {
+        compose.onNodeWithTag("nav_COACH").performClick()
+        compose.onNodeWithTag("coach_open_plan").performScrollTo().performClick()
+        compose.onNodeWithTag("nav_PLAN").assertIsSelected()
+        compose.onNodeWithTag("week_day_0").assertIsDisplayed()
+    }
+
+    private fun assertShare(kind: String, count: Int, total: Int) {
+        val label = compose.activity.getString(cz.banger.fit.home.R.string.journal_share, count, total)
+        compose.onNodeWithTag("share_$kind", useUnmergedTree = true).assertTextContains(label)
+    }
+
     @Test fun categoryCountsTrackDuplicatesAndRemoval() {
         compose.onNodeWithTag("nav_INSIGHTS").performClick()
         repeat(2) {
@@ -231,10 +243,10 @@ class FoundationSmokeTest {
             compose.onNodeWithTag("activity_type_WALK").performScrollTo().performClick()
             compose.onNodeWithTag("add_sample_activity").performScrollTo().performClick()
         }
-        compose.onNodeWithTag("share_WALK", useUnmergedTree = true).assertTextContains("2")
-        compose.onNodeWithTag("share_RUN", useUnmergedTree = true).assertTextContains("0")
+        assertShare("WALK", 2, 2)
+        assertShare("RUN", 0, 2)
         compose.onNodeWithTag("remove_sample_0").performScrollTo().performClick()
-        compose.onNodeWithTag("share_WALK", useUnmergedTree = true).assertTextContains("1")
+        assertShare("WALK", 1, 1)
         compose.onNodeWithTag("remove_sample_0").performScrollTo().performClick()
         compose.onNodeWithTag("share_WALK", useUnmergedTree = true).assertDoesNotExist()
     }

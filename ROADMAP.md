@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 3.3 — 2026-12-30
+
+Next: verify 3.3 on compact screens and enlarged text before Home polish.
+
 ## Visual Alpha 3.2 — 2026-12-30
 
 Next 3.3 — clarify Plan, Coach and journal share labels before cosmetic updates. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)

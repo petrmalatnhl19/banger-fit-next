@@ -4,7 +4,7 @@
     <string name="foundation_no_data">Aplikace neshromažďuje osobní údaje.</string>
     <string name="nav_home">Domů</string>
     <string name="nav_plan">Plán</string>
-    <string name="nav_coach">Trenér</string>
+    <string name="nav_coach">Trenérka</string>
     <string name="nav_activities">Aktivity</string>
     <string name="nav_insights">Přehled</string>
     <string name="nav_settings">Nastavení</string>
@@ -37,15 +37,12 @@
     <string name="activity_exercise_description">Pohybové aktivity doma nebo v tělocvičně.</string>
     <string name="activity_other">Jiná aktivita</string>
     <string name="activity_other_description">Další druhy pohybu.</string>
-    <string name="plan_empty_title">Zatím bez plánu</string>
-    <string name="plan_empty_body">Plánování v náhledu zatím není aktivní.</string>
     <string name="plan_available_title">Dostupné v náhledu</string>
     <string name="plan_history_action">Otevřít ukázkový deník</string>
     <string name="insights_empty_title">Žádná historie aktivit</string>
     <string name="insights_empty_body">Skutečné záznamy zatím neukládáme. Můžeš vyzkoušet ukázkové položky.</string>
-    <string name="coach_unavailable_title">Trenér není aktivní</string>
+    <string name="coach_unavailable_title">Aktivity nebo ukázkový týden</string>
     <string name="coach_unavailable_body">V tomto náhledu se nevytvářejí osobní doporučení.</string>
-    <string name="coach_future_body">Budoucí návrhy budou mít vysvětlení, alternativy a možnost odmítnutí.</string>
     <string name="coach_shortcut">Náhled trenérky</string>
     <string name="plan_shortcut">Plánování aktivit</string>
     <string name="home_greeting">Ahoj!</string>
@@ -59,7 +56,7 @@
     <string name="sample_add_another">Další ukázková aktivita</string>
     <string name="journal_count">Ukázkové záznamy: %1$d</string>
     <string name="journal_order">Nejnovější jsou nahoře. Při restartu obrazovky záznamy zmizí.</string>
-    <string name="coach_question">Jak se dnes cítíš?</string>
+    <string name="coach_question">Co si chceš prohlédnout?</string>
     <string name="week_rest_hint">Den bez naplánované aktivity.</string>
     <string name="weekday_0">Pondělí</string>
     <string name="weekday_short_0">Po</string>
@@ -77,5 +74,8 @@
     <string name="weekday_short_6">Ne</string>
     <string name="week_summary">%1$s · %2$s</string>
     <string name="portrait_title">Zobrazit portrét trenérky</string>
-    <string name="portrait_hint">Na úvodní obrazovce i v sekci Trenér.</string>
+    <string name="portrait_hint">Na úvodní obrazovce i v sekci Trenérka.</string>
+    <string name="coach_open_plan">Zobrazit ukázkový týden</string>
+    <string name="journal_share_title">Podíl ze všech ukázkových záznamů</string>
+    <string name="journal_share">%1$d z %2$d</string>
 </resources>

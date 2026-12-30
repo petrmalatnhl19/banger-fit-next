@@ -57,12 +57,6 @@ private fun CoachStatusCard(portrait: Boolean) {
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
-            Text(
-                text = stringResource(R.string.coach_future_body),
-                color = colors.onPrimaryContainer,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }
@@ -78,6 +72,12 @@ private fun CoachPreviewActions(onNavigate: (ShellDestination) -> Unit) {
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("coach_browse_activities"),
         ) {
             Text(stringResource(R.string.open_activities))
+        }
+        OutlinedButton(
+            onClick = { onNavigate(ShellDestination.PLAN) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("coach_open_plan"),
+        ) {
+            Text(stringResource(R.string.coach_open_plan))
         }
         OutlinedButton(
             onClick = { onNavigate(ShellDestination.HOME) },

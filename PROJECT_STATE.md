@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 3.3 — 2026-12-30
+
+Sample week first, coach shortcut to Plan, explicit category shares. Preview only.
+
 ## Visual Alpha 3.2 — 2026-12-30
 
 Six-screen review of 3.1 complete. Documentation only. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)

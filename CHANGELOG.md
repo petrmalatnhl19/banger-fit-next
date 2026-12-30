@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 3.3 — 2026-12-30
+
+Removed the contradictory empty plan card. Added coach-to-week navigation and localized journal ratios.
+
 ## Visual Alpha 3.2 — 2026-12-30
 
 Recorded six-screen comparison and acceptance criteria. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)

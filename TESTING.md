@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 3.3 — 2026-12-30
+
+Python XML and source checks on changes from daa49f5: 79 unique keys per locale, identical key sets, positional share placeholders and home string references verified. Added navigation test and updated ratio assertions. Android build, emulator, device and size pending. Largest edited Kotlin file: FoundationSmokeTest (253 lines). No dependency or storage changes.
+
 ## Visual Alpha 3.2 — 2026-12-30
 
 Reused verified 3.1 evidence, run 52825864662, 21/21 tests. No new build. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)

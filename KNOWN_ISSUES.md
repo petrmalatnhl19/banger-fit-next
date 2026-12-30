@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 3.3 — 2026-12-30
+
+Verify Czech navigation width, share labels at large font scale and coach navigation in ui-fast.
+
 ## Visual Alpha 3.2 — 2026-12-30
 
 Preview hierarchy, ambiguous share bars and incomplete large-text coverage remain open. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)

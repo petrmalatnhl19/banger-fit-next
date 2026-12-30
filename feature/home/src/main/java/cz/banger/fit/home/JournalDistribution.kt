@@ -26,6 +26,11 @@ internal fun JournalDistribution(journal: SampleActivityJournal) {
     if (total == 0) return
     val counts = journal.entries.groupingBy { it }.eachCount()
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = stringResource(R.string.journal_share_title),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            style = MaterialTheme.typography.titleSmall,
+        )
         ActivityCategory.entries.forEach { category ->
             CategoryShare(category, counts[category.kind] ?: 0, total)
         }
@@ -57,10 +62,10 @@ private fun CategoryShare(category: ActivityCategory, count: Int, total: Int) {
             }
         }
         Text(
-            text = count.toString(),
+            text = stringResource(R.string.journal_share, count, total),
             modifier = Modifier.testTag("share_${category.name}"),
             color = colors.onPrimaryContainer,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.labelLarge,
         )
     }
 }
