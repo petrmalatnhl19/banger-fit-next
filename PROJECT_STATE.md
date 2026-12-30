@@ -202,3 +202,7 @@ Foundation #237 passed on ea94fbc130fc3b8fcffb3b42cdd5a717272b7ab7. Android buil
 ## Visual Alpha 3.8 — 2026-12-31
 
 Compact header for enlarged text. Foundation and capture review pending. Wide captures use marker-driven ADB swipes, so scroll offsets may vary.
+
+## Visual Alpha 3.8 validation — 2026-12-31
+
+Foundation #238 attempt 2 passed at d2265a4cd646f5249a7f85cc88bc711ba5703d4a. 28/28, 27 captures. On 320×640 at 200% the first activity moved from y=326 to 251. Three complete choices, fourth reachable by scrolling. Emulator only.

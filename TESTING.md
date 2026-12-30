@@ -187,3 +187,7 @@ Run 52860042361 vs 3.6 artifact 18281932080: 27 matching PNG names and sizes. Sy
 ## Visual Alpha 3.8 — 2026-12-31
 
 Expect 28 instrumented tests including four independent 200% font activity selection and sample journal flows. Compare 27 captures with #237, accounting for system bars and swipe positions.
+
+## Visual Alpha 3.8 validation — 2026-12-31
+
+Run 52862218893, artifact 18287599542. Attempt 1 passed 28 tests but missed My day during capture and lacked trace evidence. Same commit passed on retry. Compared all 27 names and dimensions to #237. Standard portrait changes confined to system bar. Reviewed wide and enlarged layouts. TalkBack not manually tested.

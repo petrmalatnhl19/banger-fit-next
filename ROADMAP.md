@@ -170,3 +170,7 @@ Run #16 (2026-12-19; exact 30de6eb4ebb47a0e5f0d302610d4b074535cdc9c) failed at f
 ## Visual Alpha 3.7 validation — 2026-12-31
 
 Next: 3.8 responsiveness. Check scroll reachability of all activity options at 200% font, header height and wide capture stability for Overview and Settings before final review.
+
+## Visual Alpha 3.8 validation — 2026-12-31
+
+Next 3.9: final visual review, including scrolled content and large text. Monitor intermittent emulator capture failure. Keep APK handoff for 4.0.
