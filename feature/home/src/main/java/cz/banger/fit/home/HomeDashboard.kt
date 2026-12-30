@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.dp
 
 private const val HERO_TEXT_WIDTH = 0.55f
 private const val HERO_SHADE = 0.92f
+import cz.banger.fit.designsystem.BangerShapes
 
 @Composable
 internal fun HomeDashboard(entryCount: Int, portrait: Boolean, onNavigate: (ShellDestination) -> Unit) {
@@ -75,7 +75,7 @@ private fun HomePanorama() {
     val colors = MaterialTheme.colorScheme
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = BangerShapes.hero,
         border = BorderStroke(1.dp, colors.outline),
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
@@ -126,7 +126,7 @@ private fun HomeShortcut(
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().testTag(tag),
-        shape = RoundedCornerShape(20.dp),
+        shape = BangerShapes.card,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Row(
@@ -144,7 +144,7 @@ private fun HomeShortcut(
                 CoachPortrait(Modifier.size(44.dp))
             } else {
                 Box(
-                    modifier = Modifier.size(40.dp).background(palette.primaryContainer, RoundedCornerShape(14.dp)),
+                    modifier = Modifier.size(40.dp).background(palette.primaryContainer, BangerShapes.artwork),
                     contentAlignment = Alignment.Center,
                 ) {
                     PreviewGlyph(destinationGlyph(destination), Modifier.size(24.dp), palette.primary)
