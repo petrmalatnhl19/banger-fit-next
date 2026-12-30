@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 3.2 — 2026-12-30
+
+Next 3.3 — clarify Plan, Coach and journal share labels before cosmetic updates. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)
+
 ## Visual Alpha 3.1 — 2026-12-30
 
 Review Settings in both themes and verify portrait behavior.

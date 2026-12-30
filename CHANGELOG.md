@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 3.2 — 2026-12-30
+
+Recorded six-screen comparison and acceptance criteria. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)
+
 ## Visual Alpha 3.1 — 2026-12-30
 
 Compact appearance controls and a localized switch to hide or restore the coach portrait.

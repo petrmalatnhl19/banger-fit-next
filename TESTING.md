@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 3.2 — 2026-12-30
+
+Reused verified 3.1 evidence, run 52825864662, 21/21 tests. No new build. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)
+
 ## Visual Alpha 3.1 — 2026-12-30
 
 3.0 passed 20 tests (52822865403). Added portrait visibility and recreation regression.

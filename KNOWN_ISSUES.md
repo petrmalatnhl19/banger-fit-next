@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 3.2 — 2026-12-30
+
+Preview hierarchy, ambiguous share bars and incomplete large-text coverage remain open. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)
+
 ## Visual Alpha 3.1 — 2026-12-30
 
 Portrait visibility survives activity recreation but is not a permanent profile preference. Physical review pending.

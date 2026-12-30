@@ -1,5 +1,9 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 3.2 — 2026-12-30
+
+Six-screen review of 3.1 complete. Documentation only. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)
+
 ## Visual Alpha 3.1 — 2026-12-30
 
 Shared portrait visibility for Home and Coach. Preview state only.
