@@ -14,6 +14,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -66,7 +67,7 @@ internal fun AppearancePanel(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(
-            modifier = Modifier.padding(12.dp).selectableGroup(),
+            modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(stringResource(R.string.appearance_title), style = MaterialTheme.typography.titleMedium)
@@ -75,12 +76,18 @@ internal fun AppearancePanel(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ShellAppearance.entries.forEach { option ->
-                AppearanceChoice(option, current == option) { onAppearance(option) }
+            Column(
+                modifier = Modifier.selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                ShellAppearance.entries.forEach { option ->
+                    AppearanceChoice(option, current == option) { onAppearance(option) }
+                }
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            PortraitChoice(portrait, onPortrait)
         }
     }
-    PortraitChoice(portrait, onPortrait)
     PreviewNotice()
 }
 
@@ -113,7 +120,7 @@ private fun AppearanceChoice(option: ShellAppearance, selected: Boolean, onSelec
 private fun PortraitChoice(visible: Boolean, onChange: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
             .background(colors.surface)
             .toggleable(value = visible, role = Role.Switch, onValueChange = onChange)
             .testTag("portrait_switch")
