@@ -134,8 +134,8 @@ adb shell cmd locale set-app-locales "$package" --user 0 --locales en-US
 capture no home-light 'My day'
 capture yes home-dark 'My day'
 capture_section activities-dark 'Activities|Aktivity' 'Choose an activity type|Vyber typ aktivity' bottom
-capture_section plan-dark 'Plan|Plán' 'No plan yet|Zatím bez plánu' bottom
-capture_section coach-dark 'Coach|Trenér' 'Coach is not active|Trenér není aktivní' bottom
+capture_section plan-dark 'Plan|Plán' 'Monday · Walking|Pondělí · Chůze' bottom
+capture_section coach-dark 'Coach|Trenérka' 'What would you like to explore[?]|Co si chceš prohlédnout[?]' bottom
 capture_section overview-dark 'Overview|Přehled' 'No activity history|Žádná historie aktivit' bottom
 capture_section settings-dark 'Settings|Nastavení' 'System default|Podle systému' top
 # API 35 synthetic emulator: switch this app only, verify Czech-specific markers, then reset in cleanup.
@@ -145,8 +145,8 @@ capture_section empty-cs-dark 'Přehled' 'Žádná historie aktivit' bottom
 capture_section activities-cs-dark 'Aktivity' 'Vyber typ aktivity' bottom
 capture_section walk-cs-dark 'Chůze' 'Přidat ukázkovou aktivitu' top
 capture_section journal-cs-dark 'Přidat ukázkovou aktivitu' 'Ukázkový deník' bottom
-capture_section plan-cs-dark 'Plán' 'Zatím bez plánu' bottom
-capture_section coach-cs-dark 'Trenér' 'Trenér není aktivní' bottom
+capture_section plan-cs-dark 'Plán' 'Pondělí · Chůze' bottom
+capture_section coach-cs-dark 'Trenérka' 'Co si chceš prohlédnout[?]' bottom
 capture_section settings-cs-dark 'Nastavení' 'Podle systému' top
 capture no home-cs-light 'Můj den'
 capture_section settings-cs-light 'Nastavení' 'Podle systému' top
