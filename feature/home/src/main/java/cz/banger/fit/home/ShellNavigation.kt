@@ -1,7 +1,6 @@
 package cz.banger.fit.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-private const val MAX_BALANCED_FONT_SCALE = 1.3f
+internal const val MAX_BALANCED_FONT_SCALE = 1.3f
 private const val MIN_BALANCED_NAV_WIDTH = 300
 
 @Composable
@@ -40,22 +37,29 @@ internal fun ShellNavigation(
 ) {
     Surface(color = MaterialTheme.colorScheme.surface) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val balanced =
-                maxWidth >= MIN_BALANCED_NAV_WIDTH.dp && LocalDensity.current.fontScale <= MAX_BALANCED_FONT_SCALE
-            val rowModifier =
-                if (balanced) {
-                    Modifier.fillMaxWidth()
-                } else {
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+            val compact =
+                maxWidth < MIN_BALANCED_NAV_WIDTH.dp || LocalDensity.current.fontScale > MAX_BALANCED_FONT_SCALE
+            val tabs = ShellDestination.entries.filter { it != ShellDestination.SETTINGS }
+            Column(Modifier.fillMaxWidth().selectableGroup()) {
+                tabs.chunked(if (compact) 3 else tabs.size).forEach { group ->
+                    NavigationRow(group, current, compact, onNavigate)
                 }
-            Row(
-                modifier = rowModifier.selectableGroup(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                ShellDestination.entries.filter { it != ShellDestination.SETTINGS }.forEach { destination ->
-                    val itemModifier = if (balanced) Modifier.weight(1f) else Modifier.widthIn(min = 64.dp)
-                    ShellNavigationItem(destination, destination == current, itemModifier) { onNavigate(destination) }
-                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NavigationRow(
+    tabs: List<ShellDestination>,
+    current: ShellDestination,
+    compact: Boolean,
+    onNavigate: (ShellDestination) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth()) {
+        tabs.forEach { destination ->
+            ShellNavigationItem(destination, destination == current, Modifier.weight(1f), compact) {
+                onNavigate(destination)
             }
         }
     }
@@ -66,6 +70,7 @@ private fun ShellNavigationItem(
     destination: ShellDestination,
     selected: Boolean,
     modifier: Modifier,
+    compact: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -75,9 +80,9 @@ private fun ShellNavigationItem(
             modifier.heightIn(min = 48.dp)
                 .selectable(selected = selected, onClick = onClick, role = Role.Tab)
                 .testTag("nav_${destination.name}")
-                .padding(horizontal = 2.dp, vertical = 8.dp),
+                .padding(horizontal = 2.dp, vertical = if (compact) 2.dp else 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 4.dp),
     ) {
         NavigationGlyph(destination, selected)
         Text(

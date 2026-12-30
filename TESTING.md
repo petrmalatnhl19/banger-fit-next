@@ -1,5 +1,9 @@
 # TESTING
 
+## Visual Alpha 1.9 — 2026-12-30
+
+Four mocked capture tests passed. Expect 15 Android tests and 20 screenshots. At font scale 1.5 navigate Home to Overview to Settings using visible controls.
+
 ## Visual Alpha 1.8 — 2026-12-30
 
 Four mocked capture tests passed. Expect 15 Android tests and 19 screenshots. Verify Settings selection, scroll to the notice, then return Home. Capture Czech Home and Settings at font scale 1.5 and restore the emulator setting.

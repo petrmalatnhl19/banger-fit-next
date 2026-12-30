@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Visual Alpha 1.9 — 2026-12-30
+
+Wrap tabs into two rows below 300 dp or above 130% font scale. Omit the decorative header glyph above 130% to preserve text space.
+
 ## Visual Alpha 1.8 — 2026-12-30
 
 Removed inactive Coach outline while keeping its accent. Settings now exposes selection and uses a tonal button when active.

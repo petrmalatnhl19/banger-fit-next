@@ -1,5 +1,9 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 1.9 — 2026-12-30
+
+Two navigation rows consume extra height. Landscape, 200% fonts and TalkBack still need device review.
+
 ## Visual Alpha 1.8 — 2026-12-30
 
 Inactive Coach previously looked selected despite correct tab state. Check large font scrolling and TalkBack separately on device.

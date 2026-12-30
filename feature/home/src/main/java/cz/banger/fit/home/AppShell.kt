@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
@@ -97,7 +98,9 @@ private fun ShellHeader(inSettings: Boolean, onNavigate: (ShellDestination) -> U
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PreviewGlyph(R.drawable.banger_brand, Modifier.size(36.dp))
+            if (LocalDensity.current.fontScale <= MAX_BALANCED_FONT_SCALE) {
+                PreviewGlyph(R.drawable.banger_brand, Modifier.size(36.dp))
+            }
             Column(Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.foundation_title),

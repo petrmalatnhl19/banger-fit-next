@@ -129,6 +129,7 @@ test -n "$original_scale"
 adb shell settings put system font_scale 1.5
 test "$(adb shell settings get system font_scale | tr -d '\r')" = 1.5
 capture no home-cs-large 'Tvůj pohyb'
+capture_section overview-cs-large 'Přehled' 'Žádná historie aktivit' bottom
 capture_section settings-cs-large 'Nastavení' 'Podle systému' top
 python3 - "$output" <<'PYTHON'
 import hashlib
@@ -140,7 +141,7 @@ import zlib
 root = pathlib.Path(sys.argv[1])
 digests = set()
 names = (
-    'home-cs-large', 'settings-cs-large',
+    'home-cs-large', 'overview-cs-large', 'settings-cs-large',
     'home-light', 'home-dark', 'activities-dark', 'plan-dark', 'coach-dark',
     'settings-cs-dark', 'home-cs-light', 'settings-cs-light',
     'empty-cs-dark', 'journal-cs-dark',

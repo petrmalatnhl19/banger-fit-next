@@ -1,5 +1,9 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 1.9 — 2026-12-30
+
+Verify 150% Czech navigation, then check landscape and physical device accessibility.
+
 ## Visual Alpha 1.8 — 2026-12-30
 
 Review 150% Czech Home and Settings on the compact emulator before physical device and TalkBack checks.
