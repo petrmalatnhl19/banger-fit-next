@@ -26,3 +26,9 @@ After delivery of the above verified APK, the user sent a photo/screenshot of th
 Do not alter the owner's phone, enable unsupported boot modes, or reinterpret a 4 KiB observation as a 16 KiB runtime pass. Require a separately measured 16 KiB ARM64 test environment, exact APK provenance and verified current 76-test transcript for that scope. Existing script arm64_preflight.py pins the historical F6.02 APK digest and must not be used to qualify run 196 without a reviewed version-specific update.
 
 Next: keep the physical 16 KiB gate open while checking public reachable-history security on the current refs and continuing only independent study tasks. No production, device data, credentials, implementation, workflow or release-policy changes.
+
+## F6.35 – version-specific preflight and delayed worker regression
+
+Rechecked #196 archive and APK SHA-256 against the values above. One installed package name is shared by the two study builds. Use `python3 room-bridge/arm64_preflight.py --transport ID --build F6.34` from the study directory for #196 only. Omitting the build selects the historical F6.02 digest. Both checks read the digest twice and require 16384-byte pages. Eight synthetic preflight tests passed locally. No device action, physical attestation or instrumentation. The 4096-byte phone observation remains out of scope.
+
+The host generation test now delays a captured worker until after the generation advances and a current write succeeds. The stale mutation must never appear. This is a single-process synthetic check, without storage persistence or Android integration. Hosted verification pending. Production HOLD.

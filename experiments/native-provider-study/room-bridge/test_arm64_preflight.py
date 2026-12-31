@@ -46,4 +46,39 @@ class PreflightTests(unittest.TestCase):
                 return check.subprocess.CompletedProcess(cmd, 0, self.data[tuple(cmd[4:])])
             run.side_effect = execute
             check.main()
-            self.assertEqual(run.call_count, 8)
+            self.assertEqual(run.call_count, 9)
+
+    def test_builds_cannot_substitute_for_each_other(self):
+        for installed, digest in check.BUILDS.items():
+            self.data[self.sha] = digest + "  " + self.sha[1]
+            for requested in check.BUILDS:
+                with self.subTest(installed=installed, requested=requested):
+                    read = lambda *args: self.data[args]
+                    if installed != requested:
+                        with self.assertRaises(ValueError):
+                            check.inspect(read, build=requested)
+                    else:
+                        report = check.inspect(read, build=requested)
+                        self.assertEqual(report["scope"], requested + "-preflight-only")
+                        self.assertEqual(report["apk_sha256"], digest)
+                        self.assertEqual(report["instrumentation"], "NOT_RUN")
+                        self.assertEqual(report["physical_device"], "UNVERIFIED")
+
+    def test_f634_still_requires_16k(self):
+        self.data[self.sha] = check.BUILDS["F6.34"] + "  " + self.sha[1]
+        self.data["getconf", "PAGE_SIZE"] = "4096"
+        with self.assertRaisesRegex(ValueError, "16384"):
+            check.inspect(lambda *args: self.data[args], build="F6.34")
+
+    def test_unknown_build_never_probes_device(self):
+        with self.assertRaisesRegex(ValueError, "Unknown"):
+            check.inspect(lambda *args: self.fail(), build="unknown")
+
+    def test_changed_bytes_at_same_path(self):
+        def read(*args):
+            value = self.data[args]
+            if args == self.sha:
+                self.data[args] = ""
+            return value
+        with self.assertRaisesRegex(ValueError, "content changed"):
+            check.inspect(read)

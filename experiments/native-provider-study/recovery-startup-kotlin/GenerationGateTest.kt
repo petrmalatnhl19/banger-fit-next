@@ -28,5 +28,30 @@ fun main() {
     switcher.get(3, TimeUnit.SECONDS)
     check(gate.current() == 2L)
     check(!gate.write(1) { error("stale") })
+    delayedWorkerAfterSwitch()
     println("PASS: generation gate assertions")
+}
+
+private fun delayedWorkerAfterSwitch() {
+    val gate = GenerationGate(7)
+    val captured = CountDownLatch(1)
+    val resume = CountDownLatch(1)
+    val records = mutableListOf("old")
+    val delayed = FutureTask<Boolean> {
+        val token = gate.current()
+        captured.countDown()
+        check(resume.await(5, TimeUnit.SECONDS))
+        gate.write(token) { records.add("late") }
+    }
+    thread(isDaemon = true) { delayed.run() }
+    try {
+        check(captured.await(5, TimeUnit.SECONDS))
+        check(gate.advance(7))
+        check(gate.write(8) { records.add("current") })
+    } finally {
+        resume.countDown()
+    }
+    check(!delayed.get(5, TimeUnit.SECONDS))
+    check(records == listOf("old", "current"))
+    println("PASS: delayed worker rejected after generation switch")
 }
