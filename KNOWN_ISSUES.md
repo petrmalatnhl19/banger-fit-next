@@ -182,3 +182,7 @@ Coach light and double captures now available. At 320×640 and 200% font, action
 ## Visual Alpha 4.4 review
 
 At 200% the seven days fit, with Sunday on its own row. Scroll for full details and actions. Device verification remains pending.
+
+## Visual Alpha 4.5 review
+
+At 200% the last category needs scrolling to fully clear navigation. All four categories passed add and remove tests. Physical check pending.

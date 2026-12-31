@@ -256,3 +256,7 @@ Plan ecf06f31 passed Foundation #246. Emulator only. No APK distributed.
 ## Visual Alpha 4.5
 
 Use compass for Other in the chart. Emphasize selection and make room for large labels in Activities and Overview. Validation pending.
+
+## Visual Alpha 4.5 review
+
+4d806ef0 passed Foundation #247. Emulator only, no APK distributed.

@@ -208,3 +208,7 @@ Next 4.4: refine sample Plan and add light and enlarged Plan captures.
 ## Visual Alpha 4.4 review
 
 Next 4.5: align Activities and Overview artwork, including Other. Recheck short landscape Home before the next APK.
+
+## Visual Alpha 4.5 review
+
+Next 4.6: review short landscape Home and prepare physical DEV build after validation.
