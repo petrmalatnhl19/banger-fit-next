@@ -213,3 +213,7 @@ Run 52936310547, artifact 18316739959. XML 29/29 passed including systemBarsFoll
 ## Visual Alpha 4.2
 
 Review Home in both themes, large font, 200% and landscape. Check journal access and both choice actions.
+
+## Visual Alpha 4.2 review
+
+Run 52938298590, artifact 18319346810. 29/29 tests, 27 PNGs. Reviewed Czech Home dark, light, enlarged, double and wide. Both day choices visible at 200% portrait.

@@ -232,3 +232,7 @@ Foundation #240 passed on 8ca9b82. Device feedback still refers to 4.0. No new A
 ## Visual Alpha 4.2
 
 Home landscape, choice cards and portrait updated. Emulator review pending.
+
+## Visual Alpha 4.2 review
+
+Home implementation 1e326c00 validated in Foundation #241. No new APK distributed.
