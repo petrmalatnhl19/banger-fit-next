@@ -272,3 +272,7 @@ QA APK prepared from 5e907b768dd80f346a9fe4508fc130a31b09cc60 (#249). Temporary 
 ## Visual Alpha 4.6 follow-up
 
 Added a manual QA update identity check. No app or APK changes. QA 4.6 phone verification remains pending.
+
+## Visual Alpha 4.6 device report — 2026-12-31
+
+Owner confirmed installation and launch of BANGER FIT QA 4.6 (#249) on a physical Android phone. Device smoke check only.

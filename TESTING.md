@@ -253,3 +253,7 @@ Wide Home pairs the day banner with choices at standard scale. Validate Foundati
 ## Visual Alpha 4.6 follow-up
 
 With Android Build Tools on PATH run `python3 tools/quality/dev_update_check.py --baseline qa candidate.apk` for a proposed update to QA 4.6. Default remains DEV 4.0. Require exit 0, separate manifest and integrity checks and actual device verification. On failure do not offer as an update or uninstall automatically. Seven local unit tests passed. Replayed #249 aapt and signer evidence: QA matched, DEV differed from #239, wrong signer and release package rejected. No new APK tested.
+
+## Visual Alpha 4.6 device report — 2026-12-31
+
+Owner-reported physical QA 4.6 install and launch passed. Coexistence with DEV, offline restart, landscape interaction, system bars and journal behavior unconfirmed. Foundation #251 (52972448843) ui-fast passed on 1265fdec, 94 tools tests including seven update checks. No new emulator run.

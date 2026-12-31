@@ -220,3 +220,7 @@ Next: verify QA installation alongside DEV, system bar contrast, both day choice
 ## Visual Alpha 4.6 follow-up
 
 Check QA candidates against #249 before offering an update. Next: device installation alongside DEV, bars, landscape choices and journal.
+
+## Visual Alpha 4.6 device report — 2026-12-31
+
+Installation and launch confirmed. Next: check system bar contrast in both themes, Movement and Rest in landscape, and sample add/remove on the physical phone.

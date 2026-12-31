@@ -194,3 +194,7 @@ DEV signing certificate differs from #239. QA is a separate package, not an upda
 ## Visual Alpha 4.6 follow-up
 
 The QA preflight detects incompatible signatures. It cannot provide stable signing keys or establish phone installation. No keys stored.
+
+## Visual Alpha 4.6 device report — 2026-12-31
+
+Initial QA 4.6 install and launch confirmed by owner. In-place updates and signing continuity remain unverified.
