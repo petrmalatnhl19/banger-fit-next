@@ -10,10 +10,10 @@ internal val bangerTypography =
     Typography(
         headlineLarge = TextStyle(fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold),
         headlineMedium = TextStyle(
-            fontFamily = FontFamily.Serif,
+            fontFamily = FontFamily.SansSerif,
             fontSize = 30.sp,
             lineHeight = 36.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.Bold,
         ),
         headlineSmall = TextStyle(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
         titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),

@@ -1,5 +1,109 @@
 # CHANGELOG
 
+## Visual Alpha 3.5 — 2026-12-30
+
+One concise localized activity prompt replaces repeated guidance. Activity cards keep the shared artwork, radio selection and an inline detail within the selected card. Added compact light and 200% Czech capture targets and a large-text journal transition regression.
+
+## Visual Alpha 3.4 — 2026-12-30
+
+Moved day choices below panorama, increased glyph height and outlined both cards. Removed zero count on Home.
+
+## Visual Alpha 3.3 — 2026-12-30
+
+Removed the contradictory empty plan card. Added coach-to-week navigation and localized journal ratios.
+
+## Visual Alpha 3.2 — 2026-12-30
+
+Recorded six-screen comparison and acceptance criteria. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)
+
+## Visual Alpha 3.1 — 2026-12-30
+
+Compact appearance controls and a localized switch to hide or restore the coach portrait.
+
+## Visual Alpha 3.0 — 2026-12-30
+
+Activity share bars, category counts and matching history artwork.
+
+## Visual Alpha 2.9 — 2026-12-30
+
+Localized weekdays, adaptive day tiles and read-only activity or rest details.
+
+## Visual Alpha 2.8 — 2026-12-30
+
+Added original AI-generated equipment illustrations to Activities. Labels and radio semantics retained.
+
+## Visual Alpha 2.7 — 2026-12-30
+
+Rounded bottom navigation, consistent selected indicator and speech bubble for Coach. Kept development warnings.
+
+## Visual Alpha 2.6 — 2026-12-30
+
+Added original AI-generated fictional adult coach portrait as a bundled resource. No remote loading or real user data.
+
+## Visual Alpha 2.5 — 2026-12-30
+
+Added stride and lotus vectors with equal-size plum and sage cards.
+
+## Visual Alpha 2.4 — 2026-12-30
+
+Combined Home greeting and title with the sunrise landscape. Moved sun and reflection clear of text.
+
+## Visual Alpha 2.3 — 2026-12-30
+
+Reduced Home spacing and panorama height. Highlighted Coach and added a localized preview question without collecting answers.
+
+## Visual Alpha 2.2 — 2026-12-30
+
+Greeting and clickable day overview share the existing journal state. Large text choice interaction test added.
+
+## Visual Alpha 2.1 — 2026-12-30
+
+My day now pairs movement and rest actions. Preserve panorama proportions and use the brand glyph for Coach.
+
+## Visual Alpha 2.0 — 2026-12-30
+
+My day with an offline vector sunset and theme-aware shading, gradient shortcuts and system sans-serif headings.
+
+## Visual Alpha 1.10 — 2026-12-30
+
+Keep compact spacing but use one row at large font scales when each tab has at least 112 dp.
+
+## Visual Alpha 1.9 — 2026-12-30
+
+Wrap tabs into two rows below 300 dp or above 130% font scale. Omit the decorative header glyph above 130% to preserve text space.
+
+## Visual Alpha 1.8 — 2026-12-30
+
+Removed inactive Coach outline while keeping its accent. Settings now exposes selection and uses a tonal button when active.
+
+## Visual Alpha 1.7 — 2026-12-30
+
+Settings highlights the selected theme across the row and explains system mode. Shortened the Czech journal count label.
+
+## Visual Alpha 1.6 — 2026-12-30
+
+Overview shows the sample count and newest-first ordering. At capacity the add action is hidden until an entry is removed.
+
+## Visual Alpha 1.5 — 2026-12-30
+
+Activity selection expands one compact detail directly below its row and requests visibility. The sample journal remains temporary.
+
+## Visual Alpha 1.4 — 2026-12-29
+
+Visual Alpha 1.4: dedicated Coach status panel, truthful future capability text, browse activities and return Home, Czech screenshot and navigation regression. No actual recommendations or conversation inputs. [Visual Alpha 1.4 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_PREVIEW.md).
+
+## Visual Alpha 1.3 — 2026-12-29
+
+Visual Alpha 1.3: dedicated calendar-themed Plan preview, direct sample journal entry, Czech/English resources and Czech Plan screenshot coverage; no actual plan or data changes. [Visual Alpha 1.3 evidence](docs/audits/06d/VISUAL_ALPHA1_PLAN_PREVIEW.md).
+
+## Visual Alpha 1.2 — 2026-12-29
+
+Visual Alpha 1.2: persistent localized development status in header and compact decorative hero; regression for status on all destinations. [Visual Alpha 1.2 evidence](docs/audits/06d/VISUAL_ALPHA1_HOME_CLARITY.md).
+
+## Visual Alpha 1 — 2026-12-29
+
+UI-only: distinguished Coach tab, minimum navigation height, direct localized Home Coach shortcut and expanded selection regression. No real coaching, data or dependency changes. [Visual Alpha 1 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_NAVIGATION.md).
+
 ## Security and policy coverage checkpoint — 2026-12-19
 
 [Run 26](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50497755070) passed native history review on exact input f729e4d: 51 commits / 298 blobs / ten exact independently reviewed false positives in both raw scans, zero unreviewed detections. Raw exit codes 42 retained; downstream verdict distinguishes reviewed findings from clean scan. Other jobs skipped. Local Python policy line-event baseline 563/773 (72.83%), 69/69 tests. This is not Kotlin coverage. See [RUN26_HANDOFF](docs/audits/06c/RUN26_HANDOFF.md). Next: Kotlin coverage, formatter, compiler-backed unused analysis, final license notice/shaded review, phone/stacked review. No new Android build or merge.
@@ -56,3 +160,67 @@ Verified exact candidate `9471cf25aee62fa99f7171c97db5c3d551b30792`, run [503838
 Run #15 passed configured gates and captured 762 candidate checksums; 665 independently matched (97 pending, registry access blocked), 51 extra captured binary coordinates include 5 OSV-affected versions; normal fresh-cache diagnostic candidate prepared, local 43/43 tests PASS, hosted not run. See docs/audits/06c/RUN15_HANDOFF.md. No active verification metadata, APK upload or merge.
 
 Run #16 (2026-12-19; exact 30de6eb4ebb47a0e5f0d302610d4b074535cdc9c) failed at final normal-cache security gate: 283 matching downloaded binaries, 37 extra versions beyond preflight, 334 union scanned, 5 affected versions / 6 advisory IDs confirmed present in normal validation (not proven executed or release-runtime dependencies). Preflight/real Android builds, manifest, Lint, domain/Detekt and 1/1 emulator PASS. Exact scoped graph unchanged; no APK upload. Trace-only next candidate retains gates and records actual scope/direct parent/chain for the five old versions. Extracted static 0 errors and 48/48 policy/unit tests (5 new), YAML/bash/gate ordering PASS; hosted trace NOT RUN. 665/762 independent checksum matches unchanged; 97 pending; no strict verification metadata, merge or 06D. See docs/audits/06c/RUN16_HANDOFF.md.
+
+## Visual Alpha 3.7 — 2026-12-30
+
+Centralized existing rounded shapes in BangerShapes; migrated nine components without intended geometry changes. Validation pending.
+
+### 2026-12-31 — 3.7
+
+Moved BangerShapes into feature/home to resolve the architecture violation in #236 without changing the policy.
+
+## Visual Alpha 3.8 — 2026-12-31
+
+Above 1.3× font scale keep the preview label and Settings visible, with the brand in accessibility semantics. No font scaling override.
+
+## Visual Alpha 3.9 — 2026-12-31
+
+Reviewed six screens and recorded remaining device checks. Documentation only. [Review](docs/audits/06d/VISUAL_ALPHA_3_9.md)
+
+## Visual Alpha 4.0 — 2026-12-31
+
+Prepared Visual Alpha 4.0 development package from unchanged 3.9 app code. Android versionName remains 0.0.1-foundation.
+
+## Visual Alpha 4.0 — device follow-up
+
+Recorded owner-reported physical launch and added optional DEV 4.0 update preflight. No app, workflow or signing key changes.
+
+## Visual Alpha 4.1
+
+Synchronize edge-to-edge icon styles with the active app theme.
+
+## Visual Alpha 4.2
+
+New local vector sunset and gradient day choices. Existing navigation, labels and data flow retained.
+
+## Visual Alpha 4.3
+
+Updated coach card, shortened localized copy and removed redundant inline Home action. No personalized advice.
+
+## Visual Alpha 4.4
+
+Plan reuses activity artwork and the rest glyph. Enlarged text gets the full card width. Emulator validation pending.
+
+## Visual Alpha 4.5
+
+Use compass for Other in the chart. Emphasize selection and make room for large labels in Activities and Overview. Validation pending.
+
+## Visual Alpha 4.6
+
+Wide Home pairs the day banner with choices at standard scale. Validate Foundation and inspect landscape capture. Seal only a verified test package, using QA if DEV identity preflight fails. Device test pending.
+
+## Visual Alpha 4.6 review
+
+Separate QA preview prepared. Added standard landscape capture alongside 200% and removed temporary workflow steps.
+
+## Visual Alpha 4.6 follow-up
+
+Added explicit QA 4.6 package, version and signer preflight with v2 verification. DEV remains the default.
+
+## Visual Alpha 4.7 — usability review
+
+Added optional offline review of exported QA permissions and emulator test evidence. App unchanged.
+
+## Visual Alpha 4.8
+
+Recorded visual acceptance boundaries and the proposed transition to synthetic integration tests. No runtime changes. [Review and checklist](docs/audits/06d/VISUAL_ALPHA_4_8.md)

@@ -27,9 +27,16 @@ private const val DARK_ON_PRIMARY_CONTAINER = 0xFFF6E9FFL
 private const val LIGHT_PRIMARY_CONTAINER = 0xFFEADAF8L
 private const val LIGHT_ON_PRIMARY_CONTAINER = 0xFF32154FL
 
+private const val DARK_REST = 0xFFB7CBBEL
+private const val DARK_REST_CONTAINER = 0xFF213438L
+private const val LIGHT_REST = 0xFF305D50L
+private const val LIGHT_REST_CONTAINER = 0xFFE1EFE9L
+
 private val Dark =
     darkColorScheme(
         primary = Color(DARK_PRIMARY),
+        tertiary = Color(DARK_REST),
+        tertiaryContainer = Color(DARK_REST_CONTAINER),
         onPrimary = Color(DARK_ON_PRIMARY),
         primaryContainer = Color(DARK_PRIMARY_CONTAINER),
         onPrimaryContainer = Color(DARK_ON_PRIMARY_CONTAINER),
@@ -44,6 +51,8 @@ private val Dark =
 private val Light =
     lightColorScheme(
         primary = Color(LIGHT_PRIMARY),
+        tertiary = Color(LIGHT_REST),
+        tertiaryContainer = Color(LIGHT_REST_CONTAINER),
         onPrimary = Color.White,
         primaryContainer = Color(LIGHT_PRIMARY_CONTAINER),
         onPrimaryContainer = Color(LIGHT_ON_PRIMARY_CONTAINER),

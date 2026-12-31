@@ -1,5 +1,113 @@
 # PROJECT_STATE — 2026-12-18
 
+## Visual Alpha 3.6 — 2026-12-30
+
+Settings candidate groups appearance and portrait controls in one card, preserving selection semantics and 48 dp touch targets. Added double-font regression. Foundation #234 retry passed on `9e628a7a94ebfd113d5c65a41e8402fbe36939b8` (run 52848274671). Initial emulator preparation failed; retry passed without code changes. UI evidence artifact 18281932080 retained. Prior visual review reported 25 tests and 27 captures; physical device and TalkBack remain pending. Next: 3.7 visual consistency.
+
+## Visual Alpha 3.5 — 2026-12-30
+
+3.4 verified: Foundation #231 succeeded on `616c71b12ad37251551b2c31eba38930de41834e`; 23/23 instrumented tests and 25 captures were recorded in PR #6. 3.5 UI-only candidate: compact localized prompt, shared category artwork and attached selected detail. No storage, dependency, production or real health-data changes. Foundation #233 passed on `048a6a57301f1a69f92f5ac867cbc49fe4ee6b9f` ([run](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52844557218)). Prior attempt failed resolving Kotlin plugin; retry passed without source or dependency changes. Prior artifact review reported 24/24 tests and 27 captures. Selected detail screenshot, physical device and TalkBack review remain pending. Next: 3.6 Settings.
+
+## Visual Alpha 3.4 — 2026-12-30
+
+Home puts movement and rest first. Empty journal uses a link and populated journal shows a count. Development branch only.
+
+## Visual Alpha 3.3 — 2026-12-30
+
+Sample week first, coach shortcut to Plan, explicit category shares. Preview only.
+
+## Visual Alpha 3.2 — 2026-12-30
+
+Six-screen review of 3.1 complete. Documentation only. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)
+
+## Visual Alpha 3.1 — 2026-12-30
+
+Shared portrait visibility for Home and Coach. Preview state only.
+
+## Visual Alpha 3.0 — 2026-12-30
+
+Journal distribution is derived solely from temporary sample records.
+
+## Visual Alpha 2.9 — 2026-12-30
+
+Interactive sample week in Plan. No personal schedule or journal writes.
+
+## Visual Alpha 2.8 — 2026-12-30
+
+Activities picker with four local decorative images. Synthetic records only.
+
+## Visual Alpha 2.7 — 2026-12-30
+
+Updated navigation, selected state and preview footer. Preview only.
+
+## Visual Alpha 2.6 — 2026-12-30
+
+Static fictional coach portrait on Home and Coach. Preview only.
+
+## Visual Alpha 2.5 — 2026-12-30
+
+Movement and Rest use distinct decorative artwork and opaque panels.
+
+## Visual Alpha 2.4 — 2026-12-30
+
+Home heading and greeting integrated with landscape. Preview only.
+
+## Visual Alpha 2.3 — 2026-12-30
+
+Compact Home and preview-only Coach. Hosted validation pending.
+
+## Visual Alpha 2.2 — 2026-12-30
+
+Visual Alpha 2.1 passed [Foundation](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52755343078) with 16 Android tests and 25 captures. Home summary validation pending.
+
+## Visual Alpha 2.1 — 2026-12-30
+
+Visual Alpha 2.0 passed [Foundation](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52742754622) with 15 Android tests and 25 captures. Day choices pending verification.
+
+## Visual Alpha 2.0 — 2026-12-30
+
+Visual Alpha 1.10 passed [Foundation](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52740621423) with 15 Android tests and 25 captures. First My day visual pass pending emulator verification.
+
+## Visual Alpha 1.10 — 2026-12-30
+
+Visual Alpha 1.9 passed [Foundation verification](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52724386374) with 15 Android tests. Landscape and 200% emulator evidence pending.
+
+## Visual Alpha 1.9 — 2026-12-30
+
+Visual Alpha 1.8 passed [Foundation verification](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52713939090) with 15 Android tests. Compact navigation changes pending emulator validation in PR #6.
+
+## Visual Alpha 1.8 — 2026-12-30
+
+Visual Alpha 1.7 passed [Foundation #205](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52710549291) with 14 Android tests. Navigation changes pending emulator validation in PR #6.
+
+## Visual Alpha 1.7 — 2026-12-30
+
+Overview passed [run #204](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52702754735) on 92b3bdb with 13/13 Android tests. Settings theme selection and compact Czech count are ready for validation.
+
+## Visual Alpha 1.6 — 2026-12-30
+
+Activities passed [run #203](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52701095574) on eb0f37b with 12/12 native tests. Overview now distinguishes empty, populated and full sample journals.
+
+## Visual Alpha 1.5 — 2026-12-30
+
+Coach preview passed [run #202](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/52699213275) on f1bc39b with 11/11 native tests. Inline Activities detail awaits Android validation.
+
+## Visual Alpha 1.4 — 2026-12-29
+
+Run #201 verified exact Visual Alpha 1.3 source: 10/10 UI tests, all four evidence archives, both Plan dark locales reviewed. New Coach preview uses a distinct minimalist inactive card and real navigation; native validation pending. [Visual Alpha 1.4 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_PREVIEW.md).
+
+## Visual Alpha 1.3 — 2026-12-29
+
+Run #200 verified exact Visual Alpha 1.2 source: 9/9 native tests, four artifact archives and nine images. Next isolated candidate implements distinct Plan empty state and two navigation actions, with no actual planner. Hosted validation pending. [Visual Alpha 1.3 evidence](docs/audits/06d/VISUAL_ALPHA1_PLAN_PREVIEW.md).
+
+## Visual Alpha 1.2 — 2026-12-29
+
+Run #199 verified prior exact Visual Alpha 1 candidate: 8/8 native tests, all required full Foundation steps, four artifact archives and nine emulator images inspected. New candidate keeps a visible preview header and compact Home hero; native validation pending. [Visual Alpha 1.2 evidence](docs/audits/06d/VISUAL_ALPHA1_HOME_CLARITY.md).
+
+## Visual Alpha 1 — 2026-12-29
+
+Isolated UI candidate builds on PR #4: Coach navigation and Home shortcut implemented; 87/87 local policy tests and static checks pass. Native build, emulator and screenshot verification pending. Production/release gates unchanged. [Visual Alpha 1 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_NAVIGATION.md).
+
 ## Security and policy coverage checkpoint — 2026-12-19
 
 [Run 26](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50497755070) passed native history review on exact input f729e4d: 51 commits / 298 blobs / ten exact independently reviewed false positives in both raw scans, zero unreviewed detections. Raw exit codes 42 retained; downstream verdict distinguishes reviewed findings from clean scan. Other jobs skipped. Local Python policy line-event baseline 563/773 (72.83%), 69/69 tests. This is not Kotlin coverage. See [RUN26_HANDOFF](docs/audits/06c/RUN26_HANDOFF.md). Next: Kotlin coverage, formatter, compiler-backed unused analysis, final license notice/shaded review, phone/stacked review. No new Android build or merge.
@@ -78,3 +186,101 @@ Run #16 (2026-12-19; exact 30de6eb4ebb47a0e5f0d302610d4b074535cdc9c) failed at f
 
 ## Run #17 and Android Lint remediation — 2026-12-19
 Run 50477220885 on e0af3667d135784290ee21004386746a68c7f942: final cache audit FAIL; trace coverage PASS. Normal-cache archive SHA-256 independently matched GitHub digest. All 42 trace rows identify androidLintTool in app, core/designsystem and feature/home, through lint-gradle 32.5.3. Candidate 387ce08ddd20c1c0dad81c20c4dca09ca01f1ec0 pins Guava, Commons Lang3, HttpClient and aligned BC trio only in these three tool configurations. Readback blob 3001147bf32156d19771099500ac09665dca71ed verified; no runtime configuration changes intended. Existing cache and trace gates unchanged; new binary coordinates must be independently reviewed, not automatically trusted. Full local suite and Gradle build NOT RUN in current environment; no Gradle executable or complete checkout available. Run #18 pending budget recheck and candidate validation. No merge, no strict metadata activation, no APK publication, no 06D. Historical 665/762 checksum review remains incomplete and is not clearance of the new candidate.
+
+## Visual Alpha 3.7 — 2026-12-30
+
+Visual Alpha 3.7 shape-token migration implemented in nine components through `8a4e164e269c4c99c3450e6bac1ce054ed191aee`. Foundation and screenshot comparison pending.
+
+### 2026-12-31 — 3.7
+
+Foundation #236 rejected the home → designsystem dependency. Keep all eight shape definitions internal to feature/home, the sole consumer. Restored the approved design document and module dependencies to 3.6. Full Foundation and visual review pending.
+
+## Visual Alpha 3.7 validation — 2026-12-31
+
+Foundation #237 passed on ea94fbc130fc3b8fcffb3b42cdd5a717272b7ab7. Android build and 25/25 emulator tests passed. UI evidence 18286252109. Wide layout differences remain for 3.8.
+
+## Visual Alpha 3.8 — 2026-12-31
+
+Compact header for enlarged text. Foundation and capture review pending. Wide captures use marker-driven ADB swipes, so scroll offsets may vary.
+
+## Visual Alpha 3.8 validation — 2026-12-31
+
+Foundation #238 attempt 2 passed at d2265a4cd646f5249a7f85cc88bc711ba5703d4a. 28/28, 27 captures. On 320×640 at 200% the first activity moved from y=326 to 251. Three complete choices, fourth reachable by scrolling. Emulator only.
+
+## Visual Alpha 3.9 — 2026-12-31
+
+Emulator review complete for the available captures. No APK delivered or phone verification. Next 4.0 development package preparation. [Review](docs/audits/06d/VISUAL_ALPHA_3_9.md)
+
+## Visual Alpha 4.0 — 2026-12-31
+
+Development APK prepared from 8d1cdc6182fce41eaf6bafb9c6f98a647b6d875e. Temporary encrypted handoff removed. Phone install and usability pending. No production release.
+
+## Visual Alpha 4.0 — device follow-up
+
+Owner reports the preview running on a physical phone after an installation conflict. Basic launch accepted by report only. Exact installed build, resolution method, upgrade path and individual flows unverified.
+
+## Visual Alpha 4.0 — physical screen review
+
+Five owner-supplied Czech dark portrait views reviewed. Home and Overview agree on one sample entry. Plan, Coach and Activities show consistent current navigation. Settings, rotation, offline restart, font enlargement and light appearance are unverified on this device. No private captures published.
+
+## Visual Alpha 4.1
+
+System bars now follow resolved app appearance. Emulator and device confirmation pending.
+
+Foundation #240 passed on 8ca9b82. Device feedback still refers to 4.0. No new APK distributed.
+
+## Visual Alpha 4.2
+
+Home landscape, choice cards and portrait updated. Emulator review pending.
+
+## Visual Alpha 4.2 review
+
+Home implementation 1e326c00 validated in Foundation #241. No new APK distributed.
+
+## Visual Alpha 4.3
+
+Coach preview uses the existing portrait with responsive framing. Validation pending.
+
+## Visual Alpha 4.3 review
+
+Coach 2b642f49 validated by Foundation #245 on emulator. No phone APK distributed.
+
+## Visual Alpha 4.4
+
+Plan reuses activity artwork and the rest glyph. Enlarged text gets the full card width. Emulator validation pending.
+
+## Visual Alpha 4.4 review
+
+Plan ecf06f31 passed Foundation #246. Emulator only. No APK distributed.
+
+## Visual Alpha 4.5
+
+Use compass for Other in the chart. Emphasize selection and make room for large labels in Activities and Overview. Validation pending.
+
+## Visual Alpha 4.5 review
+
+4d806ef0 passed Foundation #247. Emulator only, no APK distributed.
+
+## Visual Alpha 4.6
+
+Wide Home pairs the day banner with choices at standard scale. Validate Foundation and inspect landscape capture. Seal only a verified test package, using QA if DEV identity preflight fails. Device test pending.
+
+## Visual Alpha 4.6 review
+
+QA APK prepared from 5e907b768dd80f346a9fe4508fc130a31b09cc60 (#249). Temporary handoff removed in 702fc30f. Device verification pending.
+
+## Visual Alpha 4.6 follow-up
+
+Added a manual QA update identity check. No app or APK changes. QA 4.6 phone verification remains pending.
+
+## Visual Alpha 4.6 device report — 2026-12-31
+
+Owner confirmed installation and launch of BANGER FIT QA 4.6 (#249) on a physical Android phone. Device smoke check only.
+
+## Visual Alpha 4.7 — usability review
+
+QA 4.6 installation and launch confirmed by owner. Evidence review complete for #249 and #250. Physical interaction and offline checks pending.
+
+## Visual Alpha 4.8
+
+Six-screen review complete. Physical interaction checks pending. No persistence enabled. [Review and checklist](docs/audits/06d/VISUAL_ALPHA_4_8.md)

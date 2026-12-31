@@ -1,5 +1,109 @@
 # KNOWN_ISSUES
 
+## Visual Alpha 3.5 — 2026-12-30
+
+3.5 is a sample activity picker, not an exercise library or personalized plan. At large font sizes a scroll is expected; verify the selected detail and final action remain reachable. Actual emulator images, physical phone and TalkBack evidence pending.
+
+## Visual Alpha 3.4 — 2026-12-30
+
+Footer is in scrollable content with Scaffold padding. Partial visibility before scrolling is expected. Check compact Home, large text and physical device.
+
+## Visual Alpha 3.3 — 2026-12-30
+
+Verify Czech navigation width, share labels at large font scale and coach navigation in ui-fast.
+
+## Visual Alpha 3.2 — 2026-12-30
+
+Preview hierarchy, ambiguous share bars and incomplete large-text coverage remain open. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)
+
+## Visual Alpha 3.1 — 2026-12-30
+
+Portrait visibility survives activity recreation but is not a permanent profile preference. Physical review pending.
+
+## Visual Alpha 3.0 — 2026-12-30
+
+No persistent records or duration data. Physical review pending.
+
+## Visual Alpha 2.9 — 2026-12-30
+
+Sample week only. Enlarged Plan and physical device review pending.
+
+## Visual Alpha 2.8 — 2026-12-30
+
+Device review and enlarged picker screenshot pending.
+
+## Visual Alpha 2.7 — 2026-12-30
+
+Compact navigation intentionally uses full text labels without icons to preserve content height. Device review pending.
+
+## Visual Alpha 2.6 — 2026-12-30
+
+Physical-device review and optional avatar hiding remain pending.
+
+## Visual Alpha 2.5 — 2026-12-30
+
+Physical-device review pending.
+
+## Visual Alpha 2.4 — 2026-12-30
+
+Home uses a stronger overlay for enlarged text. Physical review pending.
+
+## Visual Alpha 2.3 — 2026-12-30
+
+Physical-device review pending. Foundation retains screenshots and reports only for UI review.
+
+## Visual Alpha 2.2 — 2026-12-30
+
+Home shows the current temporary sample count. Entries have no dates, so this is not a date-filtered activity total. Greeting has no profile data.
+
+## Visual Alpha 2.1 — 2026-12-30
+
+Rest displays a temporary message only. No timer or recovery data. Large type stacks the cards and requires vertical scrolling.
+
+## Visual Alpha 2.0 — 2026-12-30
+
+Home still uses synthetic activities. No personal greeting, recommendations or live integrations. Physical TalkBack remains open.
+
+## Visual Alpha 1.10 — 2026-12-30
+
+Very short windows and physical TalkBack traversal remain unverified. Emulator capture releases rotation lock on exit.
+
+## Visual Alpha 1.9 — 2026-12-30
+
+Two navigation rows consume extra height. Landscape, 200% fonts and TalkBack still need device review.
+
+## Visual Alpha 1.8 — 2026-12-30
+
+Inactive Coach previously looked selected despite correct tab state. Check large font scrolling and TalkBack separately on device.
+
+## Visual Alpha 1.7 — 2026-12-30
+
+Theme selection uses saved UI state only. Fresh launch persistence, large fonts and TalkBack remain open.
+
+## Visual Alpha 1.6 — 2026-12-30
+
+Journal entries remain synthetic and temporary. Full capacity UI and large fonts need separate verification.
+
+## Visual Alpha 1.5 — 2026-12-30
+
+Automatic scrolling requires emulator confirmation. Oversized content may still need manual scrolling at large font scales.
+
+## Visual Alpha 1.4 — 2026-12-29
+
+Run #201 confirmed Plan preview action navigation; Czech detailed notice remains scrollable below first viewport. Coach still inactive by design; native verification of new UI, large font/TalkBack, physical device and licensing gates remain open. [Visual Alpha 1.4 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_PREVIEW.md).
+
+## Visual Alpha 1.3 — 2026-12-29
+
+Run #200 confirmed persistent status and compact Home. Plan remains a technical preview: no actual calendar/scheduling. Candidate native/visual verification, large font/TalkBack, physical and licensing gates remain open. [Visual Alpha 1.3 evidence](docs/audits/06d/VISUAL_ALPHA1_PLAN_PREVIEW.md).
+
+## Visual Alpha 1.2 — 2026-12-29
+
+Run #199 compact Home detailed preview notice was below first viewport but scroll-accessible. New persistent status/compact hero candidate awaits device proof; large font/TalkBack, physical and licensing gates remain open. [Visual Alpha 1.2 evidence](docs/audits/06d/VISUAL_ALPHA1_HOME_CLARITY.md).
+
+## Visual Alpha 1 — 2026-12-29
+
+Visual Alpha 1 candidate: actual Android rendering, compact screen and large font/TalkBack still unverified on this change; no APK distribution pending release/notice/physical-device gates. [Visual Alpha 1 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_NAVIGATION.md).
+
 ## Security and policy coverage checkpoint — 2026-12-19
 
 [Run 26](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50497755070) passed native history review on exact input f729e4d: 51 commits / 298 blobs / ten exact independently reviewed false positives in both raw scans, zero unreviewed detections. Raw exit codes 42 retained; downstream verdict distinguishes reviewed findings from clean scan. Other jobs skipped. Local Python policy line-event baseline 563/773 (72.83%), 69/69 tests. This is not Kotlin coverage. See [RUN26_HANDOFF](docs/audits/06c/RUN26_HANDOFF.md). Next: Kotlin coverage, formatter, compiler-backed unused analysis, final license notice/shaded review, phone/stacked review. No new Android build or merge.
@@ -50,3 +154,51 @@ FND-09: exact Gradle verification metadata capture prepared, 40/40 local tests. 
 Run #15 passed configured gates and captured 762 candidate checksums; 665 independently matched (97 pending, registry access blocked), 51 extra captured binary coordinates include 5 OSV-affected versions; normal fresh-cache diagnostic candidate prepared, local 43/43 tests PASS, hosted not run. See docs/audits/06c/RUN15_HANDOFF.md. No active verification metadata, APK upload or merge.
 
 Run #16 (2026-12-19; exact 30de6eb4ebb47a0e5f0d302610d4b074535cdc9c) failed at final normal-cache security gate: 283 matching downloaded binaries, 37 extra versions beyond preflight, 334 union scanned, 5 affected versions / 6 advisory IDs confirmed present in normal validation (not proven executed or release-runtime dependencies). Preflight/real Android builds, manifest, Lint, domain/Detekt and 1/1 emulator PASS. Exact scoped graph unchanged; no APK upload. Trace-only next candidate retains gates and records actual scope/direct parent/chain for the five old versions. Extracted static 0 errors and 48/48 policy/unit tests (5 new), YAML/bash/gate ordering PASS; hosted trace NOT RUN. 665/762 independent checksum matches unchanged; 97 pending; no strict verification metadata, merge or 06D. See docs/audits/06c/RUN16_HANDOFF.md.
+
+## Visual Alpha 3.9 — 2026-12-31
+
+Missing light and enlarged Plan/Coach captures. Confirm gestures and TalkBack on device. First capture intermittently missed My day in #238. Retry passed without proving a fix. [Review](docs/audits/06d/VISUAL_ALPHA_3_9.md)
+
+## Visual Alpha 4.0 — device follow-up
+
+Android reported a package conflict before the successful launch report. Earlier signer unknown. A different debug key is plausible. #239 key continuity is not established. Preflight is manual and specific to #239.
+
+## Visual Alpha 4.0 — physical screen review
+
+Low contrast system status icons in all five dark phone captures. MainActivity calls enableEdgeToEdge before PreviewRoot resolves its own theme. System/app theme mismatch is plausible, not confirmed. Other activity uses compass in picker but a lotus-like symbol in Overview.
+
+## Visual Alpha 4.1
+
+4.1 addresses low-contrast system icons. Phone verification remains open for gestures and three buttons.
+
+## Visual Alpha 4.2 review
+
+On 640×320 with enlarged text the Home panorama leaves day choices below the fold. Review compact landscape header. At 200% portrait the journal link requires scrolling.
+
+## Visual Alpha 4.3 review
+
+Coach light and double captures now available. At 320×640 and 200% font, actions require scrolling. Verify touch access on device. Coach still uses the shared headshot and provides no personal recommendations.
+
+## Visual Alpha 4.4 review
+
+At 200% the seven days fit, with Sunday on its own row. Scroll for full details and actions. Device verification remains pending.
+
+## Visual Alpha 4.5 review
+
+At 200% the last category needs scrolling to fully clear navigation. All four categories passed add and remove tests. Physical check pending.
+
+## Visual Alpha 4.6 review
+
+DEV signing certificate differs from #239. QA is a separate package, not an update. QA runtime on device unverified. At 640x320 scroll for journal and at 200% also for day choices.
+
+## Visual Alpha 4.6 follow-up
+
+The QA preflight detects incompatible signatures. It cannot provide stable signing keys or establish phone installation. No keys stored.
+
+## Visual Alpha 4.6 device report — 2026-12-31
+
+Initial QA 4.6 install and launch confirmed by owner. In-place updates and signing continuity remain unverified.
+
+## Visual Alpha 4.7 — usability review
+
+At 200% in short landscape, scroll beyond the banner for both choices. Phone validation remains open. Lack of INTERNET permission does not establish offline usability.

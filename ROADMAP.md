@@ -1,5 +1,113 @@
 # ROADMAP — BANGER FIT
 
+## Visual Alpha 3.6 — 2026-12-30
+
+Validate Settings in both themes and enlarged text, then 3.7 visual consistency. Physical device and TalkBack pending.
+
+## Visual Alpha 3.5 — 2026-12-30
+
+Acceptance: all four category choices, exclusive selection and inline detail; ability to reach the last choice and add a sample at 200% text; compact Czech dark/light/double-font captures. After hosted validation and review, proceed to 3.6 Settings. Physical-device and TalkBack review remain pending.
+
+## Visual Alpha 3.4 — 2026-12-30
+
+Verify Home at compact and enlarged text sizes. Next: simplify Activities labels while preserving category art.
+
+## Visual Alpha 3.3 — 2026-12-30
+
+Next: verify 3.3 on compact screens and enlarged text before Home polish.
+
+## Visual Alpha 3.2 — 2026-12-30
+
+Next 3.3 — clarify Plan, Coach and journal share labels before cosmetic updates. [Audit](docs/audits/06d/VISUAL_ALPHA_3_2.md)
+
+## Visual Alpha 3.1 — 2026-12-30
+
+Review Settings in both themes and verify portrait behavior.
+
+## Visual Alpha 3.0 — 2026-12-30
+
+Check duplicate counts, empty state and compact chart before device review.
+
+## Visual Alpha 2.9 — 2026-12-30
+
+Check sample day selection and layout on compact screens.
+
+## Visual Alpha 2.8 — 2026-12-30
+
+Review compact picker and selected category before physical-device testing.
+
+## Visual Alpha 2.7 — 2026-12-30
+
+Review navigation at 320 dp and double font size before device testing.
+
+## Visual Alpha 2.6 — 2026-12-30
+
+Review Coach and Home, including enlarged text and avatar visibility preferences before release.
+
+## Visual Alpha 2.5 — 2026-12-30
+
+Review day choices in both themes and enlarged text before device review.
+
+## Visual Alpha 2.4 — 2026-12-30
+
+Review compact, enlarged and light-mode Home captures before device review.
+
+## Visual Alpha 2.3 — 2026-12-30
+
+Check Plan visibility at 320 × 640, Coach contrast and enlarged text before device review.
+
+## Visual Alpha 2.2 — 2026-12-30
+
+Verify Home summary changes and both choices at 200% before refining the next screen.
+
+## Visual Alpha 2.1 — 2026-12-30
+
+Verify movement navigation, rest dismissal and dashboard layout before revisiting daily summaries.
+
+## Visual Alpha 2.0 — 2026-12-30
+
+Compare My day with the visual concept in both themes. Preserve compact navigation and 200% reachability before adding dashboard actions.
+
+## Visual Alpha 1.10 — 2026-12-30
+
+Review 200% portrait and landscape captures before starting the reference-based dashboard redesign.
+
+## Visual Alpha 1.9 — 2026-12-30
+
+Verify 150% Czech navigation, then check landscape and physical device accessibility.
+
+## Visual Alpha 1.8 — 2026-12-30
+
+Review 150% Czech Home and Settings on the compact emulator before physical device and TalkBack checks.
+
+## Visual Alpha 1.7 — 2026-12-30
+
+Review Settings in both themes and compact Overview before closing the first six-screen visual review.
+
+## Visual Alpha 1.6 — 2026-12-30
+
+Verify both Czech Overview screenshots and entry removal before Settings.
+
+## Visual Alpha 1.5 — 2026-12-30
+
+Verify inline activity selection and Czech walking screenshot before the next UI change.
+
+## Visual Alpha 1.4 — 2026-12-29
+
+Visual Alpha 1.4: minimalist inactive Coach preview and real navigation; Czech screenshot and regression. Actual Coach engine remains in stage 11. Full native verification before next UI slice. [Visual Alpha 1.4 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_PREVIEW.md).
+
+## Visual Alpha 1.3 — 2026-12-29
+
+Visual Alpha 1.3: distinct Plan empty state, sample activity/journal navigation, Czech screenshot and regression. Real planning stays in its approved later phase; full native verification before further UI slices. [Visual Alpha 1.3 evidence](docs/audits/06d/VISUAL_ALPHA1_PLAN_PREVIEW.md).
+
+## Visual Alpha 1.2 — 2026-12-29
+
+Visual Alpha 1.2: preserve Coach route, make preview status visible before scroll, then full native verification and visual review. [Visual Alpha 1.2 evidence](docs/audits/06d/VISUAL_ALPHA1_HOME_CLARITY.md).
+
+## Visual Alpha 1 — 2026-12-29
+
+Visual Alpha 1: prioritize existing UI shell and explicit Coach entry, then full native Foundation validation and visual review before further UI slices. Keep isolated from recovery and release. [Visual Alpha 1 evidence](docs/audits/06d/VISUAL_ALPHA1_COACH_NAVIGATION.md).
+
 ## Final normal build — 2026-12-19
 
 [Run #32](https://github.com/petrmalatnhl19/banger-fit-next/actions/runs/50527420094) PASS on 8201144: 76/76 Python tests, 0 architecture errors, 273/273 actual binary matches, 324 versions / 0 known findings, DEV/QA/unsigned release build, Lint/Detekt/domain/emulator 1/1. All four artifact ZIPs independently verified. Exact shaded Emoji2 inventory obtained (49 relocated classes, no recognized nested notices; upstream version and attribution unresolved). Stacked PRs clean mergeable but still draft. Latest physical test, current-head history review and release attribution remain open. No distribution or merge. See [RUN32_HANDOFF](docs/audits/06c/RUN32_HANDOFF.md).
@@ -58,3 +166,69 @@ Stage 00–05: owner approved (see PROJECT_STATE). Stage 06: private remote and 
 Milestones: pre-alpha → 0.1 FOUNDATION (MVP 12–16 reviewed exercises and animated guide, no external AI) → 0.2 MOTION expansion (40–60 target) → 0.3 CONNECTED WELLNESS → 0.4 PERSONAL EXPERIENCE → 1.0 private stable → later AI, extra characters, iOS/public subject to review. Stage and release numbers are different. Technical spikes do not authorize deployment or real data collection. Exact scope in PRODUCT_SPEC.
 
 Run #16 (2026-12-19; exact 30de6eb4ebb47a0e5f0d302610d4b074535cdc9c) failed at final normal-cache security gate: 283 matching downloaded binaries, 37 extra versions beyond preflight, 334 union scanned, 5 affected versions / 6 advisory IDs confirmed present in normal validation (not proven executed or release-runtime dependencies). Preflight/real Android builds, manifest, Lint, domain/Detekt and 1/1 emulator PASS. Exact scoped graph unchanged; no APK upload. Trace-only next candidate retains gates and records actual scope/direct parent/chain for the five old versions. Extracted static 0 errors and 48/48 policy/unit tests (5 new), YAML/bash/gate ordering PASS; hosted trace NOT RUN. 665/762 independent checksum matches unchanged; 97 pending; no strict verification metadata, merge or 06D. See docs/audits/06c/RUN16_HANDOFF.md.
+
+## Visual Alpha 3.7 validation — 2026-12-31
+
+Next: 3.8 responsiveness. Check scroll reachability of all activity options at 200% font, header height and wide capture stability for Overview and Settings before final review.
+
+## Visual Alpha 3.8 validation — 2026-12-31
+
+Next 3.9: final visual review, including scrolled content and large text. Monitor intermittent emulator capture failure. Keep APK handoff for 4.0.
+
+## Visual Alpha 3.9 — 2026-12-31
+
+Proceed to 4.0 dev APK provenance and isolation checks, then device review of scrolling, themes and large fonts. No release approval. [Review](docs/audits/06d/VISUAL_ALPHA_3_9.md)
+
+## Visual Alpha 4.0 — 2026-12-31
+
+Next: verify BANGER FIT DEV installation on Android, navigation, large text, light/dark themes, rotation, sample journal and offline restart. Debug signing may differ from earlier dev builds.
+
+## Visual Alpha 4.0 — device follow-up
+
+Next device check: use sample data offline, open Activities, add Walk, verify Overview, rotate, switch themes, inspect large text and restart. Journal is temporary. Before the next handoff decide on persistent DEV signing with owner approval for key custody.
+
+## Visual Alpha 4.0 — physical screen review
+
+Prioritize status and navigation bar contrast across app/system theme combinations, including changing appearance without restart. Check gesture and button navigation. Then unify Other activity icon, remove redundant Coach home action, and review portrait prominence and repeated preview copy while retaining clear development disclosure.
+
+## Visual Alpha 4.1
+
+Validate system bar appearance before further visual work.
+
+Next 4.2 Home refinement. Recheck system bars in the next physical build.
+
+## Visual Alpha 4.2 review
+
+Next: refine Coach portrait and actions. Address short landscape Home space before next APK.
+
+## Visual Alpha 4.3 review
+
+Next 4.4: refine sample Plan and add light and enlarged Plan captures.
+
+## Visual Alpha 4.4 review
+
+Next 4.5: align Activities and Overview artwork, including Other. Recheck short landscape Home before the next APK.
+
+## Visual Alpha 4.5 review
+
+Next 4.6: review short landscape Home and prepare physical DEV build after validation.
+
+## Visual Alpha 4.6 review
+
+Next: verify QA installation alongside DEV, system bar contrast, both day choices in landscape and sample journal on phone.
+
+## Visual Alpha 4.6 follow-up
+
+Check QA candidates against #249 before offering an update. Next: device installation alongside DEV, bars, landscape choices and journal.
+
+## Visual Alpha 4.6 device report — 2026-12-31
+
+Installation and launch confirmed. Next: check system bar contrast in both themes, Movement and Rest in landscape, and sample add/remove on the physical phone.
+
+## Visual Alpha 4.7 — usability review
+
+Next: phone check on existing QA 4.6. Verify system bars in dark and light, both landscape actions, sample entry add/remove and cold launch offline.
+
+## Visual Alpha 4.8
+
+Next proposed step: isolated recovery write tests in the existing study. Keep the visual branch separate. Phone checklist remains open. [Review and checklist](docs/audits/06d/VISUAL_ALPHA_4_8.md)

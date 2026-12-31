@@ -1,12 +1,11 @@
 package cz.banger.fit.home
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -20,70 +19,60 @@ import androidx.compose.ui.unit.dp
 import cz.banger.fit.domain.SampleActivityJournal
 
 @Composable
-internal fun PlanPanel(onNavigate: (ShellDestination) -> Unit) {
-    SectionStateCard(
-        title = R.string.plan_empty_title,
-        body = R.string.plan_empty_body,
-        action = R.string.open_activities,
-        tag = "plan_browse_activities",
-    ) { onNavigate(ShellDestination.ACTIVITIES) }
-    PreviewNotice()
-}
-
-@Composable
 internal fun InsightsPanel(
     journal: SampleActivityJournal,
     onRemove: (Int) -> Unit,
     onNavigate: (ShellDestination) -> Unit,
 ) {
-    if (journal.entries.isNotEmpty()) {
+    val empty = journal.entries.isEmpty()
+    JournalSummary(journal)
+    if (!empty) {
         SampleJournalPanel(journal, onRemove)
     }
-    SectionStateCard(
-        title = if (journal.entries.isEmpty()) R.string.insights_empty_title else R.string.sample_add_another,
-        body = R.string.insights_empty_body,
-        action = R.string.open_activities,
-        tag = "insights_browse_activities",
-    ) { onNavigate(ShellDestination.ACTIVITIES) }
+    if (journal.canAdd) {
+        Button(
+            onClick = { onNavigate(ShellDestination.ACTIVITIES) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("insights_browse_activities"),
+        ) {
+            Text(stringResource(if (empty) R.string.open_activities else R.string.sample_add_another))
+        }
+    }
     PreviewNotice()
 }
 
 @Composable
-internal fun CoachPanel(onNavigate: (ShellDestination) -> Unit) {
-    SectionStateCard(
-        title = R.string.coach_unavailable_title,
-        body = R.string.coach_unavailable_body,
-        action = R.string.nav_home,
-        tag = "coach_return_home",
-    ) { onNavigate(ShellDestination.HOME) }
-    PreviewNotice()
-}
-
-@Composable
-private fun SectionStateCard(
-    @StringRes title: Int,
-    @StringRes body: Int,
-    @StringRes action: Int,
-    tag: String,
-    onClick: () -> Unit,
-) {
+private fun JournalSummary(journal: SampleActivityJournal) {
+    val empty = journal.entries.isEmpty()
+    val colors = MaterialTheme.colorScheme
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier.fillMaxWidth().testTag(if (empty) "journal_empty" else "journal_summary"),
+        shape = BangerShapes.summary,
+        colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
-            Button(
-                onClick = onClick,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag),
-            ) {
-                Text(stringResource(action))
-            }
+            if (empty) PreviewGlyph(R.drawable.banger_chart, Modifier.size(32.dp), colors.onPrimaryContainer)
+            Text(
+                text = if (empty) {
+                    stringResource(R.string.insights_empty_title)
+                } else {
+                    stringResource(R.string.journal_count, journal.entries.size)
+                },
+                style = MaterialTheme.typography.titleLarge,
+            )
+            if (!empty) JournalDistribution(journal)
+            Text(
+                text = stringResource(
+                    when {
+                        empty -> R.string.insights_empty_body
+                        !journal.canAdd -> R.string.sample_journal_full
+                        else -> R.string.journal_order
+                    },
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }
