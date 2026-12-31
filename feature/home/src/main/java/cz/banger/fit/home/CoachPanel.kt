@@ -32,6 +32,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
+private const val PORTRAIT_WIDTH_FRACTION = 0.44f
+private const val PORTRAIT_BORDER_ALPHA = 0.6f
+private const val COACH_TINT_ALPHA = 0.18f
+
 @Composable
 internal fun CoachPanel(portrait: Boolean, onNavigate: (ShellDestination) -> Unit) {
     CoachStatusCard(portrait)
@@ -52,7 +56,7 @@ private fun CoachStatusCard(portrait: Boolean) {
             modifier = Modifier.fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        listOf(colors.primary.copy(alpha = 0.18f), colors.primaryContainer, colors.surface),
+                        listOf(colors.primary.copy(alpha = COACH_TINT_ALPHA), colors.primaryContainer, colors.surface),
                     ),
                 )
                 .padding(14.dp),
@@ -106,7 +110,7 @@ private fun CoachIntroduction(portrait: Boolean) {
                 CoachGreeting(Modifier.fillMaxWidth(), centered = true)
             }
         } else {
-            val portraitSize = minOf(maxWidth * 0.44f, 160.dp)
+            val portraitSize = minOf(maxWidth * PORTRAIT_WIDTH_FRACTION, 160.dp)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -122,7 +126,7 @@ private fun CoachIntroduction(portrait: Boolean) {
 @Composable
 private fun FeaturedPortrait(modifier: Modifier) {
     val accent = MaterialTheme.colorScheme.primary
-    CoachPortrait(modifier.border(1.dp, accent.copy(alpha = 0.6f), CircleShape).padding(4.dp))
+    CoachPortrait(modifier.border(1.dp, accent.copy(alpha = PORTRAIT_BORDER_ALPHA), CircleShape).padding(4.dp))
 }
 
 @Composable
