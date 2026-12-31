@@ -106,12 +106,13 @@ private fun CoachIntroduction(portrait: Boolean) {
                 CoachGreeting(Modifier.fillMaxWidth(), centered = true)
             }
         } else {
+            val portraitSize = minOf(maxWidth * 0.44f, 160.dp)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                FeaturedPortrait(Modifier.size(minOf(maxWidth * 0.44f, 160.dp)))
+                FeaturedPortrait(Modifier.size(portraitSize))
                 CoachGreeting(Modifier.weight(1f), centered = false)
             }
         }
