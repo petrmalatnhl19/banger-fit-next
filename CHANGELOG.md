@@ -184,3 +184,7 @@ Prepared Visual Alpha 4.0 development package from unchanged 3.9 app code. Andro
 ## Visual Alpha 4.0 — device follow-up
 
 Recorded owner-reported physical launch and added optional DEV 4.0 update preflight. No app, workflow or signing key changes.
+
+## Visual Alpha 4.1
+
+Synchronize edge-to-edge icon styles with the active app theme.

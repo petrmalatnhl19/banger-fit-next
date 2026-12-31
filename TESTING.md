@@ -203,3 +203,7 @@ Foundation #239 (52923747408) passed. 28/28 emulator tests, 27 PNGs. apksigner v
 ## Visual Alpha 4.0 — device follow-up
 
 Before describing a candidate as an update to #239, run `python3 tools/quality/dev_update_check.py candidate.apk` with Android Build Tools on PATH. Require exit 0 plus the existing manifest and integrity checks and a real update test. Never uninstall automatically. Local `python3 -m unittest discover -s tools/quality -p test_dev_update_check.py` 3/3 passed. Parser also accepted #239 debug-badging.txt and signer log. CLI with SDK tools not run locally.
+
+## Visual Alpha 4.1
+
+Expect 29 UI tests. Check LIGHT → DARK → recreation → LIGHT → SYSTEM for both icon flags. Verify actual contrast with opposing system/app themes on device.

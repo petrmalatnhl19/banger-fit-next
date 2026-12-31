@@ -1,5 +1,6 @@
 package cz.banger.fit.next
 
+import android.content.res.Configuration
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -8,11 +9,39 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.core.view.WindowCompat
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
 class FoundationSmokeTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test fun systemBarsFollowAppAppearance() {
+        compose.onNodeWithTag("nav_SETTINGS").performClick()
+        val night = Configuration.UI_MODE_NIGHT_YES
+        val mask = Configuration.UI_MODE_NIGHT_MASK
+        val systemDark = (compose.activity.resources.configuration.uiMode and mask) == night
+        fun verifyBars(dark: Boolean) {
+            compose.runOnIdle {
+                val window = compose.activity.window
+                val bars = WindowCompat.getInsetsController(window, window.decorView)
+                assertEquals("Status bar", !dark, bars.isAppearanceLightStatusBars)
+                assertEquals("Navigation bar", !dark, bars.isAppearanceLightNavigationBars)
+            }
+        }
+        fun choose(mode: String, dark: Boolean) {
+            compose.onNodeWithTag("appearance_$mode").performScrollTo().performClick().assertIsSelected()
+            verifyBars(dark)
+        }
+        choose("LIGHT", false)
+        choose("DARK", true)
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("appearance_DARK").assertIsSelected()
+        verifyBars(true)
+        choose("LIGHT", false)
+        choose("SYSTEM", systemDark)
+    }
 
     @Test fun foundationScreenIsVisible() {
         compose.onNodeWithTag("foundation_title").assertIsDisplayed()

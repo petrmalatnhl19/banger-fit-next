@@ -190,3 +190,7 @@ Next device check: use sample data offline, open Activities, add Walk, verify Ov
 ## Visual Alpha 4.0 — physical screen review
 
 Prioritize status and navigation bar contrast across app/system theme combinations, including changing appearance without restart. Check gesture and button navigation. Then unify Other activity icon, remove redundant Coach home action, and review portrait prominence and repeated preview copy while retaining clear development disclosure.
+
+## Visual Alpha 4.1
+
+Validate system bar appearance before further visual work.
