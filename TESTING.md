@@ -209,3 +209,7 @@ Before describing a candidate as an update to #239, run `python3 tools/quality/d
 Expect 29 UI tests. Check LIGHT → DARK → recreation → LIGHT → SYSTEM for both icon flags. Verify actual contrast with opposing system/app themes on device.
 
 Run 52936310547, artifact 18316739959. XML 29/29 passed including systemBarsFollowAppAppearance. 27 captures. Checked home-cs-dark/light icons visually on gesture emulator. Three-button hardware pending.
+
+## Visual Alpha 4.2
+
+Review Home in both themes, large font, 200% and landscape. Check journal access and both choice actions.

@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -97,7 +98,9 @@ private fun ChoiceCard(
         border = BorderStroke(1.dp, accent.copy(alpha = CHOICE_BORDER_ALPHA)),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().background(panel).heightIn(min = 104.dp).padding(8.dp),
+            modifier = Modifier.fillMaxWidth()
+                .background(Brush.linearGradient(listOf(panel, panel, colors.surface)))
+                .heightIn(min = 104.dp).padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {

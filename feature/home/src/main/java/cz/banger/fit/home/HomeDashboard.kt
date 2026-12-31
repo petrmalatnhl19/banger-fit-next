@@ -28,8 +28,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
-private const val HERO_TEXT_WIDTH = 0.55f
-private const val HERO_SHADE = 0.92f
+private const val HERO_TEXT_WIDTH = 0.59f
+private const val HERO_SHADE = 0.94f
 
 @Composable
 internal fun HomeDashboard(entryCount: Int, portrait: Boolean, onNavigate: (ShellDestination) -> Unit) {
@@ -78,18 +78,22 @@ private fun HomePanorama() {
         border = BorderStroke(1.dp, colors.outline),
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 112.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 124.dp)) {
             Image(
                 painter = painterResource(R.drawable.banger_motion_art),
                 contentDescription = null,
                 modifier = Modifier.matchParentSize(),
                 contentScale = ContentScale.Crop,
             )
-            val sky = colors.surface
+            val sky = colors.primaryContainer
             val shade = sky.copy(alpha = HERO_SHADE)
             val clear = sky.copy(alpha = 0f)
             val enlarged = LocalDensity.current.fontScale > 1f
-            val fade = if (enlarged) listOf(shade, shade) else listOf(sky, sky, shade, clear, clear)
+            val fade = if (enlarged) {
+                listOf(sky, shade, sky.copy(alpha = 0.84f))
+            } else {
+                listOf(sky, shade, sky.copy(alpha = 0.74f), clear, clear)
+            }
             Box(Modifier.matchParentSize().background(Brush.horizontalGradient(fade)))
             Column(
                 modifier = Modifier.align(Alignment.CenterStart)
@@ -103,8 +107,8 @@ private fun HomePanorama() {
                 )
                 Text(
                     text = stringResource(R.string.home_heading),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = colors.onSurface,
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = colors.onPrimaryContainer,
                 )
             }
         }
@@ -140,7 +144,7 @@ private fun HomeShortcut(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (showPortrait) {
-                CoachPortrait(Modifier.size(44.dp))
+                CoachPortrait(Modifier.size(48.dp))
             } else {
                 Box(
                     modifier = Modifier.size(40.dp).background(palette.primaryContainer, BangerShapes.artwork),

@@ -188,3 +188,7 @@ Recorded owner-reported physical launch and added optional DEV 4.0 update prefli
 ## Visual Alpha 4.1
 
 Synchronize edge-to-edge icon styles with the active app theme.
+
+## Visual Alpha 4.2
+
+New local vector sunset and gradient day choices. Existing navigation, labels and data flow retained.
