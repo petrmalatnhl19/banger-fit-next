@@ -1,5 +1,6 @@
 package cz.banger.fit.home
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,8 +22,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -83,7 +85,7 @@ private fun DayTile(index: Int, selected: Boolean, modifier: Modifier, onClick: 
     val activity = stringResource(day.activity?.label ?: R.string.rest_title)
     val summary = stringResource(R.string.week_summary, name, activity)
     Column(
-        modifier = modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(panel)
+        modifier = modifier.heightIn(min = 52.dp).clip(BangerShapes.control).background(panel)
             .testTag("week_day_$index")
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(vertical = 4.dp),
@@ -103,10 +105,35 @@ private fun DayTile(index: Int, selected: Boolean, modifier: Modifier, onClick: 
 @Composable
 private fun DayDetail(day: SampleDay) {
     val colors = MaterialTheme.colorScheme
+    val category = day.activity
+    val accent = if (category == null) colors.tertiaryContainer else colors.primaryContainer
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(BangerShapes.card)
+            .background(Brush.horizontalGradient(listOf(accent, colors.surface))).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (LocalDensity.current.fontScale <= MAX_BALANCED_FONT_SCALE) {
+            if (category == null) {
+                PreviewGlyph(R.drawable.banger_rest, Modifier.size(56.dp), colors.tertiary)
+            } else {
+                Image(
+                    painter = painterResource(category.artwork),
+                    contentDescription = null,
+                    modifier = Modifier.size(56.dp).clip(BangerShapes.artwork),
+                )
+            }
+        }
+        DayDescription(day, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun DayDescription(day: SampleDay, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
     val label = stringResource(day.activity?.label ?: R.string.rest_title)
     Column(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(colors.surface).padding(14.dp),
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(

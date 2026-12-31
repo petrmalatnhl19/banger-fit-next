@@ -244,3 +244,7 @@ Coach preview uses the existing portrait with responsive framing. Validation pen
 ## Visual Alpha 4.3 review
 
 Coach 2b642f49 validated by Foundation #245 on emulator. No phone APK distributed.
+
+## Visual Alpha 4.4
+
+Plan reuses activity artwork and the rest glyph. Enlarged text gets the full card width. Emulator validation pending.

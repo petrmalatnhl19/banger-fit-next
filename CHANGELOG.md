@@ -196,3 +196,7 @@ New local vector sunset and gradient day choices. Existing navigation, labels an
 ## Visual Alpha 4.3
 
 Updated coach card, shortened localized copy and removed redundant inline Home action. No personalized advice.
+
+## Visual Alpha 4.4
+
+Plan reuses activity artwork and the rest glyph. Enlarged text gets the full card width. Emulator validation pending.

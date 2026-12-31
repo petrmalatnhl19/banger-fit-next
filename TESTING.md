@@ -225,3 +225,7 @@ Expect 29 UI tests and 29 PNGs. Additional Coach light and 200% captures. Test p
 ## Visual Alpha 4.3 review
 
 #242 stale capture counts fixed (4 local tests passed), #243 width scope fixed, #244 Detekt constants fixed. #245 run 52941926922 artifact 18321385375: 29/29 Android tests including portrait preference and plan access, 29 captures. Reviewed Coach dark, light and 200% against #241 dark.
+
+## Visual Alpha 4.4
+
+Exercise all seven Plan selections and journal navigation at double font scale. Capture Plan in dark, light and double font modes.

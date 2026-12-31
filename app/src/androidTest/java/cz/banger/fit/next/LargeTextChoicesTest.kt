@@ -44,6 +44,18 @@ class LargeTextChoicesTest {
         }
     }
 
+    @Test fun eachDayAndJournalAtDoubleFontScale() {
+        showAtDoubleFontScale(ShellDestination.PLAN)
+        val kinds = listOf("WALK", "REST", "EXERCISE", "REST", "RUN", "WALK", "REST")
+        kinds.forEachIndexed { index, kind ->
+            compose.onNodeWithTag("week_day_$index").performScrollTo().assertIsDisplayed().performClick()
+            compose.onNodeWithTag("week_day_$index").assertIsSelected()
+            compose.onNodeWithTag("week_detail_$kind").performScrollTo().assertIsDisplayed()
+        }
+        compose.onNodeWithTag("plan_open_journal").performScrollTo().performClick()
+        compose.onNodeWithTag("page_INSIGHTS").assertIsDisplayed()
+    }
+
     @Test fun bothChoicesOpenAtDoubleFontScale() {
         showAtDoubleFontScale(ShellDestination.HOME)
         compose.onNodeWithTag("open_rest").performScrollTo().assertIsDisplayed().performClick()
