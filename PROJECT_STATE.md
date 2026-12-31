@@ -280,3 +280,7 @@ Owner confirmed installation and launch of BANGER FIT QA 4.6 (#249) on a physica
 ## Visual Alpha 4.7 — usability review
 
 QA 4.6 installation and launch confirmed by owner. Evidence review complete for #249 and #250. Physical interaction and offline checks pending.
+
+## Visual Alpha 4.8
+
+Six-screen review complete. Physical interaction checks pending. No persistence enabled. [Review and checklist](docs/audits/06d/VISUAL_ALPHA_4_8.md)

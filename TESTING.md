@@ -261,3 +261,7 @@ Owner-reported physical QA 4.6 install and launch passed. Coexistence with DEV, 
 ## Visual Alpha 4.7 — usability review
 
 Run python3 tools/quality/preview_evidence.py qa.xml results.xml with exported QA manifest and debug JUnit XML from the same Foundation run. #249 passed with 30 cases, including all 10 required interactions. Seven checker tests passed locally. #250 screenshots show legible Home system bars in both themes and both choices at 640x320 standard scale. These are debug captures. No QA offline runtime conclusion.
+
+## Visual Alpha 4.8
+
+Foundation #252 ui-fast passed 101 tool tests, including seven evidence checks. See the four pending physical checks below. [Review and checklist](docs/audits/06d/VISUAL_ALPHA_4_8.md)

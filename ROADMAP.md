@@ -228,3 +228,7 @@ Installation and launch confirmed. Next: check system bar contrast in both theme
 ## Visual Alpha 4.7 — usability review
 
 Next: phone check on existing QA 4.6. Verify system bars in dark and light, both landscape actions, sample entry add/remove and cold launch offline.
+
+## Visual Alpha 4.8
+
+Next proposed step: isolated recovery write tests in the existing study. Keep the visual branch separate. Phone checklist remains open. [Review and checklist](docs/audits/06d/VISUAL_ALPHA_4_8.md)

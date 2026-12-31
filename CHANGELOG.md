@@ -220,3 +220,7 @@ Added explicit QA 4.6 package, version and signer preflight with v2 verification
 ## Visual Alpha 4.7 — usability review
 
 Added optional offline review of exported QA permissions and emulator test evidence. App unchanged.
+
+## Visual Alpha 4.8
+
+Recorded visual acceptance boundaries and the proposed transition to synthetic integration tests. No runtime changes. [Review and checklist](docs/audits/06d/VISUAL_ALPHA_4_8.md)
