@@ -260,3 +260,7 @@ Use compass for Other in the chart. Emphasize selection and make room for large 
 ## Visual Alpha 4.5 review
 
 4d806ef0 passed Foundation #247. Emulator only, no APK distributed.
+
+## Visual Alpha 4.6
+
+Wide Home pairs the day banner with choices at standard scale. Validate Foundation and inspect landscape capture. Seal only a verified test package, using QA if DEV identity preflight fails. Device test pending.

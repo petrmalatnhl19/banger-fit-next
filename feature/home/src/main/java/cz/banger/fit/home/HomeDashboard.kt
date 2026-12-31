@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,13 +29,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
+private const val WIDE_HOME = 528
 private const val HERO_TEXT_WIDTH = 0.59f
 private const val HERO_SHADE = 0.94f
 
 @Composable
 internal fun HomeDashboard(entryCount: Int, portrait: Boolean, onNavigate: (ShellDestination) -> Unit) {
-    HomePanorama()
-    DayChoices { onNavigate(ShellDestination.ACTIVITIES) }
+    HomeDay { onNavigate(ShellDestination.ACTIVITIES) }
     JournalShortcut(entryCount) { onNavigate(ShellDestination.INSIGHTS) }
     HomeShortcut(
         ShellDestination.COACH,
@@ -70,7 +71,27 @@ private fun JournalShortcut(entryCount: Int, onClick: () -> Unit) {
 }
 
 @Composable
-private fun HomePanorama() {
+private fun HomeDay(onMovement: () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth >= WIDE_HOME.dp && LocalDensity.current.fontScale <= 1f) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) { HomePanorama(compact = true) }
+                Box(Modifier.weight(2f)) { DayChoices(onMovement) }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HomePanorama()
+                DayChoices(onMovement)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomePanorama(compact: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -78,7 +99,7 @@ private fun HomePanorama() {
         border = BorderStroke(1.dp, colors.outline),
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
     ) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 124.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(min = if (compact) 108.dp else 124.dp)) {
             Image(
                 painter = painterResource(R.drawable.banger_motion_art),
                 contentDescription = null,
@@ -88,7 +109,7 @@ private fun HomePanorama() {
             val sky = colors.primaryContainer
             val shade = sky.copy(alpha = HERO_SHADE)
             val clear = sky.copy(alpha = 0f)
-            val enlarged = LocalDensity.current.fontScale > 1f
+            val enlarged = compact || LocalDensity.current.fontScale > 1f
             val fade = if (enlarged) {
                 listOf(sky, shade, sky.copy(alpha = 0.84f))
             } else {
@@ -98,7 +119,7 @@ private fun HomePanorama() {
             Column(
                 modifier = Modifier.align(Alignment.CenterStart)
                     .fillMaxWidth(if (enlarged) 1f else HERO_TEXT_WIDTH)
-                    .padding(16.dp),
+                    .padding(if (compact) 10.dp else 16.dp),
             ) {
                 Text(
                     text = stringResource(R.string.home_greeting),
@@ -107,7 +128,7 @@ private fun HomePanorama() {
                 )
                 Text(
                     text = stringResource(R.string.home_heading),
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = if (compact) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineLarge,
                     color = colors.onPrimaryContainer,
                 )
             }

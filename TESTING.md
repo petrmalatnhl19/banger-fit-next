@@ -241,3 +241,7 @@ At 200% exercise add, share visibility, removal and return to empty journal for 
 ## Visual Alpha 4.5 review
 
 Foundation #247 (52951790706), 30/30 UI tests passed, 31 PNGs. Reviewed Activities dark/light/200%, selected Walk and populated dark Overview. Enlarged removal verified by tests only.
+
+## Visual Alpha 4.6
+
+Wide Home pairs the day banner with choices at standard scale. Validate Foundation and inspect landscape capture. Seal only a verified test package, using QA if DEV identity preflight fails. Device test pending.
