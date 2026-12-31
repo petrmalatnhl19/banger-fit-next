@@ -186,3 +186,7 @@ At 200% the seven days fit, with Sunday on its own row. Scroll for full details 
 ## Visual Alpha 4.5 review
 
 At 200% the last category needs scrolling to fully clear navigation. All four categories passed add and remove tests. Physical check pending.
+
+## Visual Alpha 4.6 review
+
+DEV signing certificate differs from #239. QA is a separate package, not an update. QA runtime on device unverified. At 640x320 scroll for journal and at 200% also for day choices.

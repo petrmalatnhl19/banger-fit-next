@@ -264,3 +264,7 @@ Use compass for Other in the chart. Emphasize selection and make room for large 
 ## Visual Alpha 4.6
 
 Wide Home pairs the day banner with choices at standard scale. Validate Foundation and inspect landscape capture. Seal only a verified test package, using QA if DEV identity preflight fails. Device test pending.
+
+## Visual Alpha 4.6 review
+
+QA APK prepared from 5e907b768dd80f346a9fe4508fc130a31b09cc60 (#249). Temporary handoff removed in 702fc30f. Device verification pending.

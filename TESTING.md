@@ -245,3 +245,7 @@ Foundation #247 (52951790706), 30/30 UI tests passed, 31 PNGs. Reviewed Activiti
 ## Visual Alpha 4.6
 
 Wide Home pairs the day banner with choices at standard scale. Validate Foundation and inspect landscape capture. Seal only a verified test package, using QA if DEV identity preflight fails. Device test pending.
+
+## Visual Alpha 4.6 review
+
+#248 failed line length, corrected in #249. Foundation #249 (52964526938) passed, 30/30 debug UI tests. QA manifest and v2 signature passed. QA size 26914298 bytes, SHA-256 864d36769b2ddf87ec58c19b245c86ff26e6c40ec256ef22f9acd2e859e6048b verified locally with archive integrity. Foundation #250 (52966321652) passed 30/30, 32 screenshots. Standard landscape shows both choices. Capture tests 4/4 locally.

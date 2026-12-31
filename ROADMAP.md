@@ -212,3 +212,7 @@ Next 4.5: align Activities and Overview artwork, including Other. Recheck short 
 ## Visual Alpha 4.5 review
 
 Next 4.6: review short landscape Home and prepare physical DEV build after validation.
+
+## Visual Alpha 4.6 review
+
+Next: verify QA installation alongside DEV, system bar contrast, both day choices in landscape and sample journal on phone.
