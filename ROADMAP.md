@@ -178,3 +178,7 @@ Next 3.9: final visual review, including scrolled content and large text. Monito
 ## Visual Alpha 3.9 — 2026-12-31
 
 Proceed to 4.0 dev APK provenance and isolation checks, then device review of scrolling, themes and large fonts. No release approval. [Review](docs/audits/06d/VISUAL_ALPHA_3_9.md)
+
+## Visual Alpha 4.0 — 2026-12-31
+
+Next: verify BANGER FIT DEV installation on Android, navigation, large text, light/dark themes, rotation, sample journal and offline restart. Debug signing may differ from earlier dev builds.

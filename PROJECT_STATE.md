@@ -210,3 +210,7 @@ Foundation #238 attempt 2 passed at d2265a4cd646f5249a7f85cc88bc711ba5703d4a. 28
 ## Visual Alpha 3.9 — 2026-12-31
 
 Emulator review complete for the available captures. No APK delivered or phone verification. Next 4.0 development package preparation. [Review](docs/audits/06d/VISUAL_ALPHA_3_9.md)
+
+## Visual Alpha 4.0 — 2026-12-31
+
+Development APK prepared from 8d1cdc6182fce41eaf6bafb9c6f98a647b6d875e. Temporary encrypted handoff removed. Phone install and usability pending. No production release.

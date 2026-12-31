@@ -176,3 +176,7 @@ Above 1.3× font scale keep the preview label and Settings visible, with the bra
 ## Visual Alpha 3.9 — 2026-12-31
 
 Reviewed six screens and recorded remaining device checks. Documentation only. [Review](docs/audits/06d/VISUAL_ALPHA_3_9.md)
+
+## Visual Alpha 4.0 — 2026-12-31
+
+Prepared Visual Alpha 4.0 development package from unchanged 3.9 app code. Android versionName remains 0.0.1-foundation.
