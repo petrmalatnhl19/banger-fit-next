@@ -226,3 +226,5 @@ Five owner-supplied Czech dark portrait views reviewed. Home and Overview agree 
 ## Visual Alpha 4.1
 
 System bars now follow resolved app appearance. Emulator and device confirmation pending.
+
+Foundation #240 passed on 8ca9b82. Device feedback still refers to 4.0. No new APK distributed.

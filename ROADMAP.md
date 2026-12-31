@@ -194,3 +194,5 @@ Prioritize status and navigation bar contrast across app/system theme combinatio
 ## Visual Alpha 4.1
 
 Validate system bar appearance before further visual work.
+
+Next 4.2 Home refinement. Recheck system bars in the next physical build.
