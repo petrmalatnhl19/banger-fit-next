@@ -11,7 +11,7 @@
     <string name="home_heading">Můj den</string>
     <string name="home_description">Tvoje aktivity na jednom místě.</string>
     <string name="plan_description">Vyber den v ukázkovém týdnu.</string>
-    <string name="coach_description">Náhled budoucí trenérky pro pohyb a odpočinek.</string>
+    <string name="coach_description">Prozkoumej aktivity a ukázkový týden.</string>
     <string name="activities_description">Vyber typ ukázkové aktivity.</string>
     <string name="insights_description">Dočasný deník ukázkových aktivit.</string>
     <string name="settings_description">Přizpůsob si vzhled náhledu.</string>
@@ -40,8 +40,7 @@
     <string name="plan_history_action">Otevřít ukázkový deník</string>
     <string name="insights_empty_title">Žádná historie aktivit</string>
     <string name="insights_empty_body">Skutečné záznamy zatím neukládáme. Můžeš vyzkoušet ukázkové položky.</string>
-    <string name="coach_unavailable_title">Aktivity nebo ukázkový týden</string>
-    <string name="coach_unavailable_body">V tomto náhledu se nevytvářejí osobní doporučení.</string>
+    <string name="coach_unavailable_body">Ukázka bez osobních doporučení.</string>
     <string name="coach_shortcut">Náhled trenérky</string>
     <string name="plan_shortcut">Plánování aktivit</string>
     <string name="home_greeting">Ahoj!</string>

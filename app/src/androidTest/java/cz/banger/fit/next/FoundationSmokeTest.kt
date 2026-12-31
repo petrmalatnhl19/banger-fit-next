@@ -200,7 +200,8 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("insights_browse_activities").performScrollTo().performClick()
         compose.onNodeWithTag("page_ACTIVITIES").assertIsDisplayed()
         compose.onNodeWithTag("nav_COACH").performClick()
-        compose.onNodeWithTag("coach_return_home").performScrollTo().performClick()
+        compose.onNodeWithTag("coach_return_home").assertDoesNotExist()
+        compose.onNodeWithTag("nav_HOME").assertIsDisplayed().performClick()
         compose.onNodeWithTag("page_HOME").assertIsDisplayed()
     }
 
@@ -228,7 +229,8 @@ class FoundationSmokeTest {
         compose.onNodeWithTag("nav_ACTIVITIES").assertIsSelected()
         compose.onNodeWithTag("nav_COACH").performClick().assertIsSelected()
         compose.onNodeWithTag("coach_inactive_state").assertIsDisplayed()
-        compose.onNodeWithTag("coach_return_home").performScrollTo().performClick()
+        compose.onNodeWithTag("coach_return_home").assertDoesNotExist()
+        compose.onNodeWithTag("nav_HOME").assertIsDisplayed().performClick()
         compose.onNodeWithTag("page_HOME").assertIsDisplayed()
         compose.onNodeWithTag("nav_HOME").assertIsSelected()
     }

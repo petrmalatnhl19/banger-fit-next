@@ -26,6 +26,8 @@ class PortraitPreferenceTest {
         compose.onNodeWithTag("open_coach").performScrollTo().performClick()
         compose.onNodeWithTag("coach_inactive_state").assertIsDisplayed()
         portrait.assertDoesNotExist()
+        compose.onNodeWithTag("coach_open_plan").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("page_PLAN").assertIsDisplayed()
         compose.onNodeWithTag("nav_SETTINGS").performClick()
         toggle.performScrollTo().performClick().assertIsOn()
         compose.onNodeWithTag("nav_COACH").performClick()

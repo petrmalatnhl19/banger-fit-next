@@ -150,6 +150,7 @@ capture_section coach-cs-dark 'Trenérka' 'Co si chceš prohlédnout[?]' bottom
 capture_section settings-cs-dark 'Nastavení' 'Podle systému' top
 capture no home-cs-light 'Můj den'
 capture_section activities-cs-light 'Aktivity' 'Vyber typ ukázkové aktivity' bottom
+capture_section coach-cs-light 'Trenérka' 'Co si chceš prohlédnout[?]' bottom
 capture_section settings-cs-light 'Nastavení' 'Podle systému' top
 original_scale=$(adb shell settings get system font_scale | tr -d '\r')
 test -n "$original_scale"
@@ -162,6 +163,7 @@ adb shell settings put system font_scale 2.0
 test "$(adb shell settings get system font_scale | tr -d '\r')" = 2.0
 capture no home-cs-double 'Můj den'
 capture_section activities-cs-double 'Aktivity' 'Vyber typ ukázkové aktivity' bottom
+capture_section coach-cs-double 'Trenérka' 'Co si chceš prohlédnout[?]' bottom
 capture_section overview-cs-double 'Přehled' 'Žádná historie aktivit' bottom
 rotated=true
 adb shell wm user-rotation lock 1
@@ -178,7 +180,7 @@ import zlib
 root = pathlib.Path(sys.argv[1])
 digests = set()
 names = (
-    'home-cs-double', 'activities-cs-double', 'overview-cs-double', 'home-cs-wide', 'overview-cs-wide', 'settings-cs-wide',
+    'coach-cs-light', 'coach-cs-double', 'home-cs-double', 'activities-cs-double', 'overview-cs-double', 'home-cs-wide', 'overview-cs-wide', 'settings-cs-wide',
     'home-cs-large', 'overview-cs-large', 'settings-cs-large',
     'home-light', 'home-dark', 'activities-dark', 'plan-dark', 'coach-dark',
     'settings-cs-dark', 'home-cs-light', 'activities-cs-light', 'settings-cs-light',

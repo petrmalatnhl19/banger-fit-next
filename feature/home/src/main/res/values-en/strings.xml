@@ -11,7 +11,7 @@
     <string name="home_heading">My day</string>
     <string name="home_description">Your movement, all in one place.</string>
     <string name="plan_description">Select a day in the sample week.</string>
-    <string name="coach_description">A preview of the future activity and rest guide.</string>
+    <string name="coach_description">Explore activities and a sample week.</string>
     <string name="activities_description">Choose a sample activity type.</string>
     <string name="insights_description">Temporary sample activity journal.</string>
     <string name="settings_description">Customize the look of this preview.</string>
@@ -40,8 +40,7 @@
     <string name="plan_history_action">Open sample journal</string>
     <string name="insights_empty_title">No activity history</string>
     <string name="insights_empty_body">Real records are not stored yet. Try adding sample entries.</string>
-    <string name="coach_unavailable_title">Activities or a sample week</string>
-    <string name="coach_unavailable_body">No personal recommendations are generated in this preview.</string>
+    <string name="coach_unavailable_body">Preview only. No personal recommendations.</string>
     <string name="coach_shortcut">Coach preview</string>
     <string name="plan_shortcut">Activity planning</string>
     <string name="home_greeting">Hello!</string>

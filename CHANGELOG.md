@@ -192,3 +192,7 @@ Synchronize edge-to-edge icon styles with the active app theme.
 ## Visual Alpha 4.2
 
 New local vector sunset and gradient day choices. Existing navigation, labels and data flow retained.
+
+## Visual Alpha 4.3
+
+Updated coach card, shortened localized copy and removed redundant inline Home action. No personalized advice.

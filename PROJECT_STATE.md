@@ -236,3 +236,7 @@ Home landscape, choice cards and portrait updated. Emulator review pending.
 ## Visual Alpha 4.2 review
 
 Home implementation 1e326c00 validated in Foundation #241. No new APK distributed.
+
+## Visual Alpha 4.3
+
+Coach preview uses the existing portrait with responsive framing. Validation pending.

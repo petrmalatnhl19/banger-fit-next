@@ -217,3 +217,7 @@ Review Home in both themes, large font, 200% and landscape. Check journal access
 ## Visual Alpha 4.2 review
 
 Run 52938298590, artifact 18319346810. 29/29 tests, 27 PNGs. Reviewed Czech Home dark, light, enlarged, double and wide. Both day choices visible at 200% portrait.
+
+## Visual Alpha 4.3
+
+Expect 29 UI tests and 29 PNGs. Additional Coach light and 200% captures. Test plan access with portrait disabled and return via bottom Home.
