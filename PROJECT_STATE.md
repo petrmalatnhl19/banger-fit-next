@@ -240,3 +240,7 @@ Home implementation 1e326c00 validated in Foundation #241. No new APK distribute
 ## Visual Alpha 4.3
 
 Coach preview uses the existing portrait with responsive framing. Validation pending.
+
+## Visual Alpha 4.3 review
+
+Coach 2b642f49 validated by Foundation #245 on emulator. No phone APK distributed.

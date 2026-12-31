@@ -200,3 +200,7 @@ Next 4.2 Home refinement. Recheck system bars in the next physical build.
 ## Visual Alpha 4.2 review
 
 Next: refine Coach portrait and actions. Address short landscape Home space before next APK.
+
+## Visual Alpha 4.3 review
+
+Next 4.4: refine sample Plan and add light and enlarged Plan captures.

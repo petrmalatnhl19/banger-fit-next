@@ -174,3 +174,7 @@ Low contrast system status icons in all five dark phone captures. MainActivity c
 ## Visual Alpha 4.2 review
 
 On 640×320 with enlarged text the Home panorama leaves day choices below the fold. Review compact landscape header. At 200% portrait the journal link requires scrolling.
+
+## Visual Alpha 4.3 review
+
+Coach light and double captures now available. At 320×640 and 200% font, actions require scrolling. Verify touch access on device. Coach still uses the shared headshot and provides no personal recommendations.
