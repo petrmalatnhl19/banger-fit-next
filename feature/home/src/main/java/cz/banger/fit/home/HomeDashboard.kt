@@ -128,7 +128,11 @@ private fun HomePanorama(compact: Boolean = false) {
                 )
                 Text(
                     text = stringResource(R.string.home_heading),
-                    style = if (compact) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineLarge,
+                    style = if (compact) {
+                        MaterialTheme.typography.headlineSmall
+                    } else {
+                        MaterialTheme.typography.headlineLarge
+                    },
                     color = colors.onPrimaryContainer,
                 )
             }
