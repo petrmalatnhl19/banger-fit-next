@@ -216,3 +216,7 @@ Separate QA preview prepared. Added standard landscape capture alongside 200% an
 ## Visual Alpha 4.6 follow-up
 
 Added explicit QA 4.6 package, version and signer preflight with v2 verification. DEV remains the default.
+
+## Visual Alpha 4.7 — usability review
+
+Added optional offline review of exported QA permissions and emulator test evidence. App unchanged.

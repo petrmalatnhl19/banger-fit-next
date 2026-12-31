@@ -257,3 +257,7 @@ With Android Build Tools on PATH run `python3 tools/quality/dev_update_check.py 
 ## Visual Alpha 4.6 device report — 2026-12-31
 
 Owner-reported physical QA 4.6 install and launch passed. Coexistence with DEV, offline restart, landscape interaction, system bars and journal behavior unconfirmed. Foundation #251 (52972448843) ui-fast passed on 1265fdec, 94 tools tests including seven update checks. No new emulator run.
+
+## Visual Alpha 4.7 — usability review
+
+Run python3 tools/quality/preview_evidence.py qa.xml results.xml with exported QA manifest and debug JUnit XML from the same Foundation run. #249 passed with 30 cases, including all 10 required interactions. Seven checker tests passed locally. #250 screenshots show legible Home system bars in both themes and both choices at 640x320 standard scale. These are debug captures. No QA offline runtime conclusion.

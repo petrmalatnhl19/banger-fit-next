@@ -276,3 +276,7 @@ Added a manual QA update identity check. No app or APK changes. QA 4.6 phone ver
 ## Visual Alpha 4.6 device report — 2026-12-31
 
 Owner confirmed installation and launch of BANGER FIT QA 4.6 (#249) on a physical Android phone. Device smoke check only.
+
+## Visual Alpha 4.7 — usability review
+
+QA 4.6 installation and launch confirmed by owner. Evidence review complete for #249 and #250. Physical interaction and offline checks pending.

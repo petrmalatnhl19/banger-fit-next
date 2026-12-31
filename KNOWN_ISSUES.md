@@ -198,3 +198,7 @@ The QA preflight detects incompatible signatures. It cannot provide stable signi
 ## Visual Alpha 4.6 device report — 2026-12-31
 
 Initial QA 4.6 install and launch confirmed by owner. In-place updates and signing continuity remain unverified.
+
+## Visual Alpha 4.7 — usability review
+
+At 200% in short landscape, scroll beyond the banner for both choices. Phone validation remains open. Lack of INTERNET permission does not establish offline usability.

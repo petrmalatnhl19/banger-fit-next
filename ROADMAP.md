@@ -224,3 +224,7 @@ Check QA candidates against #249 before offering an update. Next: device install
 ## Visual Alpha 4.6 device report — 2026-12-31
 
 Installation and launch confirmed. Next: check system bar contrast in both themes, Movement and Rest in landscape, and sample add/remove on the physical phone.
+
+## Visual Alpha 4.7 — usability review
+
+Next: phone check on existing QA 4.6. Verify system bars in dark and light, both landscape actions, sample entry add/remove and cold launch offline.
