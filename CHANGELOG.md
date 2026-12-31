@@ -180,3 +180,7 @@ Reviewed six screens and recorded remaining device checks. Documentation only. [
 ## Visual Alpha 4.0 — 2026-12-31
 
 Prepared Visual Alpha 4.0 development package from unchanged 3.9 app code. Android versionName remains 0.0.1-foundation.
+
+## Visual Alpha 4.0 — device follow-up
+
+Recorded owner-reported physical launch and added optional DEV 4.0 update preflight. No app, workflow or signing key changes.

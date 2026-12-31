@@ -214,3 +214,7 @@ Emulator review complete for the available captures. No APK delivered or phone v
 ## Visual Alpha 4.0 — 2026-12-31
 
 Development APK prepared from 8d1cdc6182fce41eaf6bafb9c6f98a647b6d875e. Temporary encrypted handoff removed. Phone install and usability pending. No production release.
+
+## Visual Alpha 4.0 — device follow-up
+
+Owner reports the preview running on a physical phone after an installation conflict. Basic launch accepted by report only. Exact installed build, resolution method, upgrade path and individual flows unverified.

@@ -199,3 +199,7 @@ Reused #238 attempt 2. XML 28/28, 27 distinct verified PNGs. No runtime changes 
 ## Visual Alpha 4.0 — 2026-12-31
 
 Foundation #239 (52923747408) passed. 28/28 emulator tests, 27 PNGs. apksigner verify v2 passed. Debug package cz.banger.fit.next.dev, min SDK 28, target 36, internal receiver permission only. 26898358 bytes. Local sha256sum -c and unzip -tq passed. SHA-256 e37f2077b70c699f06ada421bfa1c6f2fe56e70b727ae4c00b78060906f48cd3.
+
+## Visual Alpha 4.0 — device follow-up
+
+Before describing a candidate as an update to #239, run `python3 tools/quality/dev_update_check.py candidate.apk` with Android Build Tools on PATH. Require exit 0 plus the existing manifest and integrity checks and a real update test. Never uninstall automatically. Local `python3 -m unittest discover -s tools/quality -p test_dev_update_check.py` 3/3 passed. Parser also accepted #239 debug-badging.txt and signer log. CLI with SDK tools not run locally.

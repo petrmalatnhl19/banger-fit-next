@@ -158,3 +158,7 @@ Run #16 (2026-12-19; exact 30de6eb4ebb47a0e5f0d302610d4b074535cdc9c) failed at f
 ## Visual Alpha 3.9 — 2026-12-31
 
 Missing light and enlarged Plan/Coach captures. Confirm gestures and TalkBack on device. First capture intermittently missed My day in #238. Retry passed without proving a fix. [Review](docs/audits/06d/VISUAL_ALPHA_3_9.md)
+
+## Visual Alpha 4.0 — device follow-up
+
+Android reported a package conflict before the successful launch report. Earlier signer unknown. A different debug key is plausible. #239 key continuity is not established. Preflight is manual and specific to #239.

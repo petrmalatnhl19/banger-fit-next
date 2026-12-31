@@ -182,3 +182,7 @@ Proceed to 4.0 dev APK provenance and isolation checks, then device review of sc
 ## Visual Alpha 4.0 — 2026-12-31
 
 Next: verify BANGER FIT DEV installation on Android, navigation, large text, light/dark themes, rotation, sample journal and offline restart. Debug signing may differ from earlier dev builds.
+
+## Visual Alpha 4.0 — device follow-up
+
+Next device check: use sample data offline, open Activities, add Walk, verify Overview, rotate, switch themes, inspect large text and restart. Journal is temporary. Before the next handoff decide on persistent DEV signing with owner approval for key custody.
