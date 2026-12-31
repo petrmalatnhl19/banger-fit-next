@@ -17,12 +17,13 @@ internal class JournalIntegratedBackendCandidate(
     private val context: Context,
     directory: File,
     private val alias: String,
+    ownerDirectory: File = directory,
     private val afterPreflight: () -> Unit = {},
 ) : KeyLifecycleBackend {
     private val databaseFile = File(directory, "journal.db")
     private val marker = JournalInitializationMarkerCandidate(File(directory, "initialization.marker"))
     private val envelope = JournalEnvelopeStoreCandidate(File(directory, "journal.envelope"), alias)
-    private val lock = JournalExclusiveLockCandidate(File(directory, "journal.lock"))
+    private val lock = JournalExclusiveLockCandidate(File(ownerDirectory, "journal.lock"))
     private val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
     init {
@@ -30,6 +31,9 @@ internal class JournalIntegratedBackendCandidate(
         require(directory.parentFile?.canonicalFile == context.noBackupFilesDir.canonicalFile)
         require(directory.name.startsWith("synthetic-integrated-"))
         require(directory.canonicalFile == directory.absoluteFile && directory.isDirectory)
+        require(ownerDirectory.parentFile?.canonicalFile == context.noBackupFilesDir.canonicalFile)
+        require(ownerDirectory.name.startsWith("synthetic-integrated-"))
+        require(ownerDirectory.canonicalFile == ownerDirectory.absoluteFile && ownerDirectory.isDirectory)
     }
 
     override fun <T> exclusive(block: () -> T): T = lock.exclusive(block)
@@ -84,6 +88,17 @@ internal class JournalIntegratedBackendCandidate(
     fun <T> withVerifiedDatabase(block: (JournalDatabase) -> T): T = exclusive {
         check(classifyKeySnapshot(snapshot()) == KeyDecision.ATTEMPT_EXISTING_OPEN)
         withDatabase(verifyExisting = true, block = block)
+    }
+
+    // Reject stale or unknown generations before constructing a lazy Room instance.
+    fun withAdmittedDatabase(admit: () -> Boolean, block: (JournalDatabase) -> Unit): Boolean = exclusive {
+        if (!admit()) {
+            false
+        } else {
+            check(classifyKeySnapshot(snapshot()) == KeyDecision.ATTEMPT_EXISTING_OPEN)
+            withDatabase(verifyExisting = true, block = block)
+            true
+        }
     }
 
     private fun <T> withDatabase(verifyExisting: Boolean, block: (JournalDatabase) -> T): T {

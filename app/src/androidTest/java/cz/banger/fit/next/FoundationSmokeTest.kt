@@ -2,6 +2,7 @@ package cz.banger.fit.next
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -11,6 +12,18 @@ import org.junit.Test
 
 class FoundationSmokeTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test fun offlineLicenseDialogShowsBothTextsAndCloses() {
+        compose.onNodeWithTag("nav_SETTINGS").performClick()
+        compose.onNodeWithTag("emoji_licenses").performScrollTo().performClick()
+        val terms = hasText("Copyright 2008 Google Inc.", substring = true) and
+            hasText("END OF TERMS AND CONDITIONS", substring = true)
+        compose.waitUntil(10_000) { compose.onAllNodes(terms).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(terms).assertIsDisplayed()
+        compose.onNodeWithTag("emoji_close").performClick()
+        compose.onNodeWithTag("emoji_terms").assertDoesNotExist()
+        compose.onNodeWithTag("page_SETTINGS").assertIsDisplayed()
+    }
 
     @Test fun foundationScreenIsVisible() {
         compose.onNodeWithTag("foundation_title").assertIsDisplayed()

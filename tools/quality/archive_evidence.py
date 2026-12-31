@@ -91,6 +91,19 @@ def collect(cache, inventory, audit, apk_root):
             "apks": apks}
 
 
+EMOJI_TERMS = {
+    "assets/licenses/emoji2/LICENSE-Apache-2.0.txt": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+    "assets/licenses/emoji2/NOTICE-FlatBuffers.txt": "46f3993719e8279ad52ea984b168268ed8b24b4feee069da50fe2a0505b9d9d5",
+}
+
+
+def check_emoji_terms(apk):
+    for path, expected in EMOJI_TERMS.items():
+        matches = [e for e in apk["notice_entries"] if e["path"].casefold() == path.casefold()]
+        if len(matches) != 1 or matches[0]["path"] != path or matches[0]["sha256"] != expected:
+            raise ValueError(f"Missing, ambiguous or changed Emoji2 terms: {path}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("cache", "inventory", "audit", "apk_root", "output"):
@@ -98,6 +111,9 @@ def main():
     args = parser.parse_args()
     result = collect(args.cache, json.loads(args.inventory.read_text()),
                      json.loads(args.audit.read_text()), args.apk_root)
+    for apk in result["apks"]:
+        check_emoji_terms(apk)
+        apk["emoji_terms_verified"] = True
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
 

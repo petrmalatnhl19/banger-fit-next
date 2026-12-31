@@ -48,4 +48,7 @@
     <string name="sample_entry_label">Ukázková položka</string>
     <string name="sample_remove">Odebrat</string>
     <string name="sample_add_another">Další ukázková aktivita</string>
+    <string name="emoji_license_title">Licence Emoji2 a FlatBuffers</string>
+    <string name="emoji_license_error">Licenční text se nepodařilo načíst.</string>
+    <string name="emoji_license_close">Zavřít</string>
 </resources>

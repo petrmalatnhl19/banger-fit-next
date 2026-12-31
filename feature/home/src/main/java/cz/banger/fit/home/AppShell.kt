@@ -68,7 +68,10 @@ fun AppShell(
                         journal = journal.add(kind)
                         onNavigate(ShellDestination.INSIGHTS)
                     }
-                    ShellDestination.SETTINGS -> AppearancePanel(appearance, onAppearance)
+                    ShellDestination.SETTINGS -> {
+                        AppearancePanel(appearance, onAppearance)
+                        EmojiLicenses()
+                    }
                     ShellDestination.PLAN -> PlanPanel(onNavigate)
                     ShellDestination.COACH -> CoachPanel(onNavigate)
                     ShellDestination.INSIGHTS -> InsightsPanel(

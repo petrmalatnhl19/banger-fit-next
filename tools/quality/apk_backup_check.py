@@ -13,9 +13,10 @@ DOMAINS = {
 
 def exclusions(node):
     return (
-        len(node) == len(DOMAINS)
+        not node.attrib
+        and len(node) == len(DOMAINS)
         and {child.get("domain") for child in node} == DOMAINS
-        and all(child.tag == "exclude" and child.get("path") == "."
+        and all(child.tag == "exclude" and len(child) == 0 and child.get("path") == "."
                 and set(child.attrib) == {"domain", "path"} for child in node)
     )
 
@@ -37,8 +38,12 @@ def resource_path(table, name):
         r"0x[0-9a-fA-F]+\s+(?:[\w.]+:)?xml/" + re.escape(name) + r"(?=\s|$)", block)]
     if len(matches) != 1:
         raise ValueError("Missing or ambiguous XML resource: " + name)
+    # Only the default configuration is decoded by the current APK workflow.
+    if len(re.findall(r"(?m)^[ \t]*\(", matches[0])) != 1:
+        raise ValueError("Unexpected XML configuration: " + name)
     paths = re.findall(r"(?m)^\s*\(\)\s+\(file\)\s+(res/[\w./-]+)\s+type=XML\s*$", matches[0])
-    if len(paths) != 1 or ".." in paths[0].split("/"):
+    if (len(paths) != 1 or not paths[0].endswith(".xml")
+            or any(part in {"", ".", ".."} for part in paths[0].split("/"))):
         raise ValueError("Missing or ambiguous XML path: " + name)
     return "/" + paths[0]
 
@@ -53,6 +58,7 @@ def validate(manifest, legacy, modern, table):
         and legacy.tag == "full-backup-content"
         and exclusions(legacy)
         and modern.tag == "data-extraction-rules"
+        and not modern.attrib
         and [child.tag for child in modern] == ["cloud-backup", "device-transfer"]
         and all(exclusions(child) for child in modern)
     )

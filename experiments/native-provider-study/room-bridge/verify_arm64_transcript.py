@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = "cz.banger.fit.data."
-TOTAL = 38
+TOTAL = 69
 
 
 def expected_value(path):
@@ -31,7 +31,7 @@ def expected_matrix(root=ROOT):
     cases["RoomJournalRepositoryTest"] = room
     result = {(PACKAGE + cls, test) for cls, tests in cases.items() for test in tests}
     if len(result) != TOTAL:
-        raise ValueError("Expected exactly 38 baseline tests")
+        raise ValueError(f"Expected exactly {TOTAL} baseline tests")
     return result
 
 
@@ -42,14 +42,39 @@ def verify(transcript, expected):
     started = set()
     passed = set()
     active = None
+    result_fields = set()
+    summary_seen = False
     final = False
-    for line in transcript.splitlines():
+    for raw in transcript.splitlines():
+        line = raw.strip()
+        summary = line
+        if line.startswith("INSTRUMENTATION_RESULT:"):
+            key, sep, data = line.partition(":")[2].strip().partition("=")
+            key = key.strip()
+            if final or active is not None or bundle or passed != expected:
+                raise ValueError("Result outside terminal phase")
+            if not sep or not key or key in result_fields:
+                raise ValueError("Malformed or duplicate result field")
+            result_fields.add(key)
+            if key == "stream":
+                summary = data.strip()
+        if summary.startswith(("OK (", "Tests run:")):
+            if (final or passed != expected or summary_seen
+                    or summary != f"OK ({TOTAL} tests)"):
+                raise ValueError("Contradictory runner summary")
+            summary_seen = True
+        if line == "FAILURES!!!":
+            raise ValueError("Runner reported failures")
+        if line.startswith(("INSTRUMENTATION_STATUS:", "INSTRUMENTATION_RESULT:")):
+            field, _, value = line.partition(":")[2].strip().partition("=")
+            if field.strip().lower() in {"error", "stack", "shortmsg", "longmsg"}:
+                raise ValueError("Instrumentation reported an error")
+            if field.strip() == "stream" and value.strip() == "FAILURES!!!":
+                raise ValueError("Runner reported failures")
         if line.startswith(("INSTRUMENTATION_FAILED:", "INSTRUMENTATION_ABORTED:")):
             raise ValueError("Instrumentation failed or aborted")
-        if line.startswith(("INSTRUMENTATION_RESULT: shortMsg=", "INSTRUMENTATION_RESULT: longMsg=")):
-            raise ValueError("Instrumentation returned an error message")
         if line.startswith("INSTRUMENTATION_STATUS: "):
-            if final:
+            if final or result_fields or summary_seen:
                 raise ValueError("Status after final result")
             value = line.removeprefix("INSTRUMENTATION_STATUS: ")
             key, sep, data = value.partition("=")
@@ -106,8 +131,9 @@ def main():
     with args.evidence.open("x", encoding="utf-8") as out:
         json.dump(result, out, indent=2, sort_keys=True)
         out.write("\n")
-    print("PASS: transcript has all 38 named tests; device and APK provenance remain separate")
+    print(f"PASS: transcript has all {TOTAL} named tests; device and APK provenance remain separate")
 
 
 if __name__ == "__main__":
     main()
+

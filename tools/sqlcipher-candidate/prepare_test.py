@@ -62,6 +62,7 @@ def main():
         "KeyLifecycleCoordinatorCandidateTest.kt",
         "JournalExclusiveLockCandidate.kt",
         "JournalExclusiveLockCandidateTest.kt",
+        "JournalInventoryCandidate.kt",
         "JournalCrossProcessCandidateTest.kt",
         "JournalFileStateCandidate.kt",
         "JournalFileStateCandidateTest.kt",
@@ -74,6 +75,21 @@ def main():
         "JournalExistingOpenFactoryCandidate.kt",
         "JournalIntegratedBackendCandidate.kt",
         "JournalIntegratedBackendCandidateTest.kt",
+        "JournalTransactionAdmissionCandidate.kt",
+        "JournalTransactionAdmissionCandidateTest.kt",
+        "JournalGenerationSwitchCandidateTest.kt",
+        "JournalFreshKeyRestoreCandidateTest.kt",
+        "PortableBackupEnvelopeCandidateTest.kt",
+        "JournalPeerProbeCandidate.kt",
+        "BackupPickerCandidateTest.kt",
+        "PickerWindowTrace.kt",
+        "JournalActivePointerCandidate.kt",
+        "JournalPolicyCandidate.kt",
+        "JournalAuthenticationKeyCandidate.kt",
+        "JournalAuthenticationCandidate.kt",
+        "JournalAuthenticationKeyCandidateTest.kt",
+        "JournalPersistentCandidate.kt",
+        "JournalPersistentCandidateTest.kt",
     ):
         source = Path("tools/sqlcipher-candidate/fixtures") / name
         target = Path("core/data/src/androidTest/java/cz/banger/fit/data") / name
@@ -82,6 +98,20 @@ def main():
         if any(len(line) > 120 for line in source.read_text(encoding="utf-8").splitlines()):
             raise ValueError(f"Fixture exceeds line length limit: {name}")
         shutil.copyfile(source, target)
+    # Reuse the canonical host implementation, isolated from Android fixture names.
+    shared = Path("core/data/src/androidTest/java/cz/banger/fit/data/recoveryshared")
+    shared.mkdir(exist_ok=False)
+    for name in (
+        "RecoveryClassifier.kt", "KeyLifecycle.kt", "TransactionEvidence.kt",
+        "JournalRecord.kt", "JournalCodec.kt", "JournalAuthenticator.kt",
+        "JournalFileStore.kt", "JournalAnchor.kt", "VerifiedGenerationResolver.kt",
+    ):
+        original = (Path("experiments/native-provider-study/recovery-startup-kotlin") / name).read_text(
+            encoding="utf-8"
+        )
+        if any(line.strip().startswith("package ") for line in original.splitlines()):
+            raise ValueError(f"Unexpected package in shared recovery source: {name}")
+        (shared / name).write_text("package cz.banger.fit.data.recoveryshared\n\n" + original, encoding="utf-8")
     # A non-exported disposable debug service is needed to exercise real OS process death.
     debug = Path("core/data/src/debug")
     peer = debug / "java/cz/banger/fit/data/JournalLockProbeService.kt"
@@ -102,15 +132,39 @@ def main():
         "JournalInitializationMarkerCandidate.kt",
         "JournalEnvelopeStoreCandidate.kt",
         "JournalWrappedKeyCandidate.kt",
+        "JournalActivePointerCandidate.kt",
+        "JournalPolicyCandidate.kt",
     ):
         original = (Path("tools/sqlcipher-candidate/fixtures") / name).read_text(encoding="utf-8")
         relocated = original.replace("cz.banger.fit.data", "cz.banger.fit.data.peer")
         if any(len(line) > 120 for line in relocated.splitlines()):
             raise ValueError(f"Relocated peer fixture exceeds line length limit: {name}")
         (peer_package / name).write_text(relocated, encoding="utf-8")
+    # Stage canonical recovery sources for the independent debug process.
+    peer_shared = peer_package / "recoveryshared"
+    peer_shared.mkdir(exist_ok=False)
+    for source in sorted(shared.glob("*.kt")):
+        relocated = source.read_text(encoding="utf-8").replace(
+            "package cz.banger.fit.data.recoveryshared",
+            "package cz.banger.fit.data.peer.recoveryshared",
+            1,
+        )
+        if any(len(line) > 120 for line in relocated.splitlines()):
+            raise ValueError(f"Relocated recovery source exceeds line length: {source.name}")
+        (peer_shared / source.name).write_text(relocated, encoding="utf-8")
+    name = "JournalAuthenticationKeyCandidate.kt"
+    original = (Path("tools/sqlcipher-candidate/fixtures") / name).read_text(encoding="utf-8")
+    relocated = original.replace("package cz.banger.fit.data", "package cz.banger.fit.data.peer", 1)
+    if any(len(line) > 120 for line in relocated.splitlines()):
+        raise ValueError(f"Relocated peer fixture exceeds line length limit: {name}")
+    (peer_package / name).write_text(relocated, encoding="utf-8")
     manifest.write_text(
         '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
         '  <application>\n'
+        '    <activity android:name="cz.banger.fit.data.SyntheticPickerActivity" android:exported="false" />\n'
+        '    <provider android:name="cz.banger.fit.data.SyntheticTransferProvider"\n'
+        '        android:authorities="${applicationId}.synthetic.transfer"\n'
+        '        android:exported="false" android:process=":transfer_probe" />\n'
         '    <service android:name="cz.banger.fit.data.JournalLockProbeService"\n'
         '        android:exported="false" android:process=":journal_probe" />\n'
         '  </application>\n'

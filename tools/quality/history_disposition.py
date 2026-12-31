@@ -1,4 +1,5 @@
 """Reconcile immutable reviewed locations after native scanning, never filter scan input."""
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -13,7 +14,7 @@ def key(entry):
 
 
 EXPECTED = {key(e) for e in REVIEW}
-if len(EXPECTED) != len(REVIEW) or len(EXPECTED) != 10:
+if len(EXPECTED) != len(REVIEW) or len(EXPECTED) != 11:
     raise ValueError("Invalid reviewed location inventory")
 
 
@@ -24,13 +25,13 @@ def git(*args):
 def reviewed_location(mode, row, run_git=git):
     """Return exact reviewed identity, or None for any unreviewed finding."""
     try:
-        if row["RuleID"] != RULE or row["StartLine"] != row["EndLine"]:
+        if row["StartLine"] != row["EndLine"]:
             return None
         line = row["StartLine"]
         if type(line) is not int:
             return None
         for e in REVIEW:
-            if line != e["line"]:
+            if line != e["line"] or row["RuleID"] != e.get("rule", RULE):
                 continue
             if mode == "git":
                 if row["File"] != e["path"] or row["Commit"] != e["commit"]:
@@ -46,6 +47,15 @@ def reviewed_location(mode, row, run_git=git):
                 return None
             data = run_git("cat-file", "blob", e["blob"]).decode("utf-8").splitlines()
             source = data[line - 1]
+            if e.get("rule") == "generic-api-key":
+                # Only the independently reviewed public-bundle checksum in this
+                # exact historical blob is eligible. No rule-wide exemption.
+                if (re.fullmatch(r'KEY_BUNDLE_SHA256 = "[0-9a-f]{64}"', source)
+                        and hashlib.sha256(source.encode("utf-8")).hexdigest() == e["line_sha256"]):
+                    return key(e)
+                return None
+            if row["RuleID"] != RULE:
+                return None
             if source != e["source"] or re.findall(r"(?i)\b[a-f0-9]{40}\b", source) != [e["object"]]:
                 return None
             if e["type"] not in ("commit", "blob"):

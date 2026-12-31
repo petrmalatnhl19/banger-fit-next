@@ -3,9 +3,10 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
-from build_notice_study import build, make_bundle
+from build_notice_study import build, make_bundle, verify_study_bundle
 from verify_notice_inventory import PREFIX, load_manifest
 
 PAYLOAD = b"Synthetic fixture, not a license\n"
@@ -36,6 +37,19 @@ class BuildNoticeStudyTest(unittest.TestCase):
             self.assertEqual(z.read(PREFIX + "example/LICENSE"), PAYLOAD)
             self.assertIn(b"RELEASE_HOLD", z.read("STUDY_ONLY.txt"))
             self.assertNotIn("AndroidManifest.xml", z.namelist())
+
+    def test_extra_member_rejected(self):
+        build(self.sources, self.inventory, self.output)
+        with zipfile.ZipFile(self.output, "a") as z:
+            z.writestr("extra.txt", b"unreviewed")
+        with self.assertRaisesRegex(ValueError, "unexpected study ZIP contents"):
+            verify_study_bundle(self.output, load_manifest(self.inventory))
+
+    def test_changed_marker_rejected(self):
+        with patch("build_notice_study.MARKER", b"Synthetic changed marker"):
+            self.output.write_bytes(make_bundle(self.sources, load_manifest(self.inventory)))
+        with self.assertRaisesRegex(ValueError, "invalid study marker"):
+            verify_study_bundle(self.output, load_manifest(self.inventory))
 
     def test_deterministic(self):
         expected = load_manifest(self.inventory)

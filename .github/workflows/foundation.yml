@@ -16,6 +16,7 @@ on:
           - room-candidate
           - room-integration
           - room-arm64-build
+          - room-arm64-transfer
           - ksp-publisher-probe
           - sqlcipher-publisher-probe
           - sqlcipher-native-audit
@@ -230,7 +231,7 @@ jobs:
             app/build/outputs/apk \
             build/reports/normal-cache-audit/archive-evidence.json
           python3 tools/quality/source_baseline.py > build/reports/normal-cache-audit/source-baseline.json
-          python3 tools/quality/shaded_archive_check.py "$GRADLE_USER_HOME/caches/modules-2/files-2.1" > build/reports/normal-cache-audit/shaded-emoji2.json
+          python3 tools/quality/shaded_archive_check.py "$GRADLE_USER_HOME/caches/modules-2/files-2.1" app/build/outputs/apk > build/reports/normal-cache-audit/shaded-emoji2.json
       - name: Check targeted resolution trace coverage
         if: always()
         run: python3 tools/quality/resolution_trace_check.py build/reports/normal-cache-audit/report.json build/reports/normal-cache-audit/resolution-trace.jsonl
@@ -1067,11 +1068,11 @@ jobs:
           cat "$RUNNER_TEMP/provider-runtime.txt"
 
   openssl_room_integration:
-    if: ${{ vars.BANGER_CI_APPROVED == 'true' && (inputs.mode == 'room-integration' || inputs.mode == 'room-arm64-build') && github.ref == 'refs/heads/engineering/07d-openssl-feasibility' }}
+    if: ${{ vars.BANGER_CI_APPROVED == 'true' && (((inputs.mode == 'room-integration' || inputs.mode == 'room-arm64-build') && github.ref == 'refs/heads/engineering/07d-openssl-feasibility') || ((inputs.mode == 'room-integration' || inputs.mode == 'room-arm64-build' || inputs.mode == 'room-arm64-transfer') && github.ref == 'refs/heads/engineering/07d6-backup-recovery-study')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      STUDY_ABI: ${{ inputs.mode == 'room-arm64-build' && 'arm64-v8a' || 'x86_64' }}
+      STUDY_ABI: ${{ inputs.mode != 'room-integration' && 'arm64-v8a' || 'x86_64' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -1113,6 +1114,13 @@ jobs:
           p=experiments/native-provider-study
           python3 -m unittest discover -s "$p/room-bridge" -v
           GIT_TERMINAL_PROMPT=0 BANGER_BUILD_JOBS=4 bash "$p/build_native_study.sh" "$RUNNER_TEMP/provider-native" "$RUNNER_TEMP/provider-inputs" "$STUDY_ABI" r30
+      - name: Collect verified native notices for review only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/reports/dependency-audit
+          python3 experiments/native-provider-study/collect_native_notices.py \
+            "$RUNNER_TEMP/provider-native" build/reports/dependency-audit/partial-native-notices.zip
       - name: Stage isolated synthetic Room fixture
         shell: bash
         run: |
@@ -1127,6 +1135,12 @@ jobs:
             *) exit 1 ;;
           esac
           python3 experiments/native-provider-study/room-bridge/prepare_room_bridge.py --disposable-checkout "$GITHUB_WORKSPACE" --vendor "$RUNNER_TEMP/vendor.aar" --vendor-module "$RUNNER_TEMP/vendor.module" "$native_option" "$RUNNER_TEMP/provider-native" --evidence "$RUNNER_TEMP/sqlcipher-evidence"
+      - name: Stage manual transfer only on explicit request
+        if: inputs.mode == 'room-arm64-transfer'
+        run: python3 tools/sqlcipher-candidate/manual/stage.py
+      - name: Stage ARM64 preflight alongside the complete recovery suite
+        if: inputs.mode == 'room-arm64-build' && github.ref == 'refs/heads/engineering/07d6-backup-recovery-study'
+        run: python3 tools/sqlcipher-candidate/manual/stage_preflight.py
       - name: Inspect integrated resolved graph in strict mode
         run: |
           ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache -I tools/quality/dependency_inventory.init.gradle bangerDependencyInventory --stacktrace
@@ -1233,7 +1247,12 @@ jobs:
           set -euo pipefail
           test -s "$ANDROID_AVD_HOME/room-api35.ini"
           adb start-server
-          "$ANDROID_HOME/emulator/emulator" -avd room-api35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/banger-room-emulator.log 2>&1 &
+          memory_args=()
+          if [[ "$GITHUB_REF" == refs/heads/engineering/07d6-backup-recovery-study ]]; then
+            # Keep the independent journal peer alive while DocumentsUI and system services start.
+            memory_args=(-memory 4096)
+          fi
+          "$ANDROID_HOME/emulator/emulator" -avd room-api35 "${memory_args[@]}" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/banger-room-emulator.log 2>&1 &
           emulator_pid=$!
           trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
           deadline=$((SECONDS + 300))
@@ -1254,8 +1273,28 @@ jobs:
             sleep 5
           done
           if [[ "$PAGE_MODE" == sqlcipher-16kb ]]; then
-            adb root
-            adb wait-for-device
+            # Only retry emulator readiness, never an instrumentation failure.
+            ready=false
+            for attempt in 1 2 3 4; do
+              kill -0 "$emulator_pid" || exit 1
+              echo "Checking Android services (attempt $attempt)"
+              if timeout 10 adb root &&
+                 timeout 15 adb wait-for-device &&
+                 timeout 5 adb shell id -u | tr -d '\r' | grep -Fxq 0 &&
+                 timeout 5 adb shell getprop sys.boot_completed | tr -d '\r' | grep -Fxq 1 &&
+                 timeout 5 adb shell cmd package path android | grep -q '^package:'; then
+                ready=true
+                break
+              fi
+              sleep 3
+            done
+            if [[ "$ready" != true ]]; then
+              echo "Android transport or package service unavailable" >&2
+              timeout 5 adb devices -l || true
+              grep -E '^(MemTotal|MemAvailable):' /proc/meminfo || true
+              timeout 5 adb shell cat /proc/meminfo | grep -E '^(MemTotal|MemAvailable):' || true
+              exit 124
+            fi
             pages=$(adb shell getconf PAGE_SIZE | tr -d '\r')
             test "$pages" = 16384
             adb shell setprop bionic.linker.16kb.app_compat.enabled false
@@ -1266,23 +1305,39 @@ jobs:
             test "$pm" = true
             printf 'PAGE_SIZE=%s\nlinker_compat=%s\npm_compat_disabled=%s\n' "$pages" "$linker" "$pm" | tee build/reports/dependency-audit/16kb-runtime.txt
           fi
+          adb shell grep MemTotal /proc/meminfo
           adb shell input keyevent 82
           ./gradlew --dependency-verification=strict --no-daemon --no-build-cache --no-configuration-cache :core:data:connectedDebugAndroidTest --stacktrace
           python3 tools/quality/room_test_evidence.py
           python3 tools/sqlcipher-candidate/test_evidence.py
           adb logcat -d -s BangerCipherCandidate:I '*:S' | tee build/reports/dependency-audit/sqlcipher-native-identity.txt
           grep -q 'cipher=4.22.0' build/reports/dependency-audit/sqlcipher-native-identity.txt
+          if [[ "$GITHUB_REF" == refs/heads/engineering/07d6-backup-recovery-study ]]; then
+            bash tools/sqlcipher-candidate/cold_copy.sh
+          fi
+      - name: Check standalone F6 identity and launcher
+        if: inputs.mode == 'room-arm64-build' && github.ref == 'refs/heads/engineering/07d6-backup-recovery-study'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find core/data/build/outputs/apk/androidTest -type f -name '*.apk')
+          test "${#apks[@]}" -eq 1
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify "${apks[0]}"
+          "$tools/aapt" dump badging "${apks[0]}" > "$RUNNER_TEMP/f602-badging.txt"
+          grep -F "package: name='cz.banger.fit.data.f602'" "$RUNNER_TEMP/f602-badging.txt"
+          grep -F "launchable-activity: name='cz.banger.fit.data.PageSizeActivity'" "$RUNNER_TEMP/f602-badging.txt"
       - name: Record ARM64 build-only scope
-        if: inputs.mode == 'room-arm64-build'
+        if: env.STUDY_ABI == 'arm64-v8a'
         shell: bash
         run: |
           set -euo pipefail
           printf '%s\n' 'ABI=arm64-v8a' 'RUNTIME=NOT_RUN' 'DATABASE_TESTS=NOT_RUN' 'PRODUCTION=HOLD' | tee build/reports/dependency-audit/arm64-build-only.txt
       - name: Retain ARM64 test APK (not a release)
-        if: inputs.mode == 'room-arm64-build'
+        if: env.STUDY_ABI == 'arm64-v8a'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: arm64-room-instrumentation-build-only
+          name: ${{ inputs.mode == 'room-arm64-transfer' && 'arm64-manual-transfer' || 'arm64-room-instrumentation-build-only' }}
           path: core/data/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: error
           retention-days: 7
@@ -1290,7 +1345,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ${{ inputs.mode == 'room-arm64-build' && 'openssl-room-arm64-build-evidence' || 'openssl-room-integration-evidence' }}
+          name: ${{ inputs.mode != 'room-integration' && 'openssl-room-arm64-build-evidence' || 'openssl-room-integration-evidence' }}
           path: |
             build/reports/dependency-audit/
             core/data/schemas/

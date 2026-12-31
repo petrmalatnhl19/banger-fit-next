@@ -2,8 +2,12 @@ package cz.banger.fit.data
 
 import java.io.File
 import java.io.RandomAccessFile
+import java.nio.channels.FileChannel
 import java.nio.channels.OverlappingFileLockException
-import java.util.concurrent.locks.ReentrantLock
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.StandardOpenOption
+import java.util.concurrent.atomic.AtomicBoolean
 
 internal class JournalBusyException(cause: Throwable? = null) : IllegalStateException("Journal is busy", cause)
 
@@ -16,15 +20,27 @@ internal class JournalExclusiveLockCandidate(private val lockFile: File) {
     // One journal per app; serialize all initialization attempts in this process.
     // Avoid even opening a competing descriptor while a file lock is held.
     private companion object {
-        val processGate = ReentrantLock()
+        val processGate = AtomicBoolean(false)
     }
 
-    fun <T> exclusive(block: () -> T): T {
-        if (processGate.isHeldByCurrentThread || !processGate.tryLock()) throw JournalBusyException()
+    fun <T> exclusive(block: () -> T): T = guarded { withFileLock(block) }
+
+    // Same process gate, but never create or truncate a missing diagnostic lock.
+    fun <T> existingOnly(block: () -> T): T = guarded {
+        val path = lockFile.toPath()
+        check(Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
+        FileChannel.open(path, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS).use { channel ->
+            val held = channel.tryLock() ?: throw JournalBusyException()
+            held.use { block() }
+        }
+    }
+
+    private fun <T> guarded(block: () -> T): T {
+        if (!processGate.compareAndSet(false, true)) throw JournalBusyException()
         return try {
-            withFileLock(block)
+            block()
         } finally {
-            processGate.unlock()
+            processGate.set(false)
         }
     }
 

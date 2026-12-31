@@ -78,3 +78,7 @@ Run #16 (2026-12-19; exact 30de6eb4ebb47a0e5f0d302610d4b074535cdc9c) failed at f
 
 ## Run #17 and Android Lint remediation — 2026-12-19
 Run 50477220885 on e0af3667d135784290ee21004386746a68c7f942: final cache audit FAIL; trace coverage PASS. Normal-cache archive SHA-256 independently matched GitHub digest. All 42 trace rows identify androidLintTool in app, core/designsystem and feature/home, through lint-gradle 32.5.3. Candidate 387ce08ddd20c1c0dad81c20c4dca09ca01f1ec0 pins Guava, Commons Lang3, HttpClient and aligned BC trio only in these three tool configurations. Readback blob 3001147bf32156d19771099500ac09665dca71ed verified; no runtime configuration changes intended. Existing cache and trace gates unchanged; new binary coordinates must be independently reviewed, not automatically trusted. Full local suite and Gradle build NOT RUN in current environment; no Gradle executable or complete checkout available. Run #18 pending budget recheck and candidate validation. No merge, no strict metadata activation, no APK publication, no 06D. Historical 665/762 checksum review remains incomplete and is not clearance of the new candidate.
+
+## F6.35 – isolated recovery study, PR #5
+
+F6.34 preflight and delayed worker regression passed on host. No change to the visual branch or Android runtime. [Evidence](experiments/native-provider-study/f6-34-arm64-build-observation.md)

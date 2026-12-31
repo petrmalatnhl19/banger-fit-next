@@ -1,0 +1,76 @@
+name: Recovery host regression
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - engineering/07d-openssl-feasibility
+    paths:
+      - 'tools/quality/*apk_manifest*.py'
+      - 'tools/quality/*apk_backup*.py'
+      - 'experiments/native-provider-study/*compare_emoji_runtime.py'
+      - 'experiments/native-provider-study/emoji2-review/**'
+      - 'experiments/native-provider-study/run184-emoji2-evidence.json'
+      - 'docs/audits/06c/release-license-inventory.tsv'
+      - 'experiments/native-provider-study/*reconcile_declarations.py'
+      - 'experiments/native-provider-study/data-pom-declarations.json'
+      - 'experiments/native-provider-study/run116-release-candidates.json'
+      - 'experiments/native-provider-study/*notice*.py'
+      - 'experiments/native-provider-study/notice-inventory.json'
+      - 'experiments/native-provider-study/*classify_release_inventory.py'
+      - 'experiments/native-provider-study/room-bridge/*arm64_transcript.py'
+      - 'experiments/native-provider-study/room-bridge/*arm64_preflight.py'
+      - 'tools/sqlcipher-candidate/test_evidence.py'
+      - 'tools/quality/room_test_evidence.py'
+      - 'experiments/native-provider-study/recovery-startup-kotlin/**'
+      - '.github/workflows/recovery-host-regression.yml'
+permissions:
+  contents: read
+jobs:
+  host-regression:
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/engineering/07d6-backup-recovery-study') || (github.event_name == 'pull_request' && github.event.pull_request.number == 5 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'engineering/07d6-backup-recovery-study')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run host regression
+        shell: bash
+        run: bash experiments/native-provider-study/recovery-startup-kotlin/run-host-tests.sh
+      - name: Test F6.02 preflight with synthetic ADB responses
+        run: python3 -m unittest discover -s experiments/native-provider-study/room-bridge -p test_arm64_preflight.py -v
+      - name: Verify Android transcript acceptance rules
+        run: python3 -m unittest discover -s experiments/native-provider-study/room-bridge -p test_verify_arm64_transcript.py -v
+      - name: Check synthetic notice collection and inventory classification
+        working-directory: experiments/native-provider-study
+        run: >-
+          python3 -m unittest -v test_collect_native_notices test_build_notice_study
+          test_verify_notice_inventory test_classify_release_inventory
+      - name: Reconcile captured dependency declarations offline
+        working-directory: experiments/native-provider-study
+        run: |
+          python3 -m unittest -v test_reconcile_declarations
+          python3 reconcile_declarations.py
+      - name: Verify retained Emoji2 review materials offline
+        working-directory: experiments/native-provider-study
+        run: |
+          python3 -m unittest -v test_compare_emoji_runtime
+          echo "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0  emoji2-review/Apache-2.0.txt" | sha256sum -c -
+          echo "46f3993719e8279ad52ea984b168268ed8b24b4feee069da50fe2a0505b9d9d5  emoji2-review/FlatBuffers.txt" | sha256sum -c -
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          evidence = json.loads(Path("run184-emoji2-evidence.json").read_text())
+          review = json.loads(Path("emoji2-review/comparison.json").read_text())
+          names = review["same_listing"] + review["nested_only"]
+          paths = sorted("androidx/emoji2/text/flatbuffer/" + n + ".class" for n in names)
+          if (review["nested_sha256"] != evidence["nested_sha256"] or review["production"] != "HOLD"
+                  or review["different_listing"] or review["reference_only"]
+                  or len(review["same_listing"]) != 45 or "Utf8Safe" not in review["same_listing"]
+                  or paths != sorted(evidence["class_paths"])):
+              raise ValueError("Recheck Emoji2 provenance")
+          print("PASS: 45 runtime and 4 metadata class records, review only")
+          PY
+      - name: Check packaged Android privacy rules
+        working-directory: tools/quality
+        run: python3 -m unittest -v test_apk_manifest_check test_apk_backup_policy_variants
