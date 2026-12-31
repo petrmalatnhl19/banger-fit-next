@@ -174,3 +174,7 @@ Next: 3.8 responsiveness. Check scroll reachability of all activity options at 2
 ## Visual Alpha 3.8 validation — 2026-12-31
 
 Next 3.9: final visual review, including scrolled content and large text. Monitor intermittent emulator capture failure. Keep APK handoff for 4.0.
+
+## Visual Alpha 3.9 — 2026-12-31
+
+Proceed to 4.0 dev APK provenance and isolation checks, then device review of scrolling, themes and large fonts. No release approval. [Review](docs/audits/06d/VISUAL_ALPHA_3_9.md)

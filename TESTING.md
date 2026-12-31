@@ -191,3 +191,7 @@ Expect 28 instrumented tests including four independent 200% font activity selec
 ## Visual Alpha 3.8 validation — 2026-12-31
 
 Run 52862218893, artifact 18287599542. Attempt 1 passed 28 tests but missed My day during capture and lacked trace evidence. Same commit passed on retry. Compared all 27 names and dimensions to #237. Standard portrait changes confined to system bar. Reviewed wide and enlarged layouts. TalkBack not manually tested.
+
+## Visual Alpha 3.9 — 2026-12-31
+
+Reused #238 attempt 2. XML 28/28, 27 distinct verified PNGs. No runtime changes or repeated CI. [Review](docs/audits/06d/VISUAL_ALPHA_3_9.md)

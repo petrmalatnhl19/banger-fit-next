@@ -172,3 +172,7 @@ Moved BangerShapes into feature/home to resolve the architecture violation in #2
 ## Visual Alpha 3.8 — 2026-12-31
 
 Above 1.3× font scale keep the preview label and Settings visible, with the brand in accessibility semantics. No font scaling override.
+
+## Visual Alpha 3.9 — 2026-12-31
+
+Reviewed six screens and recorded remaining device checks. Documentation only. [Review](docs/audits/06d/VISUAL_ALPHA_3_9.md)
