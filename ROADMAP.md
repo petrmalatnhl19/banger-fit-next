@@ -186,3 +186,7 @@ Next: verify BANGER FIT DEV installation on Android, navigation, large text, lig
 ## Visual Alpha 4.0 — device follow-up
 
 Next device check: use sample data offline, open Activities, add Walk, verify Overview, rotate, switch themes, inspect large text and restart. Journal is temporary. Before the next handoff decide on persistent DEV signing with owner approval for key custody.
+
+## Visual Alpha 4.0 — physical screen review
+
+Prioritize status and navigation bar contrast across app/system theme combinations, including changing appearance without restart. Check gesture and button navigation. Then unify Other activity icon, remove redundant Coach home action, and review portrait prominence and repeated preview copy while retaining clear development disclosure.

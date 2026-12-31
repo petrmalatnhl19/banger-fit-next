@@ -218,3 +218,7 @@ Development APK prepared from 8d1cdc6182fce41eaf6bafb9c6f98a647b6d875e. Temporar
 ## Visual Alpha 4.0 — device follow-up
 
 Owner reports the preview running on a physical phone after an installation conflict. Basic launch accepted by report only. Exact installed build, resolution method, upgrade path and individual flows unverified.
+
+## Visual Alpha 4.0 — physical screen review
+
+Five owner-supplied Czech dark portrait views reviewed. Home and Overview agree on one sample entry. Plan, Coach and Activities show consistent current navigation. Settings, rotation, offline restart, font enlargement and light appearance are unverified on this device. No private captures published.

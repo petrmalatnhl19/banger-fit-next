@@ -162,3 +162,7 @@ Missing light and enlarged Plan/Coach captures. Confirm gestures and TalkBack on
 ## Visual Alpha 4.0 — device follow-up
 
 Android reported a package conflict before the successful launch report. Earlier signer unknown. A different debug key is plausible. #239 key continuity is not established. Preflight is manual and specific to #239.
+
+## Visual Alpha 4.0 — physical screen review
+
+Low contrast system status icons in all five dark phone captures. MainActivity calls enableEdgeToEdge before PreviewRoot resolves its own theme. System/app theme mismatch is plausible, not confirmed. Other activity uses compass in picker but a lotus-like symbol in Overview.
