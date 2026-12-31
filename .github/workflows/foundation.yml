@@ -234,62 +234,6 @@ jobs:
           path: build/reports/normal-cache-audit/
           if-no-files-found: warn
           retention-days: 7
-      - name: Verify and seal Visual Alpha 4.6 test APK
-        if: success() && github.ref == 'refs/heads/engineering/visual-alpha1-coach-navigation'
-        shell: bash
-        run: |
-          set -euo pipefail
-          files=(app/build/outputs/apk/debug/*.apk)
-          test "${#files[@]}" = 1
-          apk="${files[0]}"
-          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
-          "$signer" verify --verbose --print-certs "$apk"
-          python3 tools/quality/apk_manifest_check.py debug build/reports/apk-manifests/debug.xml
-          export PATH="$(dirname "$signer"):$PATH"
-          if ! python3 tools/quality/dev_update_check.py "$apk"; then
-            echo "DEV update unavailable. Only separate QA package eligible."
-            files=(app/build/outputs/apk/qa/*.apk)
-            test "${#files[@]}" = 1
-            apk="${files[0]}"
-            "$signer" verify --verbose --print-certs "$apk"
-            python3 tools/quality/apk_manifest_check.py qa build/reports/apk-manifests/qa.xml
-          fi
-          sha256sum "$apk"
-          cat > "$RUNNER_TEMP/recipient.pem" <<'CERT'
-          -----BEGIN CERTIFICATE-----
-          MIIECTCCAnGgAwIBAgIUK81oatk3TzVOdJrecjpTNQbVYoYwDQYJKoZIhvcNAQEL
-          BQAwFDESMBAGA1UEAwwJUHJldmlldzQ2MB4XDTI2MTIzMTEyMjE1NloXDTI3MDEw
-          MjEyMjE1NlowFDESMBAGA1UEAwwJUHJldmlldzQ2MIIBojANBgkqhkiG9w0BAQEF
-          AAOCAY8AMIIBigKCAYEAt8wmADEpQIJ0YV892N7Jcd4wsnOwETOUKqBoXrFdoIgr
-          bCa4rgRO0HAxkdU3J4DeTiJ57xNxiID4MIc+i8C4KGALGSOd6Zsn9h+ODNOOeax2
-          jUgiNqa5dwCgQAFisdq/O65gYRPwKsBpiOpndj8FrWYfDZ8l6lO5tTFNs6E0b1LA
-          sRn74YShG9lUOZ4VzlTz4xfS9v50rPWwtbu4BavdH4zwsCNy4xsxHRUgB8AIH9tP
-          nNoQHCqzzy/Kel2aZyMdfS8Kd8SfJ3TmJ76fAVB4xA3LYCym4Ongoqh2QTbyGN46
-          4po+SicPebidkFfa/fNH27GV02if+0aMlwT85VZLsrXGugHSDGFzqhTUtf2DNprz
-          b714up+JdC9VEZ1SiImKc/pvWwoPc3RIoMV6bBGo1AecfG/YYJV1LM5VJJaYk0nZ
-          iRcSs9FS2AXWlFVBxQ41izpTQwFX9v4IEl4uiqOF5QxyitarHJ0cVJ7CHbjHKIeN
-          jVTtBEtMMJVz2+m3nFSzAgMBAAGjUzBRMB0GA1UdDgQWBBTKKPFwZLOyy7aJaldF
-          jPTrJ9v4dzAfBgNVHSMEGDAWgBTKKPFwZLOyy7aJaldFjPTrJ9v4dzAPBgNVHRMB
-          Af8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQCaL25vGurgVz1oMhe70DMRrqeV
-          Yl1E5V6undKCRqHDKaYwbd5fOYH2nMTDZiRxGoo7nlbFWpZLqpnpd5hOGaIJ5P4r
-          7e+jG2mIV1Qnv7kcm0Go6Jri7+W+2Pg5EwuZe01nbMoIiK8z3kiQiwWMwLL259GZ
-          +rz+B7K1N4r9Ew14JuymWYPZYBcUeVVWjcFj1kOSeXuzDl+5darKmqCiP+x/qGVz
-          OQtcXa8EycP+eTLELhgj0Nuutk63i7ZYsLsF6XivJldJJMjBgqr6z2jrcb0LFyu5
-          FGBHW3Jp66cpxvFC1pRLei+JaU/6JDgHbyQRP6/KMQaQB2TYRsrQMUdlHJ0SSDVn
-          Y+pvedGEhi66ejF+Pk8lGZSeLtq5x1VQPatAtekX9XL+QHTJijTLoYKTCrBHdO5Y
-          jsVwlo71j4rzM5XXrJuqp12XSJbKEq50SHi4I0AiTTDM+RPrFGPdCGZPQdOoPnHG
-          icrWkroF0Ndadv3w2GsIUHeeEGd/+8ShKjK/Nuw=
-          -----END CERTIFICATE-----
-          CERT
-          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$apk" -out "$RUNNER_TEMP/visual46.cms" "$RUNNER_TEMP/recipient.pem"
-      - name: Retain sealed preview for one day
-        if: success() && github.ref == 'refs/heads/engineering/visual-alpha1-coach-navigation'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: visual46-sealed
-          path: ${{ runner.temp }}/visual46.cms
-          if-no-files-found: error
-          retention-days: 1
   ui_fast_non_release:
     if: ${{ vars.BANGER_CI_APPROVED == 'true' && inputs.mode == 'ui-fast' && startsWith(github.ref, 'refs/heads/engineering/') }}
     runs-on: ubuntu-latest

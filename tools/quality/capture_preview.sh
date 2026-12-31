@@ -172,6 +172,9 @@ adb shell wm user-rotation lock 1
 capture no home-cs-wide 'Můj den'
 capture_section overview-cs-wide 'Přehled' 'Žádná historie aktivit' bottom
 capture_section settings-cs-wide 'Nastavení' 'Podle systému' top
+adb shell settings put system font_scale 1.0
+test "$(adb shell settings get system font_scale | tr -d '\r')" = 1.0
+capture no home-cs-standard-wide 'Můj den'
 python3 - "$output" <<'PYTHON'
 import hashlib
 import pathlib
@@ -183,7 +186,7 @@ root = pathlib.Path(sys.argv[1])
 digests = set()
 names = (
     'plan-cs-light', 'plan-cs-double',
-    'coach-cs-light', 'coach-cs-double', 'home-cs-double', 'activities-cs-double', 'overview-cs-double', 'home-cs-wide', 'overview-cs-wide', 'settings-cs-wide',
+    'coach-cs-light', 'coach-cs-double', 'home-cs-double', 'activities-cs-double', 'overview-cs-double', 'home-cs-standard-wide', 'home-cs-wide', 'overview-cs-wide', 'settings-cs-wide',
     'home-cs-large', 'overview-cs-large', 'settings-cs-large',
     'home-light', 'home-dark', 'activities-dark', 'plan-dark', 'coach-dark',
     'settings-cs-dark', 'home-cs-light', 'activities-cs-light', 'settings-cs-light',

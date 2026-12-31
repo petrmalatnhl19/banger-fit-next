@@ -128,7 +128,8 @@ class CapturePreviewTest(unittest.TestCase):
     def test_large_english_hierarchy(self):
         result, names = self.run_capture()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 31)
+        self.assertEqual(len(names), 32)
+        self.assertIn('home-cs-standard-wide.png', names)
         self.assertIn('overview-cs-large.png', names)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
@@ -150,7 +151,8 @@ class CapturePreviewTest(unittest.TestCase):
     def test_czech_navigation(self):
         result, names = self.run_capture(czech=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(names), 31)
+        self.assertEqual(len(names), 32)
+        self.assertIn('home-cs-standard-wide.png', names)
         self.assertIn('overview-cs-large.png', names)
         self.assertIn('home-cs-dark.png', names)
         self.assertIn('activities-cs-dark.png', names)
