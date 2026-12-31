@@ -178,3 +178,7 @@ On 640×320 with enlarged text the Home panorama leaves day choices below the fo
 ## Visual Alpha 4.3 review
 
 Coach light and double captures now available. At 320×640 and 200% font, actions require scrolling. Verify touch access on device. Coach still uses the shared headshot and provides no personal recommendations.
+
+## Visual Alpha 4.4 review
+
+At 200% the seven days fit, with Sunday on its own row. Scroll for full details and actions. Device verification remains pending.

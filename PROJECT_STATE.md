@@ -248,3 +248,7 @@ Coach 2b642f49 validated by Foundation #245 on emulator. No phone APK distribute
 ## Visual Alpha 4.4
 
 Plan reuses activity artwork and the rest glyph. Enlarged text gets the full card width. Emulator validation pending.
+
+## Visual Alpha 4.4 review
+
+Plan ecf06f31 passed Foundation #246. Emulator only. No APK distributed.

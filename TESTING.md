@@ -229,3 +229,7 @@ Expect 29 UI tests and 29 PNGs. Additional Coach light and 200% captures. Test p
 ## Visual Alpha 4.4
 
 Exercise all seven Plan selections and journal navigation at double font scale. Capture Plan in dark, light and double font modes.
+
+## Visual Alpha 4.4 review
+
+Foundation #246 (52949663327), ecf06f31: 30/30 UI tests passed, 31 PNG captures. Compared Plan dark with #245, inspected light and 200% views. Seven selections and journal navigation passed at 200%.
