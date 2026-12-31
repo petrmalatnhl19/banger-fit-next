@@ -216,3 +216,7 @@ Next 4.6: review short landscape Home and prepare physical DEV build after valid
 ## Visual Alpha 4.6 review
 
 Next: verify QA installation alongside DEV, system bar contrast, both day choices in landscape and sample journal on phone.
+
+## Visual Alpha 4.6 follow-up
+
+Check QA candidates against #249 before offering an update. Next: device installation alongside DEV, bars, landscape choices and journal.

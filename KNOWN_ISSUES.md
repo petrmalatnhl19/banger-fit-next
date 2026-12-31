@@ -190,3 +190,7 @@ At 200% the last category needs scrolling to fully clear navigation. All four ca
 ## Visual Alpha 4.6 review
 
 DEV signing certificate differs from #239. QA is a separate package, not an update. QA runtime on device unverified. At 640x320 scroll for journal and at 200% also for day choices.
+
+## Visual Alpha 4.6 follow-up
+
+The QA preflight detects incompatible signatures. It cannot provide stable signing keys or establish phone installation. No keys stored.

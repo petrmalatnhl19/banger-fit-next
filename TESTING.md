@@ -249,3 +249,7 @@ Wide Home pairs the day banner with choices at standard scale. Validate Foundati
 ## Visual Alpha 4.6 review
 
 #248 failed line length, corrected in #249. Foundation #249 (52964526938) passed, 30/30 debug UI tests. QA manifest and v2 signature passed. QA size 26914298 bytes, SHA-256 864d36769b2ddf87ec58c19b245c86ff26e6c40ec256ef22f9acd2e859e6048b verified locally with archive integrity. Foundation #250 (52966321652) passed 30/30, 32 screenshots. Standard landscape shows both choices. Capture tests 4/4 locally.
+
+## Visual Alpha 4.6 follow-up
+
+With Android Build Tools on PATH run `python3 tools/quality/dev_update_check.py --baseline qa candidate.apk` for a proposed update to QA 4.6. Default remains DEV 4.0. Require exit 0, separate manifest and integrity checks and actual device verification. On failure do not offer as an update or uninstall automatically. Seven local unit tests passed. Replayed #249 aapt and signer evidence: QA matched, DEV differed from #239, wrong signer and release package rejected. No new APK tested.

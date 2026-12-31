@@ -212,3 +212,7 @@ Wide Home pairs the day banner with choices at standard scale. Validate Foundati
 ## Visual Alpha 4.6 review
 
 Separate QA preview prepared. Added standard landscape capture alongside 200% and removed temporary workflow steps.
+
+## Visual Alpha 4.6 follow-up
+
+Added explicit QA 4.6 package, version and signer preflight with v2 verification. DEV remains the default.

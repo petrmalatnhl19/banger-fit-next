@@ -268,3 +268,7 @@ Wide Home pairs the day banner with choices at standard scale. Validate Foundati
 ## Visual Alpha 4.6 review
 
 QA APK prepared from 5e907b768dd80f346a9fe4508fc130a31b09cc60 (#249). Temporary handoff removed in 702fc30f. Device verification pending.
+
+## Visual Alpha 4.6 follow-up
+
+Added a manual QA update identity check. No app or APK changes. QA 4.6 phone verification remains pending.
