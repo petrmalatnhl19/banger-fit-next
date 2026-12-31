@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -45,7 +46,9 @@ private fun CategoryShare(category: ActivityCategory, count: Int, total: Int) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PreviewGlyph(category.icon, Modifier.size(20.dp), colors.onPrimaryContainer)
+        if (LocalDensity.current.fontScale <= MAX_BALANCED_FONT_SCALE) {
+            PreviewGlyph(category.icon, Modifier.size(20.dp), colors.onPrimaryContainer)
+        }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = stringResource(category.label),

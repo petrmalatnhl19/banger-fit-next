@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -71,7 +72,7 @@ private fun ActivityCategoryCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = BangerShapes.card,
-        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outline),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) colors.primary else colors.outlineVariant),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) colors.primaryContainer else colors.surface,
             contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
@@ -91,6 +92,7 @@ private fun ActivityCategoryRow(
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
+    val largeText = LocalDensity.current.fontScale > MAX_BALANCED_FONT_SCALE
     Row(
         modifier = Modifier.fillMaxWidth()
             .heightIn(min = 68.dp)
@@ -103,7 +105,8 @@ private fun ActivityCategoryRow(
         Image(
             painter = painterResource(category.artwork),
             contentDescription = null,
-            modifier = Modifier.size(56.dp).clip(BangerShapes.artwork),
+            modifier = Modifier.size(if (largeText) 40.dp else 56.dp)
+                .clip(if (largeText) BangerShapes.compactArtwork else BangerShapes.artwork),
             contentScale = ContentScale.Fit,
         )
         Text(

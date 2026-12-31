@@ -252,3 +252,7 @@ Plan reuses activity artwork and the rest glyph. Enlarged text gets the full car
 ## Visual Alpha 4.4 review
 
 Plan ecf06f31 passed Foundation #246. Emulator only. No APK distributed.
+
+## Visual Alpha 4.5
+
+Use compass for Other in the chart. Emphasize selection and make room for large labels in Activities and Overview. Validation pending.

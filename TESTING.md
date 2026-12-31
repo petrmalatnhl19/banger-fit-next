@@ -233,3 +233,7 @@ Exercise all seven Plan selections and journal navigation at double font scale. 
 ## Visual Alpha 4.4 review
 
 Foundation #246 (52949663327), ecf06f31: 30/30 UI tests passed, 31 PNG captures. Compared Plan dark with #245, inspected light and 200% views. Seven selections and journal navigation passed at 200%.
+
+## Visual Alpha 4.5
+
+At 200% exercise add, share visibility, removal and return to empty journal for each category.

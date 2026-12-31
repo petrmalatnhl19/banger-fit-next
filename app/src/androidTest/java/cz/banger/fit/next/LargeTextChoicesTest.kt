@@ -80,6 +80,10 @@ class LargeTextChoicesTest {
         compose.onNodeWithTag("add_sample_activity").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("page_INSIGHTS").assertIsDisplayed()
         compose.onNodeWithTag("sample_entry_0").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("share_$category", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("remove_sample_0").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("sample_entry_0").assertDoesNotExist()
+        compose.onNodeWithTag("insights_browse_activities").performScrollTo().assertIsDisplayed()
     }
     @Test fun settingsPreferencesRemainReachableAtDoubleFontScale() {
         showAtDoubleFontScale(ShellDestination.SETTINGS)

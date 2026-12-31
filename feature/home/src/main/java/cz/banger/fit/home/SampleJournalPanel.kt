@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +39,7 @@ private fun SampleJournalRow(category: ActivityCategory, index: Int, onRemove: (
         shape = BangerShapes.card,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
+        val largeText = LocalDensity.current.fontScale > MAX_BALANCED_FONT_SCALE
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -56,9 +58,15 @@ private fun SampleJournalRow(category: ActivityCategory, index: Int, onRemove: (
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(onClick = onRemove, modifier = Modifier.testTag("remove_sample_$index")) {
-                Text(stringResource(R.string.sample_remove))
-            }
+            if (!largeText) RemoveEntry(index, onRemove)
         }
+        if (largeText) RemoveEntry(index, onRemove, Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun RemoveEntry(index: Int, onRemove: () -> Unit, modifier: Modifier = Modifier) {
+    TextButton(onClick = onRemove, modifier = modifier.testTag("remove_sample_$index")) {
+        Text(stringResource(R.string.sample_remove))
     }
 }

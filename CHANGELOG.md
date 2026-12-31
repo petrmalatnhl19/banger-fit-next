@@ -200,3 +200,7 @@ Updated coach card, shortened localized copy and removed redundant inline Home a
 ## Visual Alpha 4.4
 
 Plan reuses activity artwork and the rest glyph. Enlarged text gets the full card width. Emulator validation pending.
+
+## Visual Alpha 4.5
+
+Use compass for Other in the chart. Emphasize selection and make room for large labels in Activities and Overview. Validation pending.
